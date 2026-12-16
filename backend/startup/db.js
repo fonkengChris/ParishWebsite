@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { ensureParishionerIndexes } from '../models/Parishioner.js';
+import { syncAccountIndexes } from '../utils/accountIndexes.js';
 
 export const connectDB = async () => {
   try {
@@ -11,9 +11,9 @@ export const connectDB = async () => {
 
     console.log(`MongoDB connected: ${conn.connection.host}`);
 
-    // One-off index migration for parishioner records without accounts (safe to re-run)
-    await ensureParishionerIndexes().catch((err) =>
-      console.error('Could not migrate parishioner indexes:', err.message)
+    // Fix old indexes that block accounts/records without a username, email or login (safe to re-run)
+    await syncAccountIndexes().catch((err) =>
+      console.error('Could not migrate account indexes:', err.message)
     );
     
     // Handle connection events

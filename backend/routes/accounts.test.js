@@ -10,7 +10,8 @@ import userRoutes from './users.js';
 import parishionerRoutes from './parishioners.js';
 import parishConfigRoutes from './parishConfig.js';
 import User from '../models/User.js';
-import Parishioner, { ensureParishionerIndexes } from '../models/Parishioner.js';
+import Parishioner from '../models/Parishioner.js';
+import { syncAccountIndexes } from '../utils/accountIndexes.js';
 import ParishConfig from '../models/ParishConfig.js';
 import '../models/MissionStation.js'; // registered for populate()
 import '../models/Apostolate.js';
@@ -37,7 +38,7 @@ let editor;
 beforeAll(async () => {
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri());
-  await ensureParishionerIndexes();
+  await syncAccountIndexes();
 });
 
 afterAll(async () => {
@@ -160,11 +161,24 @@ describe('parish register', () => {
 });
 
 describe('index migration', () => {
-  test('rebuilds an old non-sparse user index as sparse', async () => {
+  test('rebuilds old indexes that block accounts and records without an identifier', async () => {
     await Parishioner.collection.dropIndex('user_1');
     await Parishioner.collection.createIndex({ user: 1 }, { unique: true, name: 'user_1' });
-    await ensureParishionerIndexes();
-    const index = (await Parishioner.collection.indexes()).find((i) => i.name === 'user_1');
-    expect(index.sparse).toBe(true);
+    await Parishioner.collection.createIndex({ email: 1 }, { unique: true, name: 'email_1' });
+    await User.collection.dropIndex('username_1');
+    await User.collection.createIndex({ username: 1 }, { unique: true, name: 'username_1' });
+
+    await syncAccountIndexes();
+
+    const parishionerIndexes = await Parishioner.collection.indexes();
+    expect(parishionerIndexes.find((i) => i.name === 'user_1').sparse).toBe(true);
+    expect(parishionerIndexes.find((i) => i.name === 'email_1')).toBeUndefined();
+    expect((await User.collection.indexes()).find((i) => i.name === 'username_1').sparse).toBe(true);
+
+    // Two email-only accounts and two records with neither login nor email now coexist
+    await User.create({ email: 'a@example.com', passwordHash: 'x', role: 'editor' });
+    await User.create({ email: 'b@example.com', passwordHash: 'x', role: 'editor' });
+    await Parishioner.create({ firstName: 'A', lastName: 'One' });
+    await Parishioner.create({ firstName: 'B', lastName: 'Two' });
   });
 });

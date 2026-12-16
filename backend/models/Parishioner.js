@@ -70,20 +70,5 @@ const parishionerSchema = new mongoose.Schema({
   timestamps: true
 });
 
-const Parishioner = mongoose.model('Parishioner', parishionerSchema);
-
-/**
- * Older databases have `user_1` as a plain unique index (from when every parishioner had an
- * account), which rejects a second record without a user. Rebuild it as sparse. Idempotent.
- */
-export const ensureParishionerIndexes = async () => {
-  const indexes = await Parishioner.collection.indexes().catch(() => []);
-  const userIndex = indexes.find((i) => i.name === 'user_1');
-  if (userIndex && !userIndex.sparse) {
-    await Parishioner.collection.dropIndex('user_1');
-  }
-  await Parishioner.syncIndexes();
-};
-
-export default Parishioner;
+export default mongoose.model('Parishioner', parishionerSchema);
 

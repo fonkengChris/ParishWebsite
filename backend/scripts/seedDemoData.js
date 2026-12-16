@@ -21,7 +21,8 @@ import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
 
 import User from '../models/User.js';
-import Parishioner, { ensureParishionerIndexes } from '../models/Parishioner.js';
+import Parishioner from '../models/Parishioner.js';
+import { syncAccountIndexes } from '../utils/accountIndexes.js';
 import MissionStation from '../models/MissionStation.js';
 import MassSchedule from '../models/MassSchedule.js';
 import Announcement from '../models/Announcement.js';
@@ -59,6 +60,8 @@ const seed = async () => {
   await mongoose.connect(mongoURI);
   console.log('Connected to MongoDB\n');
 
+  // Old databases have indexes that reject a second email-only user or account-less record
+  await syncAccountIndexes();
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
   // --- Mission station (mass schedules reference one) ---------------------
@@ -303,7 +306,6 @@ const seed = async () => {
   }
 
   // Most parishioners have no account: the office keeps their record in the register.
-  await ensureParishionerIndexes();
   const records = [
     { firstName: 'Grace', lastName: 'Ewane', phone: '+237 670 000 001' },
     { firstName: 'Joseph', lastName: 'Mbella', email: 'joseph.mbella@example.com' },

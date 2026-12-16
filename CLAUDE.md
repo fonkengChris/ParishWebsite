@@ -115,8 +115,8 @@ reset via `PUT /api/users/:id/password`). Public `/register` is closed unless th
 (`ParishConfig.allowSelfRegistration`, env `PARISH_ALLOW_SELF_REGISTRATION`); the Navbar only
 shows Sign in when it's open, otherwise staff use the footer's "Staff sign in". Parishioners are
 records the office keeps in Admin → Parish Register (`POST /api/parishioners`); `Parishioner.user`
-is optional (sparse unique — `ensureParishionerIndexes()` migrates old DBs at startup) and is
-never set from a request body.
+is optional (sparse unique) and is never set from a request body. `utils/accountIndexes.js` runs
+at startup and rebuilds old non-sparse indexes on `users`/`parishioners` that would block this.
 
 ## Roles & permissions
 
