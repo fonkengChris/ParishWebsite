@@ -27,7 +27,8 @@ const quickLinks: QuickLink[] = [
   { to: '/admin/liturgical-colors', icon: '🎨', label: 'Liturgical Colors', description: 'Configure liturgical colors', color: 'from-rose-500 to-rose-600', permission: 'LiturgicalColors' },
   { to: '/admin/donations', icon: '💰', label: 'Donations', description: 'View and manage donations', color: 'from-emerald-500 to-emerald-600', permission: 'Donations' },
   { to: '/admin/send-message', icon: '✉️', label: 'Send Message', description: 'Email or WhatsApp parishioners', color: 'from-cyan-500 to-cyan-600', permission: 'Notifications' },
-  { to: '/admin/users', icon: '👤', label: 'Users', description: 'Manage user roles and permissions', color: 'from-purple-500 to-purple-600', permission: 'Users' },
+  { to: '/admin/parishioners', icon: '¶', label: 'Parish Register', description: 'Parishioner records, contacts & sacraments', color: 'from-gray-500 to-gray-600', permission: 'Parishioners' },
+  { to: '/admin/users', icon: '👤', label: 'Users', description: 'Staff accounts, roles and permissions', color: 'from-purple-500 to-purple-600', permission: 'Users' },
   { to: '/admin/parish-settings', icon: '🏛️', label: 'Parish Settings', description: 'Identity, contacts, branding & assets', color: 'from-slate-500 to-slate-600', permission: 'ParishConfig' },
   { to: '/admin/site-content', icon: '📝', label: 'Site Content', description: 'Edit Home & About page copy', color: 'from-amber-500 to-amber-600', permission: 'SiteContent' },
 ];

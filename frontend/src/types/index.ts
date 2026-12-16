@@ -147,6 +147,7 @@ export interface Parishioner {
   } | string;
   firstName: string;
   lastName: string;
+  email?: string; // Contact email kept on the record (account holders also have user.email)
   phone?: string;
   dateOfBirth?: string;
   address?: {
@@ -267,6 +268,8 @@ export interface ParishConfig {
   leadership?: { pope: ChurchLeader; bishops: ChurchLeader[] };
   assets: { logoUrl: string; faviconUrl: string; heroUrl: string };
   currency: string;
+  // Visitors may create their own parishioner accounts at /register. Off unless the parish opts in.
+  allowSelfRegistration?: boolean;
 }
 
 // A single church leader (Holy Father or a diocesan bishop) shown on the Home

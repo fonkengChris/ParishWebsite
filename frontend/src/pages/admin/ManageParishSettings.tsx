@@ -288,6 +288,29 @@ export default function ManageParishSettings() {
               </div>
             </fieldset>
 
+            {/* Online accounts */}
+            <fieldset className="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
+              <legend className="text-lg font-bold text-gray-900 px-2">Online Accounts</legend>
+              <p className="text-sm text-gray-500 mt-1 mb-4 px-2">
+                Visitors never need an account to use the site. Staff accounts are created under Users, and
+                the office keeps the parish register under Parish Register.
+              </p>
+              <label className="flex items-start gap-3 px-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
+                  checked={form.allowSelfRegistration === true}
+                  onChange={(e) => set('allowSelfRegistration', e.target.checked)}
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-gray-700">Let parishioners create their own accounts</span>
+                  <span className="block text-sm text-gray-500">
+                    Shows Sign in in the menu and opens the registration page. Each new account is added to the parish register.
+                  </span>
+                </span>
+              </label>
+            </fieldset>
+
             {/* Social */}
             <fieldset className="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
               <legend className="text-lg font-bold text-gray-900 px-2">Social Links</legend>

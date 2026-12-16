@@ -13,6 +13,7 @@ import {
   type Role,
 } from '../../utils/permissions';
 import type { UserWithDetails } from '../../services/api';
+import PasswordInput from '../../components/PasswordInput';
 
 const RESOURCE_LABELS: Record<Resource, string> = {
   Announcements: 'Announcements',
@@ -53,6 +54,27 @@ const ACCESS_GROUPS: Array<{ title: string; note?: string; resources: Resource[]
 const getRoleDisplayName = (role: string) =>
   role === 'parish-priest' ? 'Parish Priest' : role.charAt(0).toUpperCase() + role.slice(1);
 
+// A temporary password that meets the server's strong rules (8+ chars, upper, lower, digit,
+// symbol). Ambiguous characters are left out so it can be read out or written down.
+const generatePassword = () => {
+  const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnpqrstuvwxyz', '23456789', '!@#$%&*?'];
+  const all = sets.join('');
+  const pick = (chars: string) => chars[crypto.getRandomValues(new Uint32Array(1))[0] % chars.length];
+  const chars = [...sets.map(pick), ...Array.from({ length: 8 }, () => pick(all))];
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join('');
+};
+
+const apiError = (error: any, fallback: string) => {
+  const data = error.response?.data;
+  return [data?.message || fallback, ...(data?.errors ?? [])].join('\n');
+};
+
+const fieldClass = 'w-full text-sm bg-white border border-line rounded-lg px-3 py-2';
+
 const focusRing =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory';
 
@@ -66,6 +88,12 @@ export default function ManageUsers() {
   const [editingAccessFor, setEditingAccessFor] = useState<string | null>(null);
   // Every area the user will be able to manage once saved (role ± adjustments)
   const [editingAccess, setEditingAccess] = useState<Resource[]>([]);
+  const [resettingFor, setResettingFor] = useState<string | null>(null);
+  const [resetPassword, setResetPassword] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [newAccount, setNewAccount] = useState({ username: '', email: '', role: 'editor' as Role, password: '' });
+  // Sign-in details to hand over, shown once after creating an account or resetting a password
+  const [handover, setHandover] = useState<{ name: string; login: string; password: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const hasFetchedRef = useRef(false);
 
@@ -106,6 +134,71 @@ export default function ManageUsers() {
   const closeEditors = () => {
     setEditingRoleFor(null);
     setEditingAccessFor(null);
+    setResettingFor(null);
+  };
+
+  const startCreating = () => {
+    closeEditors();
+    setHandover(null);
+    setNewAccount({ username: '', email: '', role: 'editor', password: generatePassword() });
+    setCreating(true);
+  };
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setSaving(true);
+      const created = await usersAPI.create({
+        username: newAccount.username.trim() || undefined,
+        email: newAccount.email.trim() || undefined,
+        role: newAccount.role,
+        password: newAccount.password,
+      });
+      const login = created.username || created.email || '';
+      setHandover({ name: login, login, password: newAccount.password });
+      setCreating(false);
+      fetchUsers();
+    } catch (error: any) {
+      alert(apiError(error, 'Failed to create account'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const startResetting = (u: UserWithDetails) => {
+    closeEditors();
+    setHandover(null);
+    setResettingFor(u._id);
+    setResetPassword(generatePassword());
+  };
+
+  const handleReset = async (u: UserWithDetails, name: string) => {
+    try {
+      setSaving(true);
+      await usersAPI.resetPassword(u._id, resetPassword);
+      setHandover({ name, login: u.username || u.email || '', password: resetPassword });
+      closeEditors();
+    } catch (error: any) {
+      alert(apiError(error, 'Failed to reset password'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (u: UserWithDetails, name: string) => {
+    if (!confirm(`Delete the account of ${name}? They will no longer be able to sign in. Any parish register record is kept.`)) {
+      return;
+    }
+    try {
+      setSaving(true);
+      await usersAPI.delete(u._id);
+      closeEditors();
+      fetchUsers();
+    } catch (error: any) {
+      alert(apiError(error, 'Failed to delete account'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const startEditingRole = (u: UserWithDetails) => {
@@ -190,15 +283,125 @@ export default function ManageUsers() {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-6">
-          <p className="text-sm text-ink-soft">
-            A role gives a standard set of areas. For anyone below admin, you can grant extra areas
-            or take away areas their role would give. Admins and parish priests always have full access.
-          </p>
-          <p className="text-xs text-ink-soft mt-2">
-            {users.length} {users.length === 1 ? 'user' : 'users'}
-          </p>
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-start gap-4">
+          <div className="flex-1">
+            <p className="text-sm text-ink-soft">
+              Accounts are for the people who run the site: you create them here and pass on the sign-in
+              details. Parishioners don&rsquo;t need one. A role gives a standard set of areas; for anyone
+              below admin you can grant extra areas or take away ones their role would give.
+            </p>
+            <p className="text-xs text-ink-soft mt-2">
+              {users.length} {users.length === 1 ? 'account' : 'accounts'}
+            </p>
+          </div>
+          {!creating && (
+            <button
+              onClick={startCreating}
+              className={`shrink-0 self-start px-4 py-2 text-sm font-semibold rounded-full bg-primary-600 text-white hover:bg-primary-700 transition-colors ${focusRing}`}
+            >
+              New account
+            </button>
+          )}
         </div>
+
+        {/* Sign-in details to pass on — shown once */}
+        {handover && (
+          <div role="status" className="lit-soft-panel rounded-xl p-4 sm:p-5 mb-6">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary-700 mb-2">Pass these on to {handover.name}</p>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              <dt className="text-ink-soft">Sign in as</dt>
+              <dd className="font-mono text-ink break-all">{handover.login}</dd>
+              <dt className="text-ink-soft">Password</dt>
+              <dd className="font-mono text-ink break-all">{handover.password}</dd>
+            </dl>
+            <p className="text-xs text-ink-soft mt-3">
+              This password won&rsquo;t be shown again. Ask them to change it after signing in (menu → Change Password).
+            </p>
+            <button onClick={() => setHandover(null)} className={`mt-3 text-sm font-semibold text-primary-700 hover:underline ${focusRing}`}>
+              Done
+            </button>
+          </div>
+        )}
+
+        {/* New account */}
+        {creating && (
+          <form onSubmit={handleCreate} className="border border-line rounded-xl bg-white/70 p-4 sm:p-5 mb-6">
+            <h2 className="font-serif text-lg text-ink mb-4">New account</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="new-username" className="block text-sm font-semibold text-ink mb-1">Username</label>
+                <input
+                  id="new-username"
+                  value={newAccount.username}
+                  onChange={(e) => setNewAccount({ ...newAccount, username: e.target.value })}
+                  autoComplete="off"
+                  className={`${fieldClass} ${focusRing}`}
+                  placeholder="e.g. fr.paul"
+                />
+              </div>
+              <div>
+                <label htmlFor="new-email" className="block text-sm font-semibold text-ink mb-1">Email</label>
+                <input
+                  id="new-email"
+                  type="email"
+                  value={newAccount.email}
+                  onChange={(e) => setNewAccount({ ...newAccount, email: e.target.value })}
+                  autoComplete="off"
+                  className={`${fieldClass} ${focusRing}`}
+                />
+              </div>
+              <p className="sm:col-span-2 -mt-2 text-xs text-ink-soft">Give a username, an email, or both. Either can be used to sign in.</p>
+              <div>
+                <label htmlFor="new-role" className="block text-sm font-semibold text-ink mb-1">Role</label>
+                <select
+                  id="new-role"
+                  value={newAccount.role}
+                  onChange={(e) => setNewAccount({ ...newAccount, role: e.target.value as Role })}
+                  className={`${fieldClass} ${focusRing}`}
+                >
+                  {roles.map((role) => (
+                    <option key={role} value={role}>{getRoleDisplayName(role)}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="new-password" className="block text-sm font-semibold text-ink mb-1">Temporary password</label>
+                <div className="flex gap-2">
+                  <div className="flex-1 min-w-0">
+                    <PasswordInput
+                      id="new-password"
+                      value={newAccount.password}
+                      onChange={(e) => setNewAccount({ ...newAccount, password: e.target.value })}
+                      autoComplete="new-password"
+                      required
+                      className="!py-2 !rounded-lg text-sm"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setNewAccount({ ...newAccount, password: generatePassword() })}
+                    className={`shrink-0 px-3 text-sm font-semibold rounded-lg border border-line text-ink hover:bg-ivory-2 ${focusRing}`}
+                  >
+                    New
+                  </button>
+                </div>
+                <p className="mt-1 text-xs text-ink-soft">8+ characters with upper and lower case, a number and a symbol.</p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 mt-5">
+              <button type="button" onClick={() => setCreating(false)} className={`px-3.5 py-1.5 text-sm font-semibold rounded-full text-ink-soft hover:text-ink ${focusRing}`}>
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving || (!newAccount.username.trim() && !newAccount.email.trim())}
+                className={`px-3.5 py-1.5 text-sm font-semibold rounded-full bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 ${focusRing}`}
+              >
+                Create account
+              </button>
+            </div>
+          </form>
+        )}
 
         {loading ? (
           <div className="border border-line rounded-xl bg-white/60 p-12 text-center">
@@ -207,8 +410,8 @@ export default function ManageUsers() {
           </div>
         ) : users.length === 0 ? (
           <div className="border border-line rounded-xl bg-white/60 p-12 text-center">
-            <h2 className="font-serif text-xl text-ink">No users yet</h2>
-            <p className="mt-2 text-sm text-ink-soft">No one has registered.</p>
+            <h2 className="font-serif text-xl text-ink">No accounts yet</h2>
+            <p className="mt-2 text-sm text-ink-soft">Create one with New account.</p>
           </div>
         ) : (
           <ul className="space-y-3">
@@ -296,8 +499,64 @@ export default function ManageUsers() {
                       >
                         Edit access
                       </button>
+                      <button
+                        onClick={() => startResetting(u)}
+                        disabled={locked}
+                        title={locked ? (isCurrentUser ? 'Use Change Password in your menu' : lockedReason) : 'Set a new temporary password'}
+                        className={`px-3.5 py-1.5 text-sm font-semibold rounded-full border border-line text-ink hover:bg-ivory-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${focusRing}`}
+                      >
+                        Reset password
+                      </button>
+                      <button
+                        onClick={() => handleDelete(u, name)}
+                        disabled={locked || saving}
+                        title={locked ? lockedReason : 'Delete this account'}
+                        className={`px-3.5 py-1.5 text-sm font-semibold rounded-full border border-red-200 text-red-700 hover:bg-red-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${focusRing}`}
+                      >
+                        Delete
+                      </button>
                     </div>
                   </div>
+
+                  {/* Password reset */}
+                  {resettingFor === u._id && (
+                    <div className="border-t border-line px-4 sm:px-5 py-4 bg-ivory-2/60 rounded-b-xl">
+                      <label htmlFor={`reset-${u._id}`} className="block text-sm font-semibold text-ink mb-1">
+                        New temporary password for {name}
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        <div className="flex-1 min-w-[12rem]">
+                          <PasswordInput
+                            id={`reset-${u._id}`}
+                            value={resetPassword}
+                            onChange={(e) => setResetPassword(e.target.value)}
+                            autoComplete="new-password"
+                            className="!py-2 !rounded-lg text-sm"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setResetPassword(generatePassword())}
+                          className={`px-3 text-sm font-semibold rounded-lg border border-line bg-white text-ink hover:bg-ivory-2 ${focusRing}`}
+                        >
+                          New
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 mt-3">
+                        <p className="text-xs text-ink-soft mr-auto">They will be signed out everywhere.</p>
+                        <button onClick={closeEditors} className={`px-3.5 py-1.5 text-sm font-semibold rounded-full text-ink-soft hover:text-ink ${focusRing}`}>
+                          Cancel
+                        </button>
+                        <button
+                          onClick={() => handleReset(u, name)}
+                          disabled={saving || !resetPassword}
+                          className={`px-3.5 py-1.5 text-sm font-semibold rounded-full bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 ${focusRing}`}
+                        >
+                          Reset password
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Role editor */}
                   {editingRoleFor === u._id && (

@@ -311,7 +311,7 @@ export default function Navbar() {
                   </>
                 )}
               </div>
-            ) : (
+            ) : parish.allowSelfRegistration && (
               <Link
                 to="/login"
                 className="ml-1 px-4 py-2 rounded-full text-sm font-semibold text-ink bg-white border border-line hover:border-primary-600 transition-all duration-200"
@@ -536,7 +536,7 @@ export default function Navbar() {
                   Logout
                 </button>
               </div>
-            ) : (
+            ) : parish.allowSelfRegistration && (
               <Link
                 to="/login"
                 onClick={() => setIsOpen(false)}

@@ -8,7 +8,7 @@ const router = express.Router();
  * Build a fallback config object from environment variables. Used only until
  * the DB singleton is populated, so an unconfigured instance still renders.
  */
-const buildFallbackConfig = () => {
+export const buildFallbackConfig = () => {
   const [lat, lng] = (process.env.PARISH_COORDINATES || '0,0')
     .split(',')
     .map((n) => parseFloat(n.trim()) || 0);
@@ -57,7 +57,8 @@ const buildFallbackConfig = () => {
         })
     },
     assets: { logoUrl: '', faviconUrl: '', heroUrl: '' },
-    currency: process.env.MTN_CURRENCY || 'XAF'
+    currency: process.env.MTN_CURRENCY || 'XAF',
+    allowSelfRegistration: process.env.PARISH_ALLOW_SELF_REGISTRATION === 'true'
   };
 };
 
@@ -65,6 +66,13 @@ const buildFallbackConfig = () => {
  * GET /api/parish-config
  * Public. Returns the singleton, or an env-derived fallback if none exists.
  */
+/** Whether public self-registration is open (DB setting, else env, else off). */
+export const isSelfRegistrationAllowed = async () => {
+  const config = await ParishConfig.findOne({ key: 'default' }).select('allowSelfRegistration').lean();
+  if (config) return config.allowSelfRegistration === true;
+  return buildFallbackConfig().allowSelfRegistration;
+};
+
 router.get('/', async (req, res) => {
   try {
     const config = await ParishConfig.findOne({ key: 'default' }).lean();

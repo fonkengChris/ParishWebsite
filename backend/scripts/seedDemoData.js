@@ -21,7 +21,7 @@ import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
 
 import User from '../models/User.js';
-import Parishioner from '../models/Parishioner.js';
+import Parishioner, { ensureParishionerIndexes } from '../models/Parishioner.js';
 import MissionStation from '../models/MissionStation.js';
 import MassSchedule from '../models/MassSchedule.js';
 import Announcement from '../models/Announcement.js';
@@ -300,6 +300,22 @@ const seed = async () => {
     user.parishioner = profile._id;
     await user.save();
     console.log(`  + parishioner: ${p.email} (${p.firstName} ${p.lastName})`);
+  }
+
+  // Most parishioners have no account: the office keeps their record in the register.
+  await ensureParishionerIndexes();
+  const records = [
+    { firstName: 'Grace', lastName: 'Ewane', phone: '+237 670 000 001' },
+    { firstName: 'Joseph', lastName: 'Mbella', email: 'joseph.mbella@example.com' },
+  ];
+  for (const r of records) {
+    const existing = await Parishioner.findOne({ firstName: r.firstName, lastName: r.lastName });
+    if (existing) {
+      console.log(`  = record: ${r.firstName} ${r.lastName} exists, skipping`);
+      continue;
+    }
+    await Parishioner.create({ ...r, missionStation: station._id, isActive: true });
+    console.log(`  + record (no account): ${r.firstName} ${r.lastName}`);
   }
 
   console.log('\nDone.');

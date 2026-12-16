@@ -46,6 +46,7 @@ import ManageLiturgicalColors from './pages/admin/ManageLiturgicalColors';
 import ManageUsers from './pages/admin/ManageUsers';
 import ManageDonations from './pages/admin/ManageDonations';
 import SendMessage from './pages/admin/SendMessage';
+import ManageParishioners from './pages/admin/ManageParishioners';
 import ManageParishSettings from './pages/admin/ManageParishSettings';
 import ManageSiteContent from './pages/admin/ManageSiteContent';
 
@@ -209,6 +210,14 @@ function App() {
           element={
             <ProtectedRoute permission="Donations">
               <ManageDonations />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/parishioners"
+          element={
+            <ProtectedRoute permission="Parishioners">
+              <ManageParishioners />
             </ProtectedRoute>
           }
         />

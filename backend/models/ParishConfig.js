@@ -65,7 +65,11 @@ const parishConfigSchema = new mongoose.Schema({
     faviconUrl: { type: String, default: '' },
     heroUrl: { type: String, default: '' }
   },
-  currency: { type: String, default: 'XAF' }
+  currency: { type: String, default: 'XAF' },
+  // Whether visitors may create their own parishioner accounts at /register. Off by default:
+  // the public site needs no account, staff accounts are created by an admin, and the parish
+  // register is kept by the office.
+  allowSelfRegistration: { type: Boolean, default: false }
 }, {
   timestamps: true
 });

@@ -50,7 +50,7 @@ export default function PrivacyPolicy() {
                     We may collect personal information that you voluntarily provide to us when you:
                   </p>
                   <ul className="list-disc list-inside mt-2 space-y-2 ml-4">
-                    <li>Register as a parishioner</li>
+                    <li>Are entered in the parish register, or create an account where the parish offers one</li>
                     <li>Make a donation</li>
                     <li>Contact us through our website</li>
                     <li>Subscribe to our newsletters or announcements</li>

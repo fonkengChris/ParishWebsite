@@ -600,7 +600,11 @@ export const parishionersAPI = {
     const { data } = await api.put<Parishioner>(`/parishioners/profile/${id}`, parishioner);
     return data;
   },
-  // Admin CRUD operations
+  // Admin CRUD operations (the parish register; records need no account)
+  create: async (parishioner: Partial<Parishioner>): Promise<Parishioner> => {
+    const { data } = await api.post<Parishioner>('/parishioners', parishioner);
+    return data;
+  },
   getAll: async (): Promise<Parishioner[]> => {
     const { data } = await api.get<Parishioner[]>('/parishioners');
     return data;
@@ -846,6 +850,17 @@ export const usersAPI = {
   updatePermissions: async (id: string, permissions: string[], revokedPermissions: string[]): Promise<UserWithDetails> => {
     const { data } = await api.put<UserWithDetails>(`/users/${id}/permissions`, { permissions, revokedPermissions });
     return data;
+  },
+  // Accounts are invite-only: an admin creates them with a temporary password
+  create: async (account: { username?: string; email?: string; role: User['role']; password: string }): Promise<UserWithDetails> => {
+    const { data } = await api.post<UserWithDetails>('/users', account);
+    return data;
+  },
+  resetPassword: async (id: string, password: string): Promise<void> => {
+    await api.put(`/users/${id}/password`, { password });
+  },
+  delete: async (id: string): Promise<void> => {
+    await api.delete(`/users/${id}`);
   },
 };
 

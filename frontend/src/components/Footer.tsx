@@ -91,10 +91,14 @@ export default function Footer() {
           <p className="text-sm text-stone-soft">
             &copy; {currentYear} {parish.name}. All rights reserved.
           </p>
-          <div className="flex items-center gap-6 text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
             <span className="text-stone-soft">{[parish.diocese, parish.country].filter(Boolean).join(' · ')}</span>
             <Link to="/privacy-policy" className="text-stone-ivory/80 hover:text-white transition-colors duration-200">
               Privacy Policy
+            </Link>
+            {/* Accounts are for parish staff; the Navbar only offers sign-in where parishioners can register */}
+            <Link to="/login" className="text-stone-ivory/80 hover:text-white transition-colors duration-200">
+              Staff sign in
             </Link>
           </div>
         </div>

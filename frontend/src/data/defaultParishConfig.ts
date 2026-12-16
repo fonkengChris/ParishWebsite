@@ -37,4 +37,5 @@ export const DEFAULT_PARISH_CONFIG: ParishConfig = {
   },
   assets: { logoUrl: '', faviconUrl: '', heroUrl: '' },
   currency: 'XAF',
+  allowSelfRegistration: false,
 };

@@ -85,6 +85,12 @@ const seed = async () => {
     currency: process.env.MTN_CURRENCY || 'XAF'
   };
 
+  // Only touch the registration switch when the env sets it, so re-seeding never undoes
+  // the choice an admin made in Parish Settings. Unset → the model default (off).
+  if (process.env.PARISH_ALLOW_SELF_REGISTRATION !== undefined) {
+    config.allowSelfRegistration = process.env.PARISH_ALLOW_SELF_REGISTRATION === 'true';
+  }
+
   const doc = await ParishConfig.findOneAndUpdate(
     { key: 'default' },
     { $set: config },
@@ -98,6 +104,7 @@ const seed = async () => {
   console.log(`  patron:  ${doc.patron.name} — ${doc.patron.descriptor}`);
   console.log(`  pope:    ${doc.leadership?.pope?.name || '(none)'}`);
   console.log(`  bishops: ${doc.leadership?.bishops?.map((b) => b.name).join(', ') || '(none)'}`);
+  console.log(`  self-registration: ${doc.allowSelfRegistration ? 'open' : 'closed'}`);
 
   console.log('\nDone.');
   await mongoose.disconnect();

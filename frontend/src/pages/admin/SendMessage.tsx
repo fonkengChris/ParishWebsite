@@ -60,7 +60,8 @@ export default function SendMessage() {
       const mapped: ParishionerRecipient[] = parishionerList.map((p: Parishioner) => ({
         id: p._id,
         name: `${p.firstName} ${p.lastName}`.trim(),
-        email: typeof p.user === 'object' && p.user ? p.user.email : undefined,
+        // Records without an account keep their own email; account holders fall back to the login email
+        email: p.email || (typeof p.user === 'object' && p.user ? p.user.email : undefined),
         phone: p.phone,
       }));
       setParishioners(mapped);

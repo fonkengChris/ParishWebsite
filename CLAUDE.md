@@ -107,6 +107,17 @@ app shell only. `/api` is never cached, so parish data stays live.
 - **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older
   gradient/rounded-2xl/emoji styling. When touching one, migrate it to the tokens/fonts above.
 
+## Accounts vs the parish register
+
+Visitors never need an account; the whole public site works anonymously. Accounts are
+invite-only: an admin creates them in Admin → Users (`POST /api/users`, temporary password,
+reset via `PUT /api/users/:id/password`). Public `/register` is closed unless the parish opts in
+(`ParishConfig.allowSelfRegistration`, env `PARISH_ALLOW_SELF_REGISTRATION`); the Navbar only
+shows Sign in when it's open, otherwise staff use the footer's "Staff sign in". Parishioners are
+records the office keeps in Admin → Parish Register (`POST /api/parishioners`); `Parishioner.user`
+is optional (sparse unique — `ensureParishionerIndexes()` migrates old DBs at startup) and is
+never set from a request body.
+
 ## Roles & permissions
 
 Roles rank `parishioner < editor < priest < parish-priest = admin`; a higher rank inherits

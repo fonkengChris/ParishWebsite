@@ -12,6 +12,7 @@ import { validatePassword } from '../utils/passwordValidation.js';
 import { validate, schemas } from '../middleware/validation.js';
 import { authLogger, errorLogger } from '../utils/logger.js';
 import notificationService from '../services/notificationService.js';
+import { isSelfRegistrationAllowed } from './parishConfig.js';
 
 const router = express.Router();
 
@@ -121,9 +122,16 @@ router.post('/login', loginRateLimiter, validate(schemas.login), async (req, res
   }
 });
 
-// Register new parishioner (public) - Creates both User and Parishioner
+// Register new parishioner (public, only where the parish allows self-registration).
+// Creates both User and Parishioner. Staff accounts are created by an admin (POST /api/users).
 router.post('/register', validate(schemas.register), async (req, res) => {
   try {
+    if (!(await isSelfRegistrationAllowed())) {
+      return res.status(403).json({
+        message: 'This parish does not offer online accounts. Please contact the parish office.'
+      });
+    }
+
     const {
       firstName,
       lastName,

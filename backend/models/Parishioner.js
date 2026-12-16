@@ -1,12 +1,14 @@
 import mongoose from 'mongoose';
 
 const parishionerSchema = new mongoose.Schema({
-  // One-to-one relationship with User
+  // Optional login account. Most parishioners are records the parish office keeps, with no
+  // account; only those who self-register (where the parish allows it) are linked to a User.
+  // Sparse so any number of records can have no user; never store `user: null`.
   user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true,
-    unique: true
+    unique: true,
+    sparse: true
   },
   firstName: {
     type: String,
@@ -17,6 +19,12 @@ const parishionerSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true
+  },
+  // Contact email for records without an account (account holders also have User.email)
+  email: {
+    type: String,
+    trim: true,
+    lowercase: true
   },
   phone: {
     type: String,
@@ -62,5 +70,20 @@ const parishionerSchema = new mongoose.Schema({
   timestamps: true
 });
 
-export default mongoose.model('Parishioner', parishionerSchema);
+const Parishioner = mongoose.model('Parishioner', parishionerSchema);
+
+/**
+ * Older databases have `user_1` as a plain unique index (from when every parishioner had an
+ * account), which rejects a second record without a user. Rebuild it as sparse. Idempotent.
+ */
+export const ensureParishionerIndexes = async () => {
+  const indexes = await Parishioner.collection.indexes().catch(() => []);
+  const userIndex = indexes.find((i) => i.name === 'user_1');
+  if (userIndex && !userIndex.sparse) {
+    await Parishioner.collection.dropIndex('user_1');
+  }
+  await Parishioner.syncIndexes();
+};
+
+export default Parishioner;
 

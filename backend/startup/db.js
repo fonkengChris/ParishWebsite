@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { ensureParishionerIndexes } from '../models/Parishioner.js';
 
 export const connectDB = async () => {
   try {
@@ -9,6 +10,11 @@ export const connectDB = async () => {
     });
 
     console.log(`MongoDB connected: ${conn.connection.host}`);
+
+    // One-off index migration for parishioner records without accounts (safe to re-run)
+    await ensureParishionerIndexes().catch((err) =>
+      console.error('Could not migrate parishioner indexes:', err.message)
+    );
     
     // Handle connection events
     mongoose.connection.on('error', (err) => {
