@@ -97,8 +97,13 @@ export default function Footer() {
               Privacy Policy
             </Link>
             {/* Accounts are for parish staff; the Navbar only offers sign-in where parishioners can register */}
-            <Link to="/login" className="text-stone-ivory/80 hover:text-white transition-colors duration-200">
-              Staff sign in
+            <Link
+              to="/login"
+              aria-label="Staff sign in"
+              title="Staff sign in"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-ivory/30 bg-white/5 text-xs font-bold tracking-wider text-stone-ivory/80 hover:border-primary-400 hover:bg-primary-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone transition-colors duration-200"
+            >
+              <span aria-hidden="true">SL</span>
             </Link>
           </div>
         </div>
