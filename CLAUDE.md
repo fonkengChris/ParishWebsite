@@ -115,6 +115,12 @@ app shell only. `/api` is never cached, so parish data stays live.
 **Migration status**
 - Done: `components/Navbar.tsx`, `components/Footer.tsx`, `pages/Home.tsx`
   (Navbar/Footer are in `components/Layout.tsx`, so all pages get the new chrome).
+- **Menus** come from `buildNavGroups()` in `data/navigation.ts` (Worship / Sacraments /
+  Parish Life / About). Add a page to the menus there, and only once the page exists. The
+  Sacraments group lists the parish's own sacraments, linking to `/parish-services#<slug>`
+  (`slugify`); `useHashScroll` (in Layout) scrolls to any `#id` once the content loads.
+- Data the chrome shares with pages (schedule, liturgical day, sacraments, events,
+  announcements) goes through `hooks/useParishData.ts`, which fetches each once per visit.
 - **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older
   gradient/rounded-2xl/emoji styling. When touching one, migrate it to the tokens/fonts above.
 

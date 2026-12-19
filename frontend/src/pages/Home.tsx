@@ -4,8 +4,6 @@ import Layout from "../components/Layout";
 import {
   announcementsAPI,
   eventsAPI,
-  massScheduleAPI,
-  missionStationsAPI,
   saintsAPI,
   liturgicalColorAPI,
   type LiturgicalColorResponse,
@@ -15,14 +13,13 @@ import { useTheme } from "../contexts/ThemeContext";
 import { useParish } from "../contexts/ParishContext";
 import { useSiteContent } from "../contexts/SiteContentContext";
 import { fillParishTokens } from "../data/defaultSiteContent";
-import type { Announcement, Event, MassSchedule, SaintDay } from "../types";
+import type { Announcement, Event, SaintDay } from "../types";
+import { useParishSchedule } from "../hooks/useParishData";
 import {
-  entriesForStation,
   firstOf,
   formatTime,
   formatTimeList,
   ofType,
-  pickParishChurch,
   shortDay,
   weekdayMass,
 } from "../utils/schedule";
@@ -76,13 +73,7 @@ export default function Home() {
   >({});
   const [loading, setLoading] = useState(true);
   // The parish church's own schedule (not the outstations'), for the times shown below.
-  const [schedule, setSchedule] = useState<MassSchedule[]>([]);
-
-  useEffect(() => {
-    Promise.all([missionStationsAPI.getAll(), massScheduleAPI.getAll()])
-      .then(([stations, schedules]) => setSchedule(entriesForStation(schedules, pickParishChurch(stations))))
-      .catch((error) => console.error("Error fetching the Mass schedule:", error));
-  }, []);
+  const { entries: schedule } = useParishSchedule();
 
   useEffect(() => {
     const fetchData = async () => {

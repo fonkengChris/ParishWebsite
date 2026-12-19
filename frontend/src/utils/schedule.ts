@@ -117,3 +117,30 @@ export function firstOf(entries: MassSchedule[], type: string): string | null {
   const entry = entries.find((e) => e.type === type);
   return entry ? `${shortDay(entry.dayOfWeek)} · ${formatTime(entry.time, true)}` : null;
 }
+
+const DAY_NAME: Record<WeekDay, string> = {
+  sunday: 'Sunday', monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday',
+  thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday',
+};
+
+/** "Mass", "Vigil", "Confession", or an "Other" entry's own description. */
+export function entryLabel(entry: MassSchedule): string {
+  if (entry.type === 'Mass') return /vigil/i.test(entry.description ?? '') ? 'Vigil' : 'Mass';
+  if (entry.type === 'Other') return entry.description?.trim() || 'Service';
+  return entry.type;
+}
+
+/**
+ * What's on today ("Mass 8:00 AM · Confession 3:00 PM"), or on the next day that has
+ * anything, labelled "Today", "Tomorrow" or the weekday. Null when the schedule is empty.
+ */
+export function nextScheduledDay(entries: MassSchedule[], now = new Date()): { when: string; items: string[] } | null {
+  for (let offset = 0; offset < 7; offset++) {
+    const day = WEEK_DAYS[(now.getDay() + offset) % 7];
+    const items = entries.filter((e) => e.dayOfWeek === day).map((e) => `${entryLabel(e)} ${formatTime(e.time)}`);
+    if (items.length) {
+      return { when: offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow' : DAY_NAME[day], items };
+    }
+  }
+  return null;
+}

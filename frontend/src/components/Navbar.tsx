@@ -1,14 +1,79 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { getStoredUser, isAuthenticated, clearStoredAuth } from "../utils/auth";
 import { authAPI } from "../services/api";
 import { useParish } from "../contexts/ParishContext";
+import { DEFAULT_PARISH_CONFIG } from "../data/defaultParishConfig";
+import { buildNavGroups, type NavGroup, type NavLink } from "../data/navigation";
+import {
+  useAnnouncements,
+  useLiturgicalDay,
+  useParishSchedule,
+  useSacraments,
+  useUpcomingEvents,
+} from "../hooks/useParishData";
+import { formatTimeList, nextScheduledDay, ofType } from "../utils/schedule";
 import { LogoMark } from "./Logo";
 import { hasAdminAccess } from "../utils/permissions";
 import type { User } from "../types";
 
 // Role and grants can change while someone is signed in; re-read them once per page load
 let userRefreshed = false;
+
+/** The card on the right of an open menu: one timely thing from that part of the site. */
+interface Featured {
+  eyebrow: string;
+  title: string;
+  body?: string;
+  link: NavLink;
+}
+
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+
+const focusRing =
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory";
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      className={`w-3.5 h-3.5 motion-safe:transition-transform motion-safe:duration-200 ${open ? "rotate-180" : ""}`}
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2.25"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M19 9l-7 7-7-7" />
+    </svg>
+  );
+}
+
+/** A menu link: router link inside the site, a plain anchor for an outside site. */
+function MenuLink({ link, className, onClick }: { link: NavLink; className: string; onClick?: () => void }) {
+  if (link.external || /^(https?:|tel:|mailto:)/.test(link.to)) {
+    const external = /^https?:/.test(link.to);
+    return (
+      <a
+        href={link.to}
+        className={className}
+        onClick={onClick}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      >
+        {link.label}
+        {external && <span aria-hidden="true">{"\u00a0"}↗</span>}
+        {external && <span className="sr-only"> (opens in a new tab)</span>}
+      </a>
+    );
+  }
+  return (
+    <Link to={link.to} className={className} onClick={onClick}>
+      {link.label}
+    </Link>
+  );
+}
 
 export default function Navbar() {
   const { parish } = useParish();
@@ -17,10 +82,30 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [showParishLifeMenu, setShowParishLifeMenu] = useState(false);
-  const [showCatholicFaithMenu, setShowCatholicFaithMenu] = useState(false);
+  const [openGroup, setOpenGroup] = useState<NavGroup["id"] | null>(null);
+  const [openMobileGroup, setOpenMobileGroup] = useState<NavGroup["id"] | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const triggerRefs = useRef<Partial<Record<NavGroup["id"], HTMLButtonElement | null>>>({});
+
+  const schedule = useParishSchedule();
+  const liturgicalDay = useLiturgicalDay();
+  const sacraments = useSacraments();
+  const events = useUpcomingEvents();
+  const announcements = useAnnouncements();
+
+  const groups = useMemo(
+    () =>
+      buildNavGroups({
+        sacraments,
+        dioceseName: parish.diocese,
+        dioceseUrl: parish.dioceseUrl,
+      }),
+    [sacraments, parish.diocese, parish.dioceseUrl],
+  );
 
   const isActive = (path: string) => location.pathname === path;
+  const isGroupActive = (group: NavGroup) =>
+    group.matches.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
 
   // Get user on mount and when location changes (to update after login)
   useEffect(() => {
@@ -41,6 +126,32 @@ export default function Navbar() {
         // Keep the stored user; an expired session is handled on the next API call
       });
   }, []);
+
+  // Close every menu when the page changes
+  useEffect(() => {
+    setOpenGroup(null);
+    setIsOpen(false);
+    setShowUserMenu(false);
+  }, [location.pathname, location.hash]);
+
+  // An open menu closes on Escape (focus goes back to its button) or on a click outside the header
+  useEffect(() => {
+    if (!openGroup) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      triggerRefs.current[openGroup]?.focus();
+      setOpenGroup(null);
+    };
+    const onPointer = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenGroup(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointer);
+    };
+  }, [openGroup]);
 
   // Get user initials
   const getUserInitials = (user: User | null): string => {
@@ -66,488 +177,465 @@ export default function Navbar() {
     navigate("/");
   };
 
-  const navLinks = [
-    { path: "/", label: "Home" },
-    { path: "/about-us", label: "About" },
-  ];
+  // ---- What the header says, all from the parish's own data ---------------------------
+  const diocese = parish.diocese !== DEFAULT_PARISH_CONFIG.diocese ? parish.diocese : "";
+  const brandLine = [diocese, parish.city].filter(Boolean).join(" · ");
+  const today = nextScheduledDay(schedule.entries);
+  const phone = parish.contact.phone?.trim();
+  const isAdmin = Boolean(user && hasAdminAccess(user));
+  const showSignIn = !user && parish.allowSelfRegistration;
 
-  const parishLifeLinks = [
-    { path: "/mass-schedule", label: "Mass Schedule" },
-    { path: "/announcements", label: "Announcements" },
-    { path: "/events", label: "Events" },
-    { path: "/parish-life", label: "Apostolates" },
-    { path: "/parish-services", label: "Sacraments" },
-  ];
+  const featured = useMemo((): Record<NavGroup["id"], Featured> => {
+    const seasonal = events.filter((e) => e.isSeasonalService);
+    const sundayMass = ofType(schedule.entries, "Mass", "sunday");
+    const worship: Featured = seasonal.length
+      ? {
+          eyebrow: liturgicalDay?.seasonName ?? "Seasonal services",
+          title: seasonal.length === 1 ? seasonal[0].title : "The services of the season",
+          body: seasonal
+            .slice(0, 3)
+            .map((e) => `${e.title} · ${shortDate(e.startDate)}`)
+            .join("\n"),
+          link: { to: "/events", label: "All services" },
+        }
+      : {
+          eyebrow: liturgicalDay?.seasonName ?? "This Sunday",
+          title: liturgicalDay?.label ?? "Sunday Mass",
+          body: sundayMass.length
+            ? `Sunday Mass: ${formatTimeList(sundayMass.map((m) => m.time))}`
+            : "See the week's Masses and Confessions.",
+          link: { to: "/mass-schedule", label: "Mass schedule" },
+        };
 
-  const catholicFaithLinks = [
-    { path: "/sermons", label: "Sermons" },
-    { path: "/prayers", label: "Prayers" },
-    { path: "/order-of-the-mass", label: "Order of the Mass" },
-    { path: "/benediction", label: "Benediction" },
-    { path: "/confession", label: "Confession" },
-  ];
+    const sacramentsCard: Featured = phone
+      ? {
+          eyebrow: "Need a priest?",
+          title: "Call the parish office",
+          body: `${phone} · for the sick and the dying.`,
+          link: { to: `tel:${phone.replace(/[^\d+]/g, "")}`, label: `Call ${phone}` },
+        }
+      : {
+          eyebrow: "Need a priest?",
+          title: "Contact the parish office",
+          body: "For the sick and the dying, and to prepare for any sacrament.",
+          link: { to: "/contact", label: "Contact us" },
+        };
 
-  const isParishLifeActive = parishLifeLinks.some(
-    (link) => location.pathname === link.path,
-  );
+    const next = events.find((e) => !e.isSeasonalService) ?? events[0];
+    const latest = announcements[0];
+    const life: Featured = next
+      ? {
+          eyebrow: "Coming up",
+          title: next.title,
+          body: [shortDate(next.startDate), next.location].filter(Boolean).join(" · "),
+          link: { to: "/events", label: "All events" },
+        }
+      : latest
+        ? {
+            eyebrow: "Latest notice",
+            title: latest.title,
+            link: { to: `/announcements/${latest._id}`, label: "Read the notice" },
+          }
+        : {
+            eyebrow: "Get involved",
+            title: "Apostolates & groups",
+            body: "Find a group to pray, serve and grow with.",
+            link: { to: "/parish-life", label: "Apostolates" },
+          };
 
-  const isCatholicFaithActive = catholicFaithLinks.some(
-    (link) =>
-      location.pathname === link.path ||
-      (link.path === "/prayers" && location.pathname.startsWith("/prayers")),
-  );
+    const place = [parish.neighbourhood, parish.city].filter(Boolean).join(", ");
+    const hours = parish.contact.officeHours.filter(Boolean).join(" · ");
+    const about: Featured = {
+      eyebrow: "Visit us",
+      title: place || parish.name,
+      body: hours ? `Office: ${hours}` : parish.contact.address || undefined,
+      link: { to: "/contact", label: "Contact & directions" },
+    };
 
-  // Shared pill classes
-  const pill =
-    "px-3.5 py-2 rounded-full text-sm font-semibold transition-all duration-200";
-  const pillIdle = "text-ink-soft hover:text-ink hover:bg-ivory-2";
-  const pillActive = "bg-primary-600 text-white shadow-sm";
+    return { worship, sacraments: sacramentsCard, life, about };
+  }, [events, announcements, schedule.entries, liturgicalDay, phone, parish]);
+
+  const current = groups.find((g) => g.id === openGroup);
+
+  // Shared classes
+  const navItem = `whitespace-nowrap px-2.5 xl:px-3.5 py-2 rounded-full text-sm font-semibold motion-safe:transition-colors motion-safe:duration-200 ${focusRing}`;
+  const navIdle = "text-ink-soft hover:text-ink hover:bg-ivory-2";
+  const stripLink = "hover:text-white underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-sm";
 
   return (
-    <nav className="sticky top-0 z-50 bg-ivory/85 backdrop-blur-md border-b border-line">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-[68px] gap-4">
-          {/* Brand */}
-          <Link
-            to="/"
-            className="flex items-center gap-3 min-w-0 flex-1 lg:flex-initial group"
-          >
-            <LogoMark size={40} className="flex-shrink-0" />
-            <span className="min-w-0">
-              <span className="block font-serif text-lg md:text-xl font-semibold text-ink leading-none truncate">
-                {parish.name}
-              </span>
-              <span className="block text-[0.58rem] tracking-[0.22em] uppercase font-bold text-ink-soft mt-1 truncate">
-                {parish.city}
-              </span>
-            </span>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-1 flex-shrink">
-            {navLinks.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                className={`${pill} ${isActive(link.path) ? pillActive : pillIdle}`}
-              >
-                {link.label}
+    <>
+      {/* ============ TODAY STRIP — the day's services and quick contacts ============ */}
+      <div className="hidden md:block bg-primary-900 text-white/80 text-[0.8rem]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-6">
+          <p className="truncate min-w-0">
+            {today ? (
+              <>
+                <strong className="font-semibold text-white">{today.when}</strong>
+                <span aria-hidden="true"> · </span>
+                <span className="sr-only">: </span>
+                {today.items.join(" · ")}
+              </>
+            ) : liturgicalDay ? (
+              <>
+                <strong className="font-semibold text-white">Today</strong>
+                <span aria-hidden="true"> · </span>
+                {liturgicalDay.label}
+              </>
+            ) : null}
+          </p>
+          <div className="flex items-center gap-5 flex-shrink-0">
+            {schedule.stations.length > 1 && (
+              <Link to="/mass-schedule" className={stripLink}>
+                Mission stations
               </Link>
-            ))}
-
-            {/* Parish Life Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => setShowParishLifeMenu(!showParishLifeMenu)}
-                className={`${pill} flex items-center gap-1 ${isParishLifeActive ? pillActive : pillIdle}`}
-              >
-                Parish Life
-                <svg
-                  className={`w-4 h-4 transition-transform duration-200 ${showParishLifeMenu ? "rotate-180" : ""}`}
-                  fill="none"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {showParishLifeMenu && (
-                <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setShowParishLifeMenu(false)}
-                  ></div>
-                  <div className="absolute left-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl py-2 z-20 border border-line">
-                    {parishLifeLinks.map((link) => (
-                      <Link
-                        key={link.path}
-                        to={link.path}
-                        onClick={() => setShowParishLifeMenu(false)}
-                        className={`block px-4 py-2.5 text-sm transition-all duration-200 ${
-                          isActive(link.path)
-                            ? "bg-primary-50 text-primary-700 font-semibold border-l-4 border-primary-600"
-                            : "text-ink-soft hover:bg-ivory-2 hover:text-ink hover:pl-5"
-                        }`}
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Catholic Faith Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => setShowCatholicFaithMenu(!showCatholicFaithMenu)}
-                className={`${pill} flex items-center gap-1 ${isCatholicFaithActive ? pillActive : pillIdle}`}
-              >
-                The Faith
-                <svg
-                  className={`w-4 h-4 transition-transform duration-200 ${showCatholicFaithMenu ? "rotate-180" : ""}`}
-                  fill="none"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {showCatholicFaithMenu && (
-                <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setShowCatholicFaithMenu(false)}
-                  ></div>
-                  <div className="absolute left-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl py-2 z-20 border border-line">
-                    {catholicFaithLinks.map((link) => (
-                      <Link
-                        key={link.path}
-                        to={link.path}
-                        onClick={() => setShowCatholicFaithMenu(false)}
-                        className={`block px-4 py-2.5 text-sm transition-all duration-200 ${
-                          isActive(link.path)
-                            ? "bg-primary-50 text-primary-700 font-semibold border-l-4 border-primary-600"
-                            : "text-ink-soft hover:bg-ivory-2 hover:text-ink hover:pl-5"
-                        }`}
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-
-            <Link
-              to="/contact"
-              className={`${pill} ${isActive("/contact") ? pillActive : pillIdle}`}
-            >
-              Contact
-            </Link>
-
-            {user && hasAdminAccess(user) && (
-              <Link
-                to="/admin/dashboard"
-                className={`${pill} ${
-                  isActive("/admin/dashboard") ||
-                  location.pathname.startsWith("/admin/")
-                    ? pillActive
-                    : pillIdle
-                }`}
-              >
+            )}
+            {phone && (
+              <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className={stripLink}>
+                {phone}
+              </a>
+            )}
+            {isAdmin && (
+              <Link to="/admin/dashboard" className={`${stripLink} font-semibold text-white`}>
                 Dashboard
               </Link>
             )}
+            {showSignIn && (
+              <Link to="/login" className={`${stripLink} font-semibold text-white`}>
+                Sign in
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
 
-            {/* Give — primary action */}
+      <nav
+        ref={navRef}
+        aria-label="Main"
+        className="sticky top-0 z-50 bg-ivory/90 backdrop-blur-md border-b border-line"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-[72px] gap-4">
+            {/* Brand */}
             <Link
-              to="/donations"
-              className="ml-1 px-5 py-2 rounded-full text-sm font-semibold bg-primary-600 text-white hover:bg-primary-700 shadow-sm hover:shadow transition-all duration-200"
+              to="/"
+              className={`flex items-center gap-3 min-w-0 flex-1 rounded-lg ${focusRing}`}
             >
-              Give
+              <LogoMark size={44} className="flex-shrink-0" />
+              <span className="min-w-0">
+                <span className="block font-serif text-lg md:text-xl font-semibold text-ink leading-none truncate">
+                  {parish.name}
+                </span>
+                {brandLine && (
+                  <span className="block text-[0.58rem] tracking-[0.22em] uppercase font-bold text-ink-soft mt-1.5 truncate">
+                    {brandLine}
+                  </span>
+                )}
+              </span>
             </Link>
 
-            {user ? (
-              <div className="relative ml-1">
-                <button
-                  onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="flex items-center justify-center w-10 h-10 rounded-full bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 focus:ring-offset-ivory transition-all duration-200 shadow-sm"
-                  aria-label="User menu"
-                >
-                  {getUserInitials(user)}
-                </button>
+            {/* Desktop navigation */}
+            <div className="hidden lg:flex items-center gap-0.5 xl:gap-1 flex-shrink-0">
+              {groups.map((group) => {
+                const open = openGroup === group.id;
+                const active = isGroupActive(group);
+                return (
+                  <button
+                    key={group.id}
+                    ref={(el) => {
+                      triggerRefs.current[group.id] = el;
+                    }}
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={`nav-panel-${group.id}`}
+                    onClick={() => setOpenGroup(open ? null : group.id)}
+                    className={`${navItem} flex items-center gap-1.5 ${
+                      open
+                        ? "bg-primary-50 text-primary-800"
+                        : active
+                          ? "text-primary-800"
+                          : navIdle
+                    }`}
+                  >
+                    {group.label}
+                    <Chevron open={open} />
+                    {active && <span className="sr-only">(current section)</span>}
+                  </button>
+                );
+              })}
 
-                {showUserMenu && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-10"
-                      onClick={() => setShowUserMenu(false)}
-                    ></div>
-                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl py-2 z-20 border border-line">
-                      <div className="px-4 py-3 border-b border-line bg-primary-50">
-                        <p className="text-sm font-semibold text-ink">
-                          {getUserDisplayName(user)}
-                        </p>
-                        <p className="text-xs text-primary-700 capitalize font-medium">
-                          {user.role}
-                        </p>
+              <Link
+                to="/mass-schedule"
+                aria-current={isActive("/mass-schedule") ? "page" : undefined}
+                className={`${navItem} ${isActive("/mass-schedule") ? "text-primary-800" : "text-ink hover:bg-ivory-2"}`}
+              >
+                Mass Times
+              </Link>
+
+              {/* Give — the primary action */}
+              <Link
+                to="/donations"
+                className={`ml-2 whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-semibold bg-primary-600 text-white hover:bg-primary-700 shadow-sm motion-safe:transition-colors ${focusRing}`}
+              >
+                Give
+              </Link>
+
+              {user && (
+                <div className="relative ml-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowUserMenu(!showUserMenu)}
+                    aria-expanded={showUserMenu}
+                    className={`flex items-center justify-center w-10 h-10 rounded-full bg-ink hover:bg-stone text-ivory font-semibold text-sm motion-safe:transition-colors ${focusRing}`}
+                    aria-label="Your account"
+                  >
+                    {getUserInitials(user)}
+                  </button>
+
+                  {showUserMenu && (
+                    <>
+                      <div className="fixed inset-0 z-10" onClick={() => setShowUserMenu(false)}></div>
+                      <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl py-2 z-20 border border-line">
+                        <div className="px-4 py-3 border-b border-line bg-ivory-2">
+                          <p className="text-sm font-semibold text-ink">{getUserDisplayName(user)}</p>
+                          <p className="text-xs text-primary-700 capitalize font-medium">{user.role}</p>
+                        </div>
+                        <Link
+                          to="/profile"
+                          className="block px-4 py-2.5 text-sm text-ink-soft hover:bg-ivory-2 hover:text-ink"
+                        >
+                          View Profile
+                        </Link>
+                        <Link
+                          to="/profile/edit"
+                          className="block px-4 py-2.5 text-sm text-ink-soft hover:bg-ivory-2 hover:text-ink"
+                        >
+                          Edit Profile
+                        </Link>
+                        <Link
+                          to="/profile/change-password"
+                          className="block px-4 py-2.5 text-sm text-ink-soft hover:bg-ivory-2 hover:text-ink"
+                        >
+                          Change Password
+                        </Link>
+                        <div className="border-t border-line my-1"></div>
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="block w-full text-left px-4 py-2.5 text-sm text-red-700 hover:bg-red-50 font-medium"
+                        >
+                          Logout
+                        </button>
                       </div>
-                      <Link
-                        to="/profile"
-                        onClick={() => setShowUserMenu(false)}
-                        className="block px-4 py-2.5 text-sm text-ink-soft hover:bg-ivory-2 hover:text-ink transition-colors duration-200"
-                      >
-                        View Profile
-                      </Link>
-                      <Link
-                        to="/profile/edit"
-                        onClick={() => setShowUserMenu(false)}
-                        className="block px-4 py-2.5 text-sm text-ink-soft hover:bg-ivory-2 hover:text-ink transition-colors duration-200"
-                      >
-                        Edit Profile
-                      </Link>
-                      <Link
-                        to="/profile/change-password"
-                        onClick={() => setShowUserMenu(false)}
-                        className="block px-4 py-2.5 text-sm text-ink-soft hover:bg-ivory-2 hover:text-ink transition-colors duration-200"
-                      >
-                        Change Password
-                      </Link>
-                      <div className="border-t border-line my-1"></div>
-                      <button
-                        onClick={handleLogout}
-                        className="block w-full text-left px-4 py-2.5 text-sm text-red-700 hover:bg-red-50 transition-colors duration-200 font-medium"
-                      >
-                        Logout
-                      </button>
-                    </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Below desktop: menu button (the full phone/tablet menu arrives in a later phase) */}
+            <button
+              type="button"
+              className={`lg:hidden p-2 rounded-lg text-ink hover:bg-ivory-2 flex-shrink-0 ${focusRing}`}
+              onClick={() => setIsOpen(!isOpen)}
+              aria-expanded={isOpen}
+              aria-label={isOpen ? "Close menu" : "Open menu"}
+            >
+              <svg
+                className="h-6 w-6"
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                {isOpen ? <path d="M6 18L18 6M6 6l12 12" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* ============ DESKTOP MENU PANEL ============ */}
+        {current && (
+          <div
+            id={`nav-panel-${current.id}`}
+            role="region"
+            aria-label={current.label}
+            className="hidden lg:block absolute inset-x-0 top-full bg-ivory border-b border-line shadow-[0_24px_48px_-24px_rgba(42,36,28,0.35)]"
+          >
+            <div className="max-w-7xl mx-auto px-8 py-10 grid grid-cols-12 gap-8">
+              <div className="col-span-3">
+                <p className="text-[0.66rem] tracking-[0.2em] uppercase font-bold text-primary-700">
+                  {current.label}
+                </p>
+                <p className="mt-3 text-sm text-ink-soft leading-relaxed max-w-[26ch]">{current.blurb}</p>
+              </div>
+
+              <ul className="col-span-4 grid gap-1 content-start">
+                {current.links.map((link) => (
+                  <li key={link.to}>
+                    <MenuLink
+                      link={link}
+                      onClick={() => setOpenGroup(null)}
+                      className={`inline-block py-1.5 font-serif text-xl text-ink hover:text-primary-700 rounded ${focusRing}`}
+                    />
+                  </li>
+                ))}
+              </ul>
+
+              <div className="col-span-2">
+                {current.more.length > 0 && (
+                  <>
+                    <p className="text-[0.62rem] tracking-[0.2em] uppercase font-bold text-ink-soft">Also</p>
+                    <ul className="mt-3 grid gap-2">
+                      {current.more.map((link) => (
+                        <li key={link.to}>
+                          <MenuLink
+                            link={link}
+                            onClick={() => setOpenGroup(null)}
+                            className={`text-sm text-ink-soft hover:text-ink rounded ${focusRing}`}
+                          />
+                        </li>
+                      ))}
+                    </ul>
                   </>
                 )}
               </div>
-            ) : parish.allowSelfRegistration && (
-              <Link
-                to="/login"
-                className="ml-1 px-4 py-2 rounded-full text-sm font-semibold text-ink bg-white border border-line hover:border-primary-600 transition-all duration-200"
-              >
-                Login
-              </Link>
-            )}
-          </div>
 
-          {/* Mobile/Tablet menu button */}
-          <button
-            className="lg:hidden p-2 rounded-lg text-ink hover:bg-ivory-2 transition-all duration-200 flex-shrink-0"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-          >
-            <svg
-              className="h-6 w-6"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              {isOpen ? (
-                <path d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
-        </div>
-
-        {/* Mobile/Tablet Navigation */}
-        {isOpen && (
-          <div className="lg:hidden py-4 space-y-1.5 bg-white rounded-2xl mt-1 mb-3 border border-line shadow-lg px-2">
-            {navLinks.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                onClick={() => setIsOpen(false)}
-                className={`block px-4 py-3 rounded-xl text-base font-semibold transition-all duration-200 ${
-                  isActive(link.path)
-                    ? "bg-primary-600 text-white"
-                    : "text-ink-soft hover:bg-ivory-2 hover:text-ink"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-
-            {/* Parish Life Mobile Menu */}
-            <div>
-              <button
-                onClick={() => setShowParishLifeMenu(!showParishLifeMenu)}
-                className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-all duration-200 ${
-                  isParishLifeActive
-                    ? "bg-primary-600 text-white"
-                    : "text-ink-soft hover:bg-ivory-2 hover:text-ink"
-                }`}
-              >
-                Parish Life
-                <svg
-                  className={`w-5 h-5 ml-2 transition-transform duration-200 ${showParishLifeMenu ? "rotate-180" : ""}`}
-                  fill="none"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {showParishLifeMenu && (
-                <div className="pl-3 mt-1 space-y-1">
-                  {parishLifeLinks.map((link) => (
-                    <Link
-                      key={link.path}
-                      to={link.path}
-                      onClick={() => {
-                        setIsOpen(false);
-                        setShowParishLifeMenu(false);
-                      }}
-                      className={`block px-4 py-2.5 rounded-xl text-base font-medium transition-all duration-200 ${
-                        isActive(link.path)
-                          ? "bg-primary-100 text-primary-800"
-                          : "text-ink-soft hover:bg-ivory-2 hover:text-ink"
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Catholic Faith Mobile Menu */}
-            <div>
-              <button
-                onClick={() => setShowCatholicFaithMenu(!showCatholicFaithMenu)}
-                className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-all duration-200 ${
-                  isCatholicFaithActive
-                    ? "bg-primary-600 text-white"
-                    : "text-ink-soft hover:bg-ivory-2 hover:text-ink"
-                }`}
-              >
-                The Faith
-                <svg
-                  className={`w-5 h-5 ml-2 transition-transform duration-200 ${showCatholicFaithMenu ? "rotate-180" : ""}`}
-                  fill="none"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {showCatholicFaithMenu && (
-                <div className="pl-3 mt-1 space-y-1">
-                  {catholicFaithLinks.map((link) => (
-                    <Link
-                      key={link.path}
-                      to={link.path}
-                      onClick={() => {
-                        setIsOpen(false);
-                        setShowCatholicFaithMenu(false);
-                      }}
-                      className={`block px-4 py-2.5 rounded-xl text-base font-medium transition-all duration-200 ${
-                        isActive(link.path)
-                          ? "bg-primary-100 text-primary-800"
-                          : "text-ink-soft hover:bg-ivory-2 hover:text-ink"
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <Link
-              to="/contact"
-              onClick={() => setIsOpen(false)}
-              className={`block px-4 py-3 rounded-xl text-base font-semibold transition-all duration-200 ${
-                isActive("/contact")
-                  ? "bg-primary-600 text-white"
-                  : "text-ink-soft hover:bg-ivory-2 hover:text-ink"
-              }`}
-            >
-              Contact
-            </Link>
-
-            {user && hasAdminAccess(user) && (
-              <Link
-                to="/admin/dashboard"
-                onClick={() => setIsOpen(false)}
-                className={`block px-4 py-3 rounded-xl text-base font-semibold transition-all duration-200 ${
-                  isActive("/admin/dashboard") ||
-                  location.pathname.startsWith("/admin/")
-                    ? "bg-primary-600 text-white"
-                    : "text-ink-soft hover:bg-ivory-2 hover:text-ink"
-                }`}
-              >
-                Dashboard
-              </Link>
-            )}
-
-            <Link
-              to="/donations"
-              onClick={() => setIsOpen(false)}
-              className="block px-4 py-3 rounded-xl text-base font-semibold bg-primary-600 text-white text-center hover:bg-primary-700 transition-all duration-200"
-            >
-              Give
-            </Link>
-
-            {user ? (
-              <div className="px-2 py-2 space-y-1 bg-ivory-2 rounded-xl">
-                <div className="flex items-center space-x-3 px-2 py-2 border-b border-line">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary-600 text-white font-semibold text-sm">
-                    {getUserInitials(user)}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-ink">
-                      {getUserDisplayName(user)}
+              {(() => {
+                const card = featured[current.id];
+                return (
+                  <div className="col-span-3 lit-soft-panel rounded-2xl p-6 self-start">
+                    <p className="text-[0.62rem] tracking-[0.2em] uppercase font-bold text-primary-700">
+                      {card.eyebrow}
                     </p>
-                    <p className="text-xs text-ink-soft capitalize font-medium">
-                      {user.role}
-                    </p>
+                    <p className="mt-2 font-serif text-xl font-semibold text-ink leading-snug">{card.title}</p>
+                    {card.body && (
+                      <p className="mt-2 text-sm text-ink-soft leading-relaxed whitespace-pre-line">{card.body}</p>
+                    )}
+                    <MenuLink
+                      link={{ ...card.link, label: `${card.link.label} →` }}
+                      onClick={() => setOpenGroup(null)}
+                      className={`mt-4 inline-block text-sm font-semibold text-primary-800 hover:underline underline-offset-2 rounded ${focusRing}`}
+                    />
                   </div>
-                </div>
-                <Link
-                  to="/profile"
-                  onClick={() => setIsOpen(false)}
-                  className="block px-4 py-2.5 rounded-xl text-base font-medium text-ink-soft hover:bg-white hover:text-ink transition-all duration-200"
-                >
-                  View Profile
-                </Link>
-                <Link
-                  to="/profile/edit"
-                  onClick={() => setIsOpen(false)}
-                  className="block px-4 py-2.5 rounded-xl text-base font-medium text-ink-soft hover:bg-white hover:text-ink transition-all duration-200"
-                >
-                  Edit Profile
-                </Link>
-                <Link
-                  to="/profile/change-password"
-                  onClick={() => setIsOpen(false)}
-                  className="block px-4 py-2.5 rounded-xl text-base font-medium text-ink-soft hover:bg-white hover:text-ink transition-all duration-200"
-                >
-                  Change Password
-                </Link>
-                <button
-                  onClick={() => {
-                    handleLogout();
-                    setIsOpen(false);
-                  }}
-                  className="block w-full text-left px-4 py-2.5 rounded-xl text-base font-semibold text-red-700 hover:bg-red-50 transition-all duration-200"
-                >
-                  Logout
-                </button>
-              </div>
-            ) : parish.allowSelfRegistration && (
-              <Link
-                to="/login"
-                onClick={() => setIsOpen(false)}
-                className="block px-4 py-3 rounded-xl text-base font-semibold text-ink bg-white border border-line hover:border-primary-600 transition-all duration-200 text-center"
-              >
-                Login
-              </Link>
-            )}
+                );
+              })()}
+            </div>
           </div>
         )}
-      </div>
-    </nav>
+
+        {/* ============ BELOW DESKTOP: interim menu (replaced in the phone/tablet phase) ============ */}
+        {isOpen && (
+          <div className="lg:hidden max-w-7xl mx-auto px-4 sm:px-6 pb-4">
+            <div className="py-3 space-y-1 bg-white rounded-2xl border border-line shadow-lg px-2">
+              {groups.map((group) => {
+                const open = openMobileGroup === group.id;
+                return (
+                  <div key={group.id}>
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      onClick={() => setOpenMobileGroup(open ? null : group.id)}
+                      className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold ${focusRing} ${
+                        isGroupActive(group) ? "text-primary-800" : "text-ink"
+                      } hover:bg-ivory-2`}
+                    >
+                      {group.label}
+                      <Chevron open={open} />
+                    </button>
+                    {open && (
+                      <ul className="pl-3 pb-1 space-y-0.5">
+                        {[...group.links, ...group.more].map((link) => (
+                          <li key={link.to}>
+                            <MenuLink
+                              link={link}
+                              onClick={() => setIsOpen(false)}
+                              className={`block px-4 py-2.5 rounded-xl text-base text-ink-soft hover:bg-ivory-2 hover:text-ink ${focusRing}`}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+
+              <Link
+                to="/mass-schedule"
+                className={`block px-4 py-3 rounded-xl text-base font-semibold text-ink hover:bg-ivory-2 ${focusRing}`}
+              >
+                Mass Times
+              </Link>
+
+              {isAdmin && (
+                <Link
+                  to="/admin/dashboard"
+                  className={`block px-4 py-3 rounded-xl text-base font-semibold text-ink hover:bg-ivory-2 ${focusRing}`}
+                >
+                  Dashboard
+                </Link>
+              )}
+
+              <Link
+                to="/donations"
+                className={`block px-4 py-3 rounded-xl text-base font-semibold bg-primary-600 text-white text-center hover:bg-primary-700 ${focusRing}`}
+              >
+                Give
+              </Link>
+
+              {user ? (
+                <div className="px-2 py-2 space-y-1 bg-ivory-2 rounded-xl">
+                  <div className="flex items-center space-x-3 px-2 py-2 border-b border-line">
+                    <div className="flex items-center justify-center w-10 h-10 rounded-full bg-ink text-ivory font-semibold text-sm">
+                      {getUserInitials(user)}
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-ink">{getUserDisplayName(user)}</p>
+                      <p className="text-xs text-ink-soft capitalize font-medium">{user.role}</p>
+                    </div>
+                  </div>
+                  <Link
+                    to="/profile"
+                    className="block px-4 py-2.5 rounded-xl text-base font-medium text-ink-soft hover:bg-white hover:text-ink"
+                  >
+                    View Profile
+                  </Link>
+                  <Link
+                    to="/profile/edit"
+                    className="block px-4 py-2.5 rounded-xl text-base font-medium text-ink-soft hover:bg-white hover:text-ink"
+                  >
+                    Edit Profile
+                  </Link>
+                  <Link
+                    to="/profile/change-password"
+                    className="block px-4 py-2.5 rounded-xl text-base font-medium text-ink-soft hover:bg-white hover:text-ink"
+                  >
+                    Change Password
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="block w-full text-left px-4 py-2.5 rounded-xl text-base font-semibold text-red-700 hover:bg-red-50"
+                  >
+                    Logout
+                  </button>
+                </div>
+              ) : (
+                showSignIn && (
+                  <Link
+                    to="/login"
+                    className="block px-4 py-3 rounded-xl text-base font-semibold text-ink bg-white border border-line hover:border-primary-600 text-center"
+                  >
+                    Sign in
+                  </Link>
+                )
+              )}
+            </div>
+          </div>
+        )}
+      </nav>
+    </>
   );
 }

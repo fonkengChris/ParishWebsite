@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { sacramentsAPI, parishServicesAPI } from '../services/api';
+import { slugify } from '../data/navigation';
 import { useParish } from '../contexts/ParishContext';
 import type { Sacrament, ParishService } from '../types';
 
@@ -88,7 +89,8 @@ export default function ParishServices() {
                     return (
                       <article
                         key={sacrament._id}
-                        className="bg-white border border-line rounded-2xl p-7 md:p-9"
+                        id={slugify(sacrament.name)}
+                        className="scroll-mt-28 bg-white border border-line rounded-2xl p-7 md:p-9"
                       >
                         <h3 className="font-serif text-2xl md:text-3xl font-semibold text-ink mb-3">
                           {sacrament.name}
