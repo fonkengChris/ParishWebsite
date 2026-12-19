@@ -131,11 +131,11 @@ export default function Chatbot() {
     <>
       {isOpen && (
         <div
-          className="fixed bottom-24 right-4 sm:right-6 z-[60] w-[min(100vw-2rem,24rem)] rounded-2xl shadow-2xl border border-primary-100 bg-white flex flex-col overflow-hidden"
+          className="fixed bottom-[calc(9rem+env(safe-area-inset-bottom))] md:bottom-24 right-4 sm:right-6 z-[60] w-[min(100vw-2rem,24rem)] max-h-[calc(100dvh-10rem-env(safe-area-inset-bottom))] md:max-h-[calc(100dvh-8rem)] rounded-2xl shadow-2xl border border-primary-100 bg-white flex flex-col overflow-hidden"
           role="dialog"
           aria-label="Parish assistant chat"
         >
-          <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white px-4 py-3 flex items-center justify-between">
+          <div className="flex-shrink-0 bg-gradient-to-r from-primary-600 to-primary-700 text-white px-4 py-3 flex items-center justify-between">
             <div>
               <h2 className="font-semibold text-lg">Parish Assistant</h2>
               <p className="text-primary-100 text-sm">Mass, events, prayers & more</p>
@@ -150,7 +150,7 @@ export default function Chatbot() {
             </button>
           </div>
 
-          <div className="h-80 overflow-y-auto px-4 py-4 space-y-3 bg-gradient-to-b from-gray-50 to-white">
+          <div className="h-80 min-h-[5rem] overflow-y-auto px-4 py-4 space-y-3 bg-gradient-to-b from-gray-50 to-white">
             {messages.map((message, index) => {
               const linkableSources = (message.sources ?? []).filter((source) => source.url);
 
@@ -210,7 +210,7 @@ export default function Chatbot() {
             <div ref={messagesEndRef} />
           </div>
 
-          <div className="border-t border-gray-100 px-4 py-3 bg-white">
+          <div className="flex-shrink-0 border-t border-gray-100 px-4 py-3 bg-white">
             <div className="flex flex-wrap gap-2 mb-3">
               {QUICK_PROMPTS.map((prompt) => (
                 <button
@@ -261,10 +261,16 @@ export default function Chatbot() {
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="fixed bottom-4 right-4 sm:right-6 z-[60] rounded-full bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg hover:shadow-xl hover:from-primary-700 hover:to-primary-800 transition-all w-14 h-14 flex items-center justify-center text-2xl"
+        className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-4 right-4 sm:right-6 z-[60] rounded-full bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg hover:shadow-xl hover:from-primary-700 hover:to-primary-800 transition-all w-14 h-14 flex items-center justify-center text-2xl"
         aria-label={isOpen ? 'Close parish assistant' : 'Open parish assistant'}
       >
-        {isOpen ? '✕' : '💬'}
+        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {isOpen ? (
+            <path d="M6 6l12 12M18 6 6 18" />
+          ) : (
+            <path d="M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4 19.5l1.5-4.3A7.5 7.5 0 1 1 20 11.5z" />
+          )}
+        </svg>
       </button>
     </>
   );

@@ -119,6 +119,11 @@ app shell only. `/api` is never cached, so parish data stays live.
   Parish Life / About). Add a page to the menus there, and only once the page exists. The
   Sacraments group lists the parish's own sacraments, linking to `/parish-services#<slug>`
   (`slugify`); `useHashScroll` (in Layout) scrolls to any `#id` once the content loads.
+- **Below `lg`** the menu is the full-screen dialog `components/SiteMenu.tsx` (focus trap,
+  Escape, scroll lock), opened by the tablet header's Menu button or the phone tab bar
+  (`components/TabBar.tsx`, phones only). Layout pads pages by the bar's height
+  (`pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0`); anything fixed to the bottom on
+  phones (the chat bubble) must sit above it. `index.html` sets `viewport-fit=cover`.
 - Data the chrome shares with pages (schedule, liturgical day, sacraments, events,
   announcements) goes through `hooks/useParishData.ts`, which fetches each once per visit.
 - **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older

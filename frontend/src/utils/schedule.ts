@@ -134,10 +134,15 @@ export function entryLabel(entry: MassSchedule): string {
  * What's on today ("Mass 8:00 AM · Confession 3:00 PM"), or on the next day that has
  * anything, labelled "Today", "Tomorrow" or the weekday. Null when the schedule is empty.
  */
-export function nextScheduledDay(entries: MassSchedule[], now = new Date()): { when: string; items: string[] } | null {
+export function nextScheduledDay(
+  entries: MassSchedule[],
+  { now = new Date(), compact = false }: { now?: Date; compact?: boolean } = {}
+): { when: string; items: string[] } | null {
   for (let offset = 0; offset < 7; offset++) {
     const day = WEEK_DAYS[(now.getDay() + offset) % 7];
-    const items = entries.filter((e) => e.dayOfWeek === day).map((e) => `${entryLabel(e)} ${formatTime(e.time)}`);
+    const items = entries
+      .filter((e) => e.dayOfWeek === day)
+      .map((e) => `${entryLabel(e)} ${formatTime(e.time, compact)}`);
     if (items.length) {
       return { when: offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow' : DAY_NAME[day], items };
     }

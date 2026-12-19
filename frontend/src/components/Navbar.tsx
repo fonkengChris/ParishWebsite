@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { getStoredUser, isAuthenticated, clearStoredAuth } from "../utils/auth";
 import { authAPI } from "../services/api";
 import { useParish } from "../contexts/ParishContext";
@@ -14,6 +14,9 @@ import {
 } from "../hooks/useParishData";
 import { formatTimeList, nextScheduledDay, ofType } from "../utils/schedule";
 import { LogoMark } from "./Logo";
+import MenuLink, { focusRing } from "./MenuLink";
+import SiteMenu from "./SiteMenu";
+import TabBar from "./TabBar";
 import { hasAdminAccess } from "../utils/permissions";
 import type { User } from "../types";
 
@@ -30,9 +33,6 @@ interface Featured {
 
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-
-const focusRing =
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory";
 
 function Chevron({ open }: { open: boolean }) {
   return (
@@ -51,30 +51,6 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-/** A menu link: router link inside the site, a plain anchor for an outside site. */
-function MenuLink({ link, className, onClick }: { link: NavLink; className: string; onClick?: () => void }) {
-  if (link.external || /^(https?:|tel:|mailto:)/.test(link.to)) {
-    const external = /^https?:/.test(link.to);
-    return (
-      <a
-        href={link.to}
-        className={className}
-        onClick={onClick}
-        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      >
-        {link.label}
-        {external && <span aria-hidden="true">{"\u00a0"}↗</span>}
-        {external && <span className="sr-only"> (opens in a new tab)</span>}
-      </a>
-    );
-  }
-  return (
-    <Link to={link.to} className={className} onClick={onClick}>
-      {link.label}
-    </Link>
-  );
-}
-
 export default function Navbar() {
   const { parish } = useParish();
   const location = useLocation();
@@ -83,7 +59,6 @@ export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [openGroup, setOpenGroup] = useState<NavGroup["id"] | null>(null);
-  const [openMobileGroup, setOpenMobileGroup] = useState<NavGroup["id"] | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const triggerRefs = useRef<Partial<Record<NavGroup["id"], HTMLButtonElement | null>>>({});
 
@@ -181,9 +156,11 @@ export default function Navbar() {
   const diocese = parish.diocese !== DEFAULT_PARISH_CONFIG.diocese ? parish.diocese : "";
   const brandLine = [diocese, parish.city].filter(Boolean).join(" · ");
   const today = nextScheduledDay(schedule.entries);
+  const todayCompact = nextScheduledDay(schedule.entries, { compact: true });
+  const closeMenu = useCallback(() => setIsOpen(false), []);
   const phone = parish.contact.phone?.trim();
   const isAdmin = Boolean(user && hasAdminAccess(user));
-  const showSignIn = !user && parish.allowSelfRegistration;
+  const showSignIn = !user && Boolean(parish.allowSelfRegistration);
 
   const featured = useMemo((): Record<NavGroup["id"], Featured> => {
     const seasonal = events.filter((e) => e.isSeasonalService);
@@ -432,27 +409,33 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Below desktop: menu button (the full phone/tablet menu arrives in a later phase) */}
-            <button
-              type="button"
-              className={`lg:hidden p-2 rounded-lg text-ink hover:bg-ivory-2 flex-shrink-0 ${focusRing}`}
-              onClick={() => setIsOpen(!isOpen)}
-              aria-expanded={isOpen}
-              aria-label={isOpen ? "Close menu" : "Open menu"}
-            >
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-hidden="true"
+            {/* Tablet: Mass Times, Give and the full menu. Phone: Give (the menu is in the tab bar). */}
+            <div className="lg:hidden flex items-center gap-2 flex-shrink-0">
+              <Link
+                to="/mass-schedule"
+                className={`hidden md:inline-flex ${navItem} text-ink hover:bg-ivory-2`}
               >
-                {isOpen ? <path d="M6 18L18 6M6 6l12 12" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
-              </svg>
-            </button>
+                Mass Times
+              </Link>
+              <Link
+                to="/donations"
+                className={`whitespace-nowrap px-4 md:px-5 py-2.5 rounded-full text-sm font-semibold bg-primary-600 text-white hover:bg-primary-700 ${focusRing}`}
+              >
+                Give
+              </Link>
+              <button
+                type="button"
+                onClick={() => setIsOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={isOpen}
+                className={`hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-ink text-ivory text-sm font-semibold hover:bg-stone ${focusRing}`}
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+                Menu
+              </button>
+            </div>
           </div>
         </div>
 
@@ -526,116 +509,32 @@ export default function Navbar() {
           </div>
         )}
 
-        {/* ============ BELOW DESKTOP: interim menu (replaced in the phone/tablet phase) ============ */}
-        {isOpen && (
-          <div className="lg:hidden max-w-7xl mx-auto px-4 sm:px-6 pb-4">
-            <div className="py-3 space-y-1 bg-white rounded-2xl border border-line shadow-lg px-2">
-              {groups.map((group) => {
-                const open = openMobileGroup === group.id;
-                return (
-                  <div key={group.id}>
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() => setOpenMobileGroup(open ? null : group.id)}
-                      className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold ${focusRing} ${
-                        isGroupActive(group) ? "text-primary-800" : "text-ink"
-                      } hover:bg-ivory-2`}
-                    >
-                      {group.label}
-                      <Chevron open={open} />
-                    </button>
-                    {open && (
-                      <ul className="pl-3 pb-1 space-y-0.5">
-                        {[...group.links, ...group.more].map((link) => (
-                          <li key={link.to}>
-                            <MenuLink
-                              link={link}
-                              onClick={() => setIsOpen(false)}
-                              className={`block px-4 py-2.5 rounded-xl text-base text-ink-soft hover:bg-ivory-2 hover:text-ink ${focusRing}`}
-                            />
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })}
-
-              <Link
-                to="/mass-schedule"
-                className={`block px-4 py-3 rounded-xl text-base font-semibold text-ink hover:bg-ivory-2 ${focusRing}`}
-              >
-                Mass Times
-              </Link>
-
-              {isAdmin && (
-                <Link
-                  to="/admin/dashboard"
-                  className={`block px-4 py-3 rounded-xl text-base font-semibold text-ink hover:bg-ivory-2 ${focusRing}`}
-                >
-                  Dashboard
-                </Link>
-              )}
-
-              <Link
-                to="/donations"
-                className={`block px-4 py-3 rounded-xl text-base font-semibold bg-primary-600 text-white text-center hover:bg-primary-700 ${focusRing}`}
-              >
-                Give
-              </Link>
-
-              {user ? (
-                <div className="px-2 py-2 space-y-1 bg-ivory-2 rounded-xl">
-                  <div className="flex items-center space-x-3 px-2 py-2 border-b border-line">
-                    <div className="flex items-center justify-center w-10 h-10 rounded-full bg-ink text-ivory font-semibold text-sm">
-                      {getUserInitials(user)}
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-ink">{getUserDisplayName(user)}</p>
-                      <p className="text-xs text-ink-soft capitalize font-medium">{user.role}</p>
-                    </div>
-                  </div>
-                  <Link
-                    to="/profile"
-                    className="block px-4 py-2.5 rounded-xl text-base font-medium text-ink-soft hover:bg-white hover:text-ink"
-                  >
-                    View Profile
-                  </Link>
-                  <Link
-                    to="/profile/edit"
-                    className="block px-4 py-2.5 rounded-xl text-base font-medium text-ink-soft hover:bg-white hover:text-ink"
-                  >
-                    Edit Profile
-                  </Link>
-                  <Link
-                    to="/profile/change-password"
-                    className="block px-4 py-2.5 rounded-xl text-base font-medium text-ink-soft hover:bg-white hover:text-ink"
-                  >
-                    Change Password
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="block w-full text-left px-4 py-2.5 rounded-xl text-base font-semibold text-red-700 hover:bg-red-50"
-                  >
-                    Logout
-                  </button>
-                </div>
-              ) : (
-                showSignIn && (
-                  <Link
-                    to="/login"
-                    className="block px-4 py-3 rounded-xl text-base font-semibold text-ink bg-white border border-line hover:border-primary-600 text-center"
-                  >
-                    Sign in
-                  </Link>
-                )
-              )}
-            </div>
-          </div>
-        )}
       </nav>
+
+      {/* ============ PHONE TODAY STRIP — under the header ============ */}
+      {(todayCompact || liturgicalDay) && (
+        <div className="md:hidden bg-primary-50 border-b border-primary-100 text-primary-900 text-[0.8rem]">
+          <p className="px-4 h-9 flex items-center justify-between gap-3">
+            <strong className="font-semibold flex-shrink-0">{todayCompact?.when ?? "Today"}</strong>
+            <span className="truncate">
+              {todayCompact ? todayCompact.items.join(" · ") : liturgicalDay?.label}
+            </span>
+          </p>
+        </div>
+      )}
+
+      <SiteMenu
+        open={isOpen}
+        onClose={closeMenu}
+        groups={groups}
+        phone={phone}
+        user={user}
+        userName={getUserDisplayName(user)}
+        isAdmin={isAdmin}
+        showSignIn={showSignIn}
+        onLogout={handleLogout}
+      />
+      <TabBar menuOpen={isOpen} onMenu={() => setIsOpen((open) => !open)} />
     </>
   );
 }

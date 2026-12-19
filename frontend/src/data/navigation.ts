@@ -18,6 +18,8 @@ export interface NavGroup {
   blurb: string;
   links: NavLink[];
   more: NavLink[];
+  /** A shorter list for the full-screen phone/tablet menu; defaults to links + more. */
+  menuLinks?: NavLink[];
   /** Paths (without hash) that count as "inside" this group, for the active state. */
   matches: string[];
 }
@@ -67,6 +69,11 @@ export function buildNavGroups({ sacraments, dioceseName, dioceseUrl }: NavOptio
       links: sacramentLinks.length ? sacramentLinks : [{ to: `${SACRAMENTS_PATH}#sacraments`, label: 'The sacraments' }],
       more: [
         ...(sacramentLinks.length ? [{ to: `${SACRAMENTS_PATH}#sacraments`, label: 'All sacraments' }] : []),
+        { to: `${SACRAMENTS_PATH}#formation`, label: 'Formation & parish services' },
+      ],
+      // Every sacrament by name is too long a list on a phone; the page lists them all.
+      menuLinks: [
+        { to: `${SACRAMENTS_PATH}#sacraments`, label: 'The sacraments' },
         { to: `${SACRAMENTS_PATH}#formation`, label: 'Formation & parish services' },
       ],
       matches: [SACRAMENTS_PATH],
