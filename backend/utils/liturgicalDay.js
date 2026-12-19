@@ -101,6 +101,7 @@ export function getLiturgicalDay(date = new Date()) {
     if (sinceChristmas === 0) label = 'The Nativity of the Lord';
     else if (sinceChristmas <= 7) label = 'The Octave of Christmas';
     else if (t === baptism) label = 'The Baptism of the Lord';
+    else if (isSunday) label = 'Second Sunday after Christmas';
     return result('christmas', 'Christmas', null, label);
   }
 

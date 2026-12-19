@@ -65,6 +65,10 @@ signature feature — treat it as first-class.
 - `LiturgicalColorResponse` has no `season` field. For the season, its week ("Third Week of
   Advent") and the countdown to Christmas/Easter use `GET /api/liturgical-day`
   (`utils/liturgicalDay.js`, `liturgicalDayAPI`); `?date=YYYY-MM-DD` for any other day.
+- A whole month: `GET /api/liturgical-calendar?month=YYYY-MM` (`utils/liturgicalMonth.js`) —
+  each day's season, colour (one DB query for the month's overrides; `getLiturgicalColor(date,
+  false)` skips the per-day lookup) and celebrations after `applyPrecedence()` (Triduum, Holy
+  Week, Easter octave, Holy Family, Sundays over memorials). Shown at `/calendar`.
 
 ## Schedules shown on the public pages
 

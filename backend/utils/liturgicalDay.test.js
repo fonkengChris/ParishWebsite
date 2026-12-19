@@ -38,6 +38,7 @@ describe('getLiturgicalDay', () => {
     expect(getLiturgicalDay(d(2027, 1, 4)).label).toBe('Christmas Time');
     // 6 January 2027 is a Wednesday, so the Baptism of the Lord is Sunday 10 January.
     expect(getLiturgicalDay(d(2027, 1, 10)).label).toBe('The Baptism of the Lord');
+    expect(getLiturgicalDay(d(2027, 1, 3)).label).toBe('Second Sunday after Christmas');
   });
 
   it('numbers Ordinary Time after the Baptism of the Lord', () => {

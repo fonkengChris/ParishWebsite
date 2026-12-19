@@ -33,9 +33,17 @@ export default function ChurchYear({ feasts, colors, heading, subhead, links }: 
         {/* ---- Upcoming feasts ---- */}
         <div aria-labelledby="feasts-heading">
           <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700">The Church&rsquo;s year</p>
-          <h2 id="feasts-heading" className="font-serif font-medium text-ink text-3xl md:text-[2.25rem] mt-2 mb-6 leading-tight">
-            Upcoming feasts
-          </h2>
+          <div className="flex items-end justify-between gap-4 mt-2 mb-6">
+            <h2 id="feasts-heading" className="font-serif font-medium text-ink text-3xl md:text-[2.25rem] leading-tight">
+              Upcoming feasts
+            </h2>
+            <Link
+              to="/calendar"
+              className="text-sm font-semibold text-primary-800 hover:underline underline-offset-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            >
+              Full calendar <span aria-hidden="true">→</span>
+            </Link>
+          </div>
           {feasts.length === 0 ? (
             <p className="bg-white border border-line rounded-2xl p-8 text-center text-ink-soft">
               The calendar of feasts will appear here.

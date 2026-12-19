@@ -60,8 +60,11 @@ export function buildNavGroups({ sacraments, dioceseName, dioceseUrl }: NavOptio
         { to: '/order-of-the-mass', label: 'Order of the Mass' },
         { to: '/prayers', label: 'Prayers' },
       ],
-      more: [{ to: '/sermons', label: 'Sermons' }],
-      matches: ['/mass-schedule', '/confession', '/benediction', '/order-of-the-mass', '/prayers', '/sermons'],
+      more: [
+        { to: '/calendar', label: 'Liturgical calendar' },
+        { to: '/sermons', label: 'Sermons' },
+      ],
+      matches: ['/mass-schedule', '/confession', '/benediction', '/order-of-the-mass', '/prayers', '/sermons', '/calendar'],
     },
     {
       id: 'sacraments',

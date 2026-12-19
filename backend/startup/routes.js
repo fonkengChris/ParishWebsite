@@ -14,6 +14,7 @@ import sermonRoutes from '../routes/sermons.js';
 import liturgicalColorRoutes from '../routes/liturgicalColor.js';
 import liturgicalColorOverridesRoutes from '../routes/liturgicalColorOverrides.js';
 import liturgicalDayRoutes from '../routes/liturgicalDay.js';
+import liturgicalCalendarMonthRoutes from '../routes/liturgicalCalendarMonth.js';
 import notificationRoutes from '../routes/notifications.js';
 import contactRoutes from '../routes/contact.js';
 import userRoutes from '../routes/users.js';
@@ -50,6 +51,7 @@ export const setupRoutes = (app) => {
   app.use('/api/liturgical-color', liturgicalColorRoutes);
   app.use('/api/liturgical-color-overrides', liturgicalColorOverridesRoutes);
   app.use('/api/liturgical-day', liturgicalDayRoutes);
+  app.use('/api/liturgical-calendar', liturgicalCalendarMonthRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/contact', contactRoutes);
   app.use('/api/users', userRoutes);

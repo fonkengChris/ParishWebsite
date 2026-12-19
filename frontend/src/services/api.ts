@@ -21,6 +21,7 @@ import type {
   ParishConfig,
   SiteContent,
   LiturgicalDay,
+  LiturgicalCalendarMonth,
 } from '../types';
 
 // Normalize baseURL - trim spaces and ensure proper format
@@ -701,6 +702,14 @@ export interface LiturgicalColorResponse {
 export const liturgicalDayAPI = {
   get: async (date?: string): Promise<LiturgicalDay> => {
     const { data } = await api.get<LiturgicalDay>('/liturgical-day', { params: date ? { date } : {} });
+    return data;
+  },
+};
+
+// Liturgical Calendar API — every day of a month (defaults to this month)
+export const liturgicalCalendarAPI = {
+  getMonth: async (month?: string): Promise<LiturgicalCalendarMonth> => {
+    const { data } = await api.get<LiturgicalCalendarMonth>('/liturgical-calendar', { params: month ? { month } : {} });
     return data;
   },
 };

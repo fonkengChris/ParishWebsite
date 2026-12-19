@@ -23,6 +23,7 @@ import Visit from './pages/Visit';
 import Clergy from './pages/Clergy';
 import Sacraments from './pages/Sacraments';
 import SacramentDetail from './pages/SacramentDetail';
+import LiturgicalCalendar from './pages/LiturgicalCalendar';
 import Confession from './pages/Confession';
 import Contact from './pages/Contact';
 import Donations from './pages/Donations';
@@ -85,6 +86,7 @@ function App() {
         <Route path="/ministries" element={<Navigate to="/parish-life" replace />} />
         <Route path="/sacraments" element={<Sacraments />} />
         <Route path="/sacraments/:slug" element={<SacramentDetail />} />
+        <Route path="/calendar" element={<LiturgicalCalendar />} />
         {/* Gallery is now part of the About page */}
         <Route path="/gallery" element={<Navigate to="/about-us#gallery" replace />} />
         <Route path="/prayers" element={<Prayers />} />

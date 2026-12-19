@@ -354,3 +354,22 @@ export interface LiturgicalDay {
   isSunday: boolean;
   countdown: { to: 'Christmas' | 'Easter'; date: string; days: number } | null;
 }
+
+// One month of the Church's calendar — GET /api/liturgical-calendar?month=YYYY-MM.
+export interface LiturgicalCalendarDay {
+  date: string; // YYYY-MM-DD
+  weekday: number; // 0 = Sunday
+  season: LiturgicalSeason;
+  seasonName: string;
+  label: string; // "Third Week of Advent", "Second Sunday of Lent", …
+  isSunday: boolean;
+  color: { name: string; hex: string };
+  /** Why an admin changed the colour for this day, if they did. */
+  colorReason: string;
+  celebrations: Array<{ name: string; type: string; description: string }>;
+}
+
+export interface LiturgicalCalendarMonth {
+  month: string; // YYYY-MM
+  days: LiturgicalCalendarDay[];
+}

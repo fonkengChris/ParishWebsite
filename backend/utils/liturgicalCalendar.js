@@ -461,7 +461,7 @@ function isTransferredSolemnityNominalDate(date, year, easter) {
 /**
  * Get the liturgical color for a specific date
  * @param {Date} date - The date to check (defaults to today)
- * @param {Object} override - Optional manual override object
+ * @param {Object|false|null} override - Optional manual override object; `false` skips the DB lookup
  * @returns {Object} - Liturgical color object with name, hex, and tailwind colors
  */
 export async function getLiturgicalColor(date = new Date(), override = null) {
@@ -480,8 +480,9 @@ export async function getLiturgicalColor(date = new Date(), override = null) {
     }
   }
   
-  // If model is available, check database for overrides
-  if (LiturgicalColorOverride) {
+  // If model is available, check database for overrides. `override === false` means the caller
+  // has already looked (e.g. the month calendar fetches a month's overrides in one query).
+  if (LiturgicalColorOverride && override !== false) {
     try {
       const dateOnly = new Date(date);
       dateOnly.setHours(0, 0, 0, 0);
