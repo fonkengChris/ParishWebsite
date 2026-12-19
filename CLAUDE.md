@@ -128,6 +128,11 @@ app shell only. `/api` is never cached, so parish data stays live.
   menu); contact, hours, directions (`utils/directions.ts`) and social icons come from
   `ParishConfig` and are omitted when blank. It carries the "In communion with…" line
   (`getLeaders()`) and keeps the "SL" staff sign-in.
+- **Home** (top half, Hybrid layout): hero with the liturgical-day pill and a "Today" card
+  (O Antiphon 17–23 Dec from `data/oAntiphons.ts`, else saint of the day), then
+  `components/home/SeasonBand` (countdown + seasonal-service Events in Advent/Lent, the season
+  at Christmas/Easter, Sunday's Masses in Ordinary Time), `QuickTiles` and `WeekSchedule`.
+  The Pope & Bishop are named in the footer, not on Home.
 - Data the chrome shares with pages (schedule, liturgical day, sacraments, events,
   announcements) goes through `hooks/useParishData.ts`, which fetches each once per visit.
 - **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older

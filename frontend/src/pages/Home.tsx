@@ -8,21 +8,18 @@ import {
   liturgicalColorAPI,
   type LiturgicalColorResponse,
 } from "../services/api";
-import { getLeaders } from "../data/churchLeadership";
 import { useTheme } from "../contexts/ThemeContext";
 import { useParish } from "../contexts/ParishContext";
 import { useSiteContent } from "../contexts/SiteContentContext";
 import { fillParishTokens } from "../data/defaultSiteContent";
 import type { Announcement, Event, SaintDay } from "../types";
-import { useParishSchedule } from "../hooks/useParishData";
-import {
-  firstOf,
-  formatTime,
-  formatTimeList,
-  ofType,
-  shortDay,
-  weekdayMass,
-} from "../utils/schedule";
+import { useLiturgicalDay, useParishSchedule, useUpcomingEvents } from "../hooks/useParishData";
+import { oAntiphonFor } from "../data/oAntiphons";
+import { directionsUrl } from "../utils/directions";
+import SeasonBand from "../components/home/SeasonBand";
+import QuickTiles from "../components/home/QuickTiles";
+import WeekSchedule from "../components/home/WeekSchedule";
+import { firstOf, weekdayMass } from "../utils/schedule";
 
 // Turn a liturgical colour into the phrase the Church would use for the season.
 function seasonPhrase(color?: string): string {
@@ -73,7 +70,9 @@ export default function Home() {
   >({});
   const [loading, setLoading] = useState(true);
   // The parish church's own schedule (not the outstations'), for the times shown below.
-  const { entries: schedule } = useParishSchedule();
+  const { entries: schedule, stations } = useParishSchedule();
+  const liturgicalDay = useLiturgicalDay();
+  const upcomingEvents = useUpcomingEvents();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -135,37 +134,19 @@ export default function Home() {
   });
   const season = seasonPhrase(liturgicalColor?.color);
   const todaySaint = saintOfTheDay?.saints?.[0];
-  const leaders = getLeaders(parish);
   // An unset tagline would leave "Welcome home to ." — use the parish name instead.
   const heroEmph = t(home.heroHeadingEmph).trim() || parish.name;
 
-  const sundayMasses = ofType(schedule, "Mass", "sunday");
-  const saturdayMasses = ofType(schedule, "Mass", "saturday");
-  const confessions = ofType(schedule, "Confession");
-  const quickCards = [
-    {
-      to: "/mass-schedule",
-      k: "Sunday Mass",
-      h: sundayMasses.length ? formatTimeList(sundayMasses.map((m) => m.time)) : "Mass Times",
-      p: saturdayMasses.length
-        ? `Saturday: ${formatTimeList(saturdayMasses.map((m) => m.time))}.`
-        : "See this week's full schedule.",
-    },
-    {
-      to: "/confession",
-      k: "Confession",
-      h: confessions.length
-        ? `${shortDay(confessions[0].dayOfWeek)}, ${formatTime(confessions[0].time)}`
-        : "Confession",
-      p: "Or by appointment with the priest.",
-    },
-    {
-      to: "/donations",
-      k: "Support the Parish",
-      h: "Give Online",
-      p: "Sustain the mission and care of the sick.",
-    },
-  ];
+  // "Saturday · Third Week of Advent"; a named day ("Good Friday", "Third Sunday of Advent")
+  // stands alone. Before the liturgical day loads, fall back to the date and colour.
+  const weekday = new Date().toLocaleDateString("en-US", { weekday: "long" });
+  const dayPill = liturgicalDay
+    ? /\bWeek\b/.test(liturgicalDay.label)
+      ? `${weekday} · ${liturgicalDay.label}`
+      : liturgicalDay.label
+    : `${todayLabel} · ${season}`;
+  const antiphon = liturgicalDay?.season === "advent" ? oAntiphonFor() : null;
+
   const daily = weekdayMass(schedule);
   const adoration = firstOf(schedule, "Adoration");
   const confession = firstOf(schedule, "Confession");
@@ -185,7 +166,7 @@ export default function Home() {
             <div className="lit-soft-panel inline-flex items-center gap-2.5 rounded-full pl-3 pr-4 py-1.5 mb-6">
               <span className="w-2.5 h-2.5 rounded-full bg-primary-600" aria-hidden="true"></span>
               <span className="text-sm font-semibold text-primary-800">
-                {todayLabel} · {season}
+                {dayPill}
               </span>
             </div>
             <h1 className="font-serif font-medium text-ink leading-[1.02] tracking-tight text-[2.75rem] sm:text-6xl lg:text-[4.5rem]">
@@ -220,77 +201,43 @@ export default function Home() {
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="absolute left-2 sm:-left-4 bottom-8 bg-white border border-line rounded-2xl p-4 pr-5 shadow-xl max-w-[250px]">
-              <p className="text-[0.62rem] tracking-[0.18em] uppercase font-bold text-gold">
-                {todaySaint ? saintTypeLabel(todaySaint.type) : "The Church's Calendar"}
-              </p>
-              <h3 className="font-serif font-semibold text-lg text-ink mt-1 leading-snug">
-                {saintOfTheDay?.saints?.length
-                  ? saintOfTheDay.saints.map((s) => s.name).join(" & ")
-                  : season}
-              </h3>
-              {todaySaint?.description && todaySaint.type !== "none" && (
-                <p className="text-xs text-ink-soft mt-1 line-clamp-3">
-                  {todaySaint.description}
-                </p>
+            <div className="absolute left-2 sm:-left-4 bottom-8 bg-white border border-line rounded-2xl p-4 pr-5 shadow-xl max-w-[270px]">
+              {antiphon ? (
+                <>
+                  <p className="text-[0.62rem] tracking-[0.18em] uppercase font-bold text-primary-700">
+                    Today&rsquo;s O Antiphon
+                  </p>
+                  <h3 className="font-serif font-semibold text-lg text-ink mt-1 leading-snug">{antiphon.title}</h3>
+                  <p className="text-xs text-ink-soft mt-1 line-clamp-3">{antiphon.text}</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-[0.62rem] tracking-[0.18em] uppercase font-bold text-gold">
+                    {todaySaint ? saintTypeLabel(todaySaint.type) : "The Church's Calendar"}
+                  </p>
+                  <h3 className="font-serif font-semibold text-lg text-ink mt-1 leading-snug">
+                    {saintOfTheDay?.saints?.length
+                      ? saintOfTheDay.saints.map((s) => s.name).join(" & ")
+                      : liturgicalDay?.label ?? season}
+                  </h3>
+                  {todaySaint?.description && todaySaint.type !== "none" && (
+                    <p className="text-xs text-ink-soft mt-1 line-clamp-3">{todaySaint.description}</p>
+                  )}
+                </>
               )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* ============ SHEPHERDS — the Holy Father & the local Bishop ============ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
-        <div className="lit-soft-panel rounded-3xl px-6 py-8 sm:px-10">
-          <p className="text-[0.66rem] tracking-[0.2em] uppercase font-bold text-primary-700 text-center mb-6">
-            In Communion With Our Shepherds
-          </p>
-          <div className="flex flex-wrap justify-center gap-x-12 gap-y-8">
-            {leaders.map((leader) => (
-              <div key={leader.name} className="flex items-center gap-4 min-w-0">
-                <span className="flex-shrink-0 flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden ring-2 ring-gold ring-offset-2 ring-offset-ivory-2 bg-white">
-                  {leader.image ? (
-                    <img
-                      src={leader.image}
-                      alt={leader.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="font-serif text-3xl text-gold" aria-hidden="true">
-                      ✝
-                    </span>
-                  )}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="font-serif font-semibold text-lg text-ink leading-snug">
-                    {leader.name}
-                  </h3>
-                  <p className="text-sm text-ink-soft mt-0.5">{leader.title}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ============ SEASON BAND — where we are in the Church's year ============ */}
+      <SeasonBand day={liturgicalDay} events={upcomingEvents} schedule={schedule} />
 
-      {/* ============ QUICK ROW ============ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
-        <div className="grid sm:grid-cols-3 gap-4">
-          {quickCards.map((c) => (
-            <Link
-              key={c.k}
-              to={c.to}
-              className="group bg-white border border-line rounded-2xl p-6 hover:border-primary-600 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary-600/5 transition-all duration-200"
-            >
-              <p className="text-[0.66rem] tracking-[0.16em] uppercase font-bold text-primary-700">
-                {c.k}
-              </p>
-              <h3 className="font-serif font-semibold text-2xl text-ink mt-1">{c.h}</h3>
-              <p className="text-sm text-ink-soft mt-1">{c.p}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* ============ QUICK TILES ============ */}
+      <QuickTiles schedule={schedule} directions={directionsUrl(parish)} />
+
+      {/* ============ YOUR WEEK — the parish church's schedule ============ */}
+      <WeekSchedule schedule={schedule} hasStations={stations.length > 1} />
 
       {/* ============ SIGNATURE MOMENT — the Sanctuary arch-of-light band ============ */}
       <section className="sanctuary-band">
