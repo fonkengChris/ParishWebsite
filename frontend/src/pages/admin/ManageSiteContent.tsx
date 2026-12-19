@@ -103,6 +103,8 @@ export default function ManageSiteContent() {
   const home = form.home;
   const about = form.about;
   const intros = form.pageIntros;
+  const visit = form.visit;
+  const setVisit = (patch: Partial<SiteContent['visit']>) => setForm((f) => ({ ...f, visit: { ...f.visit, ...patch } }));
   const setHome = (patch: Partial<SiteContent['home']>) => setForm((f) => ({ ...f, home: { ...f.home, ...patch } }));
   const setAbout = (patch: Partial<SiteContent['about']>) => setForm((f) => ({ ...f, about: { ...f.about, ...patch } }));
   const setIntros = (patch: Partial<SiteContent['pageIntros']>) => setForm((f) => ({ ...f, pageIntros: { ...f.pageIntros, ...patch } }));
@@ -182,6 +184,34 @@ export default function ManageSiteContent() {
           <Section title="Home — Closing Verse">
             <Field label="Quote" textarea value={home.closingQuote} onChange={(v) => setHome({ closingQuote: v })} />
             <Field label="Attribution" value={home.closingAttribution} onChange={(v) => setHome({ closingAttribution: v })} />
+          </Section>
+
+          <Section title="I'm new page (/visit)">
+            <Field label="Heading" value={visit.heading} onChange={(v) => setVisit({ heading: v })} />
+            <Field label="Introduction" textarea value={visit.intro} onChange={(v) => setVisit({ intro: v })} />
+            <Field label="Getting here & parking (leave blank to hide)" textarea value={visit.parking}
+              onChange={(v) => setVisit({ parking: v })} />
+            <div>
+              <label className={labelClass}>What to expect at Mass</label>
+              <div className="space-y-3">
+                {visit.expect.map((item, i) => (
+                  <div key={i} className="flex gap-2 items-start border border-gray-200 rounded-lg p-3 bg-gray-50/60">
+                    <div className="flex-1 space-y-2">
+                      <input className={inputClass} placeholder="Title" aria-label={`Point ${i + 1} title`} value={item.title}
+                        onChange={(e) => setVisit({ expect: visit.expect.map((it, idx) => idx === i ? { ...it, title: e.target.value } : it) })} />
+                      <textarea rows={2} className={`${inputClass} resize-none`} placeholder="What to say" aria-label={`Point ${i + 1} text`}
+                        value={item.body}
+                        onChange={(e) => setVisit({ expect: visit.expect.map((it, idx) => idx === i ? { ...it, body: e.target.value } : it) })} />
+                    </div>
+                    <button type="button" className="px-3 text-sm font-medium text-red-600 hover:text-red-800"
+                      onClick={() => setVisit({ expect: visit.expect.filter((_, idx) => idx !== i) })}>Remove</button>
+                  </div>
+                ))}
+              </div>
+              <button type="button" className="mt-2 text-sm font-medium text-blue-600 hover:text-blue-800"
+                onClick={() => setVisit({ expect: [...visit.expect, { title: '', body: '' }] })}>+ Add a point</button>
+            </div>
+            <Field label="Joining the parish" textarea value={visit.joining} onChange={(v) => setVisit({ joining: v })} />
           </Section>
 
           <Section title="About">

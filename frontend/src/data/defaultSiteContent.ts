@@ -50,6 +50,36 @@ export const defaultSiteContent: SiteContent = {
       'Labour without stopping; do all the good you can while you still have the time.',
     closingAttribution: '{patronName} · {patronDescriptor}',
   },
+  visit: {
+    heading: 'Your first visit',
+    intro:
+      "Whether you are new to the area, returning to the Church after some time away, or simply curious, you are welcome at {name}. Here is what to know before you come.",
+    parking: '',
+    expect: [
+      {
+        title: 'Arrive a little early',
+        body: 'Come a few minutes before Mass begins to find a seat and settle into prayer.',
+      },
+      {
+        title: "You don't need to know the words",
+        body: 'Stand, sit and kneel with those around you. The Order of the Mass has every response if you would like to follow along.',
+      },
+      {
+        title: 'Holy Communion',
+        body: 'Catholics who are prepared may receive Holy Communion. If you are not Catholic, you are welcome to stay in your place in prayer, or to come forward with your arms crossed over your chest to receive a blessing.',
+      },
+      {
+        title: 'Children are welcome',
+        body: 'Families with young children are part of the parish. Please bring them; a little noise is part of a living Church.',
+      },
+      {
+        title: 'After Mass',
+        body: 'Stay a moment to say hello, or speak to the priest or the parish office about anything you need.',
+      },
+    ],
+    joining:
+      'To register as a parishioner, ask at the parish office or get in touch. The office keeps the parish register and can help you prepare for the sacraments, arrange a blessing, or answer any question.',
+  },
   about: {
     subHero: 'Learn more about our parish community',
     historyParagraphs: [

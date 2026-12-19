@@ -173,7 +173,7 @@ export default function Home() {
                 View Mass Times
               </Link>
               <Link
-                to="/about-us"
+                to="/visit"
                 className="inline-flex items-center px-6 py-3.5 rounded-full font-semibold text-ink bg-white border border-line hover:border-primary-600 transition-all duration-200"
               >
                 New here? Start here

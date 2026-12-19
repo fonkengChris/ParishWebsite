@@ -96,12 +96,13 @@ export function buildNavGroups({ sacraments, dioceseName, dioceseUrl }: NavOptio
       label: 'About',
       blurb: 'Who we are, where to find us, and how to reach the office.',
       links: [
+        { to: '/visit', label: 'Plan your visit' },
         { to: '/about-us', label: 'Our parish' },
         { to: '/contact', label: 'Contact us' },
         { to: '/privacy-policy', label: 'Privacy' },
       ],
       more: dioceseUrl ? [{ to: dioceseUrl, label: dioceseName || 'The Diocese', external: true }] : [],
-      matches: ['/about-us', '/parish-info', '/contact', '/privacy-policy'],
+      matches: ['/visit', '/about-us', '/parish-info', '/contact', '/privacy-policy'],
     },
   ];
 }

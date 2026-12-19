@@ -316,6 +316,15 @@ export interface SiteContent {
     closingQuote: string;
     closingAttribution: string;
   };
+  // The "I'm new" page (/visit).
+  visit: {
+    heading: string;
+    intro: string;
+    /** Where to park / how to get in; blank hides it. */
+    parking: string;
+    expect: Array<{ title: string; body: string }>;
+    joining: string;
+  };
   about: {
     subHero: string;
     historyParagraphs: string[];

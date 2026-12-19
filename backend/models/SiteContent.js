@@ -43,6 +43,20 @@ const siteContentSchema = new mongoose.Schema({
     closingQuote: { type: String, default: '' },
     closingAttribution: { type: String, default: '' }
   },
+  // The "I'm new" page (/visit). Blank parking hides that paragraph.
+  visit: {
+    heading: { type: String, default: '' },
+    intro: { type: String, default: '' },
+    parking: { type: String, default: '' },
+    expect: {
+      type: [{
+        title: { type: String, default: '' },
+        body: { type: String, default: '' }
+      }],
+      default: undefined
+    },
+    joining: { type: String, default: '' }
+  },
   about: {
     subHero: { type: String, default: '' },
     historyParagraphs: { type: [String], default: [] },

@@ -136,6 +136,10 @@ app shell only. `/api` is never cached, so parish data stays live.
   colour dots + "Pray & learn": readings, Bible, Catechism, Prayers), the Sanctuary band
   (times from the schedule), then a thin patron-quote band. The Pope & Bishop are named in
   the footer, not on Home.
+- **`/visit`** ("I'm new", `pages/Visit.tsx`): when to come (schedule), finding us (address,
+  directions, map only when coordinates are set, optional parking note), what to expect at
+  Mass, joining the parish. Its words are `SiteContent.visit` (Admin → Site Content → I'm new
+  page); the Home "I'm new" tile and "New here?" button and About → Plan your visit link here.
 - Data the chrome shares with pages (schedule, liturgical day, sacraments, events,
   announcements) goes through `hooks/useParishData.ts`, which fetches each once per visit.
 - **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older
