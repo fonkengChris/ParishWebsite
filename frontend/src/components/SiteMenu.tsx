@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { NavGroup } from '../data/navigation';
 import type { User } from '../types';
 import MenuLink, { focusRing } from './MenuLink';
+import { telHref } from '../utils/directions';
 
 /**
  * The full-screen menu for phones and tablets (below `lg`), opened from the tab bar
@@ -73,7 +74,7 @@ export default function SiteMenu({
 
   if (!open) return null;
 
-  const tel = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : '';
+  const tel = phone ? telHref(phone) : '';
   const pageLink = `block py-2.5 font-serif text-[1.35rem] leading-tight text-ink hover:text-primary-700 rounded ${focusRing}`;
   const smallLink = `block py-2 text-base text-ink-soft hover:text-ink rounded ${focusRing}`;
 

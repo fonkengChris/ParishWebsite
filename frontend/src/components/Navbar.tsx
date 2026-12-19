@@ -13,6 +13,7 @@ import {
   useUpcomingEvents,
 } from "../hooks/useParishData";
 import { formatTimeList, nextScheduledDay, ofType } from "../utils/schedule";
+import { telHref } from "../utils/directions";
 import { LogoMark } from "./Logo";
 import MenuLink, { focusRing } from "./MenuLink";
 import SiteMenu from "./SiteMenu";
@@ -189,7 +190,7 @@ export default function Navbar() {
           eyebrow: "Need a priest?",
           title: "Call the parish office",
           body: `${phone} · for the sick and the dying.`,
-          link: { to: `tel:${phone.replace(/[^\d+]/g, "")}`, label: `Call ${phone}` },
+          link: { to: telHref(phone), label: `Call ${phone}` },
         }
       : {
           eyebrow: "Need a priest?",
@@ -267,7 +268,7 @@ export default function Navbar() {
               </Link>
             )}
             {phone && (
-              <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className={stripLink}>
+              <a href={telHref(phone)} className={stripLink}>
                 {phone}
               </a>
             )}

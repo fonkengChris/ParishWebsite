@@ -124,6 +124,10 @@ app shell only. `/api` is never cached, so parish data stays live.
   (`components/TabBar.tsx`, phones only). Layout pads pages by the bar's height
   (`pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0`); anything fixed to the bottom on
   phones (the chat bubble) must sit above it. `index.html` sets `viewport-fit=cover`.
+- **Footer** columns are the same `buildNavGroups()` menus (hidden on phones, which have the
+  menu); contact, hours, directions (`utils/directions.ts`) and social icons come from
+  `ParishConfig` and are omitted when blank. It carries the "In communion with…" line
+  (`getLeaders()`) and keeps the "SL" staff sign-in.
 - Data the chrome shares with pages (schedule, liturgical day, sacraments, events,
   announcements) goes through `hooks/useParishData.ts`, which fetches each once per visit.
 - **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older

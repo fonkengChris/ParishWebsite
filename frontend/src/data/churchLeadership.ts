@@ -66,7 +66,10 @@ export function getLeaders(parish: ParishConfig): ChurchLeader[] {
     ? parish.leadership.pope
     : DEFAULT_POPE;
 
-  const configured = parish.leadership?.bishops?.filter((b) => b.name) ?? [];
+  // The generic stand-in (filled in when a parish leaves its bishops empty) isn't a real
+  // configuration, so it mustn't hide the bishop known for this diocese.
+  const configured =
+    parish.leadership?.bishops?.filter((b) => b.name && b.name !== DEFAULT_BISHOP.name) ?? [];
   const known = getBishopsForDiocese(parish.diocese);
   const bishops = configured.length ? configured : known.length ? known : [DEFAULT_BISHOP];
 
