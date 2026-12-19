@@ -4,6 +4,16 @@ import { authenticate, requirePermission } from '../middleware/auth.js';
 
 const router = express.Router();
 
+// Only one station can be the parish church: marking one clears the flag on the rest.
+const clearOtherParishChurches = async (station) => {
+  if (station?.isParishChurch) {
+    await MissionStation.updateMany(
+      { _id: { $ne: station._id }, isParishChurch: true },
+      { $set: { isParishChurch: false } }
+    );
+  }
+};
+
 // Get all active mission stations (public)
 router.get('/', async (req, res) => {
   try {
@@ -43,6 +53,7 @@ router.post('/', authenticate, requirePermission('MissionStations'), async (req,
   try {
     const station = new MissionStation(req.body);
     await station.save();
+    await clearOtherParishChurches(station);
     res.status(201).json(station);
   } catch (error) {
     res.status(400).json({ message: 'Error creating mission station', error: error.message });
@@ -60,6 +71,7 @@ router.put('/:id', authenticate, requirePermission('MissionStations'), async (re
     if (!station) {
       return res.status(404).json({ message: 'Mission station not found' });
     }
+    await clearOtherParishChurches(station);
     res.json(station);
   } catch (error) {
     res.status(400).json({ message: 'Error updating mission station', error: error.message });

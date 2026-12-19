@@ -17,6 +17,8 @@ export interface Event {
   endDate?: string;
   location?: string;
   image?: string;
+  // A special liturgical service (Christmas Eve, Holy Week…), shown in the Home season band.
+  isSeasonalService?: boolean;
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -27,6 +29,8 @@ export interface MissionStation {
   name: string;
   location?: string;
   description?: string;
+  // The parish church itself; its schedule is the one the Home page shows.
+  isParishChurch?: boolean;
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -307,6 +311,8 @@ export interface SiteContent {
     formationSubhead: string;
     scriptureCard: SiteContentCard;
     doctrineCard: SiteContentCard;
+    // "Today's readings" link; blank falls back to DEFAULT_READINGS_URL.
+    readingsUrl: string;
     closingQuote: string;
     closingAttribution: string;
   };
@@ -323,4 +329,17 @@ export interface SiteContent {
     donations: SiteContentIntro;
     privacy: { heading: string; subhead: string; effectiveDate: string };
   };
+}
+
+// The season and week of the Church's year — GET /api/liturgical-day.
+export type LiturgicalSeason = 'advent' | 'christmas' | 'lent' | 'holy-week' | 'triduum' | 'easter' | 'ordinary';
+
+export interface LiturgicalDay {
+  date: string; // YYYY-MM-DD
+  season: LiturgicalSeason;
+  seasonName: string; // "Advent", "Ordinary Time", …
+  week: number | null;
+  label: string; // "Third Week of Advent", "Second Sunday of Lent", "Good Friday", …
+  isSunday: boolean;
+  countdown: { to: 'Christmas' | 'Easter'; date: string; days: number } | null;
 }

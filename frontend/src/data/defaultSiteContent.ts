@@ -10,6 +10,13 @@ import type { ParishConfig, SiteContent } from '../types';
  * so these defaults render correctly for ANY parish that has only set its
  * ParishConfig. Use `fillParishTokens()` (below) when rendering these strings.
  */
+/** Where "Today's readings" points when a parish hasn't set its own link (general Roman calendar). */
+export const DEFAULT_READINGS_URL = 'https://universalis.com/mass.htm';
+
+/** The parish's readings link, or the default when it is blank. */
+export const readingsUrl = (content: SiteContent): string =>
+  content.home.readingsUrl?.trim() || DEFAULT_READINGS_URL;
+
 export const defaultSiteContent: SiteContent = {
   home: {
     heroHeadingLead: 'Welcome home to',
@@ -38,6 +45,7 @@ export const defaultSiteContent: SiteContent = {
       linkUrl: 'https://www.vatican.va/archive/ENG0015/_INDEX.HTM',
       linkLabel: 'Read the Catechism online',
     },
+    readingsUrl: '',
     closingQuote:
       'Labour without stopping; do all the good you can while you still have the time.',
     closingAttribution: '{patronName} · {patronDescriptor}',
@@ -97,7 +105,12 @@ export function fillParishTokens(text: string, parish: ParishConfig): string {
     patronName: parish.patron?.name ?? '',
     patronDescriptor: parish.patron?.descriptor ?? '',
   };
-  return text.replace(/\{(\w+)\}/g, (match, key) =>
+  // A place token with nothing to fill it drops its preposition too, so
+  // "a family of faith in {city} —" reads "a family of faith —", not "in  —".
+  const withoutEmptyPlaces = text.replace(/\s+(?:in|of)\s+\{(city|diocese)\}/g, (match, key) =>
+    map[key]?.trim() ? match : ''
+  );
+  return withoutEmptyPlaces.replace(/\{(\w+)\}/g, (match, key) =>
     key in map ? map[key] : match
   );
 }

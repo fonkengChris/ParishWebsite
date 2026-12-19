@@ -23,6 +23,7 @@ export default function ManageEvents() {
     endDate: '',
     location: '',
     image: '',
+    isSeasonalService: false,
     isActive: true,
   });
   const hasFetchedRef = useRef(false);
@@ -114,6 +115,7 @@ export default function ManageEvents() {
         endDate: '',
         location: '',
         image: '',
+        isSeasonalService: false,
         isActive: true,
       });
       await fetchEvents();
@@ -135,6 +137,7 @@ export default function ManageEvents() {
       endDate: event.endDate ? new Date(event.endDate).toISOString().slice(0, 16) : '',
       location: event.location || '',
       image: event.image || '',
+      isSeasonalService: event.isSeasonalService ?? false,
       isActive: event.isActive ?? true,
     });
     setShowForm(true);
@@ -207,6 +210,7 @@ export default function ManageEvents() {
                   endDate: '',
                   location: '',
                   image: '',
+                  isSeasonalService: false,
                   isActive: true,
                 });
               }}
@@ -361,6 +365,22 @@ export default function ManageEvents() {
                 )}
               </div>
 
+              <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                <input
+                  type="checkbox"
+                  id="isSeasonalService"
+                  checked={formData.isSeasonalService}
+                  onChange={(e) => setFormData({ ...formData, isSeasonalService: e.target.checked })}
+                  className="mt-0.5 w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                />
+                <label htmlFor="isSeasonalService" className="ml-3 text-sm text-gray-700">
+                  <span className="font-medium">Seasonal service</span>
+                  <span className="block text-gray-500">
+                    A special liturgy such as Christmas Eve, the Night Mass or Holy Week. Shown in the Home page's season band.
+                  </span>
+                </label>
+              </div>
+
               <div className="flex items-center p-4 bg-gray-50 rounded-lg">
                 <input
                   type="checkbox"
@@ -454,6 +474,7 @@ export default function ManageEvents() {
                   endDate: '',
                   location: '',
                   image: '',
+                  isSeasonalService: false,
                   isActive: true,
                 });
               }}
@@ -496,6 +517,11 @@ export default function ManageEvents() {
                     <tr key={event._id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-semibold text-gray-900">{event.title}</div>
+                        {event.isSeasonalService && (
+                          <span className="inline-flex mt-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
+                            Seasonal service
+                          </span>
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-600">

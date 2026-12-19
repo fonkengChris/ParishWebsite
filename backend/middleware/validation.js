@@ -83,6 +83,7 @@ export const schemas = {
     endDate: Joi.date().optional().allow(null).min(Joi.ref('startDate')),
     location: Joi.string().optional().allow('', null),
     image: Joi.string().uri().optional().allow('', null),
+    isSeasonalService: Joi.boolean().optional(),
     isActive: Joi.boolean().optional()
   }),
 

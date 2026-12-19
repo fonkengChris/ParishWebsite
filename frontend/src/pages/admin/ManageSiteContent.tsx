@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { siteContentAPI } from '../../services/api';
 import { getStoredUser } from '../../utils/auth';
 import { useSiteContent } from '../../contexts/SiteContentContext';
+import { DEFAULT_READINGS_URL } from '../../data/defaultSiteContent';
 import ImageUploadField from '../../components/admin/ImageUploadField';
 import type { SiteContent, SiteContentCard } from '../../types';
 
@@ -174,6 +175,8 @@ export default function ManageSiteContent() {
             <Field label="Subhead" textarea value={home.formationSubhead} onChange={(v) => setHome({ formationSubhead: v })} />
             <CardEditor label="Scripture Card" card={home.scriptureCard} onChange={(c) => setHome({ scriptureCard: c })} />
             <CardEditor label="Doctrine Card" card={home.doctrineCard} onChange={(c) => setHome({ doctrineCard: c })} />
+            <Field label={`"Today's readings" link (leave blank for ${DEFAULT_READINGS_URL})`} value={home.readingsUrl}
+              onChange={(v) => setHome({ readingsUrl: v })} />
           </Section>
 
           <Section title="Home — Closing Verse">

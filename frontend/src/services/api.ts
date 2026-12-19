@@ -20,6 +20,7 @@ import type {
   ChatResponse,
   ParishConfig,
   SiteContent,
+  LiturgicalDay,
 } from '../types';
 
 // Normalize baseURL - trim spaces and ensure proper format
@@ -695,6 +696,14 @@ export interface LiturgicalColorResponse {
   date: string;
   timestamp: string;
 }
+
+// Liturgical Day API — season, week and countdown for a date (defaults to today)
+export const liturgicalDayAPI = {
+  get: async (date?: string): Promise<LiturgicalDay> => {
+    const { data } = await api.get<LiturgicalDay>('/liturgical-day', { params: date ? { date } : {} });
+    return data;
+  },
+};
 
 export const liturgicalColorAPI = {
   getCurrent: async (): Promise<LiturgicalColorResponse> => {

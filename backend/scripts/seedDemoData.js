@@ -73,6 +73,7 @@ const seed = async () => {
       name: 'St. John of God (Main Parish)',
       location: 'Limbe, Buea Diocese, Cameroon',
       description: 'Main parish church — Holy Ground.',
+      isParishChurch: true,
       isActive: true,
     },
     'St. John of God (Main Parish)'

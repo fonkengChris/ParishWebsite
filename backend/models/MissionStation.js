@@ -15,6 +15,12 @@ const missionStationSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  // The parish church itself (as opposed to an outstation). Its schedule is the one shown on
+  // the Home page. At most one station has this set; the routes clear it on the others.
+  isParishChurch: {
+    type: Boolean,
+    default: false
+  },
   isActive: {
     type: Boolean,
     default: true

@@ -38,6 +38,8 @@ const siteContentSchema = new mongoose.Schema({
     formationSubhead: { type: String, default: '' },
     scriptureCard: { type: cardSchema, default: () => ({}) },
     doctrineCard: { type: cardSchema, default: () => ({}) },
+    // Link for "Today's readings". Blank means the frontend default (Universalis).
+    readingsUrl: { type: String, default: '' },
     closingQuote: { type: String, default: '' },
     closingAttribution: { type: String, default: '' }
   },

@@ -25,6 +25,12 @@ const eventSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  // A special liturgical service (Christmas Eve, the Night Mass, Holy Week…). These are shown
+  // as the chips in the Home page's season band.
+  isSeasonalService: {
+    type: Boolean,
+    default: false
+  },
   isActive: {
     type: Boolean,
     default: true

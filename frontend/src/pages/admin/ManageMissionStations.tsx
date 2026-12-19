@@ -15,6 +15,7 @@ export default function ManageMissionStations() {
     name: '',
     location: '',
     description: '',
+    isParishChurch: false,
     isActive: true,
   });
   const hasFetchedRef = useRef(false);
@@ -66,6 +67,7 @@ export default function ManageMissionStations() {
         name: '',
         location: '',
         description: '',
+        isParishChurch: false,
         isActive: true,
       });
       fetchStations();
@@ -81,6 +83,7 @@ export default function ManageMissionStations() {
       name: station.name,
       location: station.location || '',
       description: station.description || '',
+      isParishChurch: station.isParishChurch ?? false,
       isActive: station.isActive ?? true,
     });
     setShowForm(true);
@@ -147,6 +150,7 @@ export default function ManageMissionStations() {
                   name: '',
                   location: '',
                   description: '',
+                  isParishChurch: false,
                   isActive: true,
                 });
               }}
@@ -217,6 +221,22 @@ export default function ManageMissionStations() {
                 />
               </div>
 
+              <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                <input
+                  type="checkbox"
+                  id="isParishChurch"
+                  checked={formData.isParishChurch}
+                  onChange={(e) => setFormData({ ...formData, isParishChurch: e.target.checked })}
+                  className="mt-0.5 w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                />
+                <label htmlFor="isParishChurch" className="ml-3 text-sm text-gray-700">
+                  <span className="font-medium">This is the parish church</span>
+                  <span className="block text-gray-500">
+                    Its Mass, Confession and Adoration times are the ones shown on the Home page. Only one station can be the parish church.
+                  </span>
+                </label>
+              </div>
+
               <div className="flex items-center p-4 bg-gray-50 rounded-lg">
                 <input
                   type="checkbox"
@@ -274,6 +294,7 @@ export default function ManageMissionStations() {
                   name: '',
                   location: '',
                   description: '',
+                  isParishChurch: false,
                   isActive: true,
                 });
               }}
@@ -313,6 +334,11 @@ export default function ManageMissionStations() {
                     <tr key={station._id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-semibold text-gray-900">{station.name}</div>
+                        {station.isParishChurch && (
+                          <span className="inline-flex mt-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">
+                            Parish church
+                          </span>
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-600">

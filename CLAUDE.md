@@ -62,8 +62,19 @@ signature feature — treat it as first-class.
   `bg-primary-600`, `text-primary-700`, etc. follows the season automatically.
 - Colours: green (Ordinary), violet/purple (Advent/Lent), white & gold (feasts/solemnities),
   red (martyrs/Passion/Pentecost), rose (Gaudete/Laetare).
-- `LiturgicalColorResponse` has no `season` field — derive human phrasing from `.color`
-  (see `seasonPhrase()` in `pages/Home.tsx`).
+- `LiturgicalColorResponse` has no `season` field. For the season, its week ("Third Week of
+  Advent") and the countdown to Christmas/Easter use `GET /api/liturgical-day`
+  (`utils/liturgicalDay.js`, `liturgicalDayAPI`); `?date=YYYY-MM-DD` for any other day.
+
+## Schedules shown on the public pages
+
+Read `MassSchedule` through `frontend/src/utils/schedule.ts`, never type times into a page.
+Times may be 24-hour ("17:00", the admin form) or "5:00 PM" (older/seeded data); the helpers
+accept both. The Home page shows only the parish church's schedule: the `MissionStation` with
+`isParishChurch` (the routes keep it to one), else the first station created
+(`pickParishChurch`). Events with `isSeasonalService` are the special liturgies (Christmas Eve,
+Holy Week) for the season band. The "Today's readings" link is `SiteContent.home.readingsUrl`,
+blank → Universalis (`readingsUrl()` in `data/defaultSiteContent.ts`).
 
 ## Design system — "Communion × Sanctuary" (added 2026-08-05)
 

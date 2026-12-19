@@ -4,6 +4,8 @@ import Layout from "../components/Layout";
 import {
   announcementsAPI,
   eventsAPI,
+  massScheduleAPI,
+  missionStationsAPI,
   saintsAPI,
   liturgicalColorAPI,
   type LiturgicalColorResponse,
@@ -13,7 +15,17 @@ import { useTheme } from "../contexts/ThemeContext";
 import { useParish } from "../contexts/ParishContext";
 import { useSiteContent } from "../contexts/SiteContentContext";
 import { fillParishTokens } from "../data/defaultSiteContent";
-import type { Announcement, Event, SaintDay } from "../types";
+import type { Announcement, Event, MassSchedule, SaintDay } from "../types";
+import {
+  entriesForStation,
+  firstOf,
+  formatTime,
+  formatTimeList,
+  ofType,
+  pickParishChurch,
+  shortDay,
+  weekdayMass,
+} from "../utils/schedule";
 
 // Turn a liturgical colour into the phrase the Church would use for the season.
 function seasonPhrase(color?: string): string {
@@ -63,6 +75,14 @@ export default function Home() {
     Record<string, LiturgicalColorResponse>
   >({});
   const [loading, setLoading] = useState(true);
+  // The parish church's own schedule (not the outstations'), for the times shown below.
+  const [schedule, setSchedule] = useState<MassSchedule[]>([]);
+
+  useEffect(() => {
+    Promise.all([missionStationsAPI.getAll(), massScheduleAPI.getAll()])
+      .then(([stations, schedules]) => setSchedule(entriesForStation(schedules, pickParishChurch(stations))))
+      .catch((error) => console.error("Error fetching the Mass schedule:", error));
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -125,6 +145,44 @@ export default function Home() {
   const season = seasonPhrase(liturgicalColor?.color);
   const todaySaint = saintOfTheDay?.saints?.[0];
   const leaders = getLeaders(parish);
+  // An unset tagline would leave "Welcome home to ." — use the parish name instead.
+  const heroEmph = t(home.heroHeadingEmph).trim() || parish.name;
+
+  const sundayMasses = ofType(schedule, "Mass", "sunday");
+  const saturdayMasses = ofType(schedule, "Mass", "saturday");
+  const confessions = ofType(schedule, "Confession");
+  const quickCards = [
+    {
+      to: "/mass-schedule",
+      k: "Sunday Mass",
+      h: sundayMasses.length ? formatTimeList(sundayMasses.map((m) => m.time)) : "Mass Times",
+      p: saturdayMasses.length
+        ? `Saturday: ${formatTimeList(saturdayMasses.map((m) => m.time))}.`
+        : "See this week's full schedule.",
+    },
+    {
+      to: "/confession",
+      k: "Confession",
+      h: confessions.length
+        ? `${shortDay(confessions[0].dayOfWeek)}, ${formatTime(confessions[0].time)}`
+        : "Confession",
+      p: "Or by appointment with the priest.",
+    },
+    {
+      to: "/donations",
+      k: "Support the Parish",
+      h: "Give Online",
+      p: "Sustain the mission and care of the sick.",
+    },
+  ];
+  const daily = weekdayMass(schedule);
+  const adoration = firstOf(schedule, "Adoration");
+  const confession = firstOf(schedule, "Confession");
+  const sanctuaryHours = [
+    daily && { t: daily.time, l: daily.label },
+    adoration && { t: adoration, l: "Adoration" },
+    confession && { t: confession, l: "Confession" },
+  ].filter((h): h is { t: string; l: string } => Boolean(h));
 
   return (
     <Layout>
@@ -141,7 +199,7 @@ export default function Home() {
             </div>
             <h1 className="font-serif font-medium text-ink leading-[1.02] tracking-tight text-[2.75rem] sm:text-6xl lg:text-[4.5rem]">
               {t(home.heroHeadingLead)}{" "}
-              <em className="italic text-primary-700">{t(home.heroHeadingEmph)}</em>.
+              <em className="italic text-primary-700">{heroEmph}</em>.
             </h1>
             <p className="mt-6 text-lg text-ink-soft max-w-[48ch]">
               {t(home.heroSubhead)}
@@ -227,26 +285,7 @@ export default function Home() {
       {/* ============ QUICK ROW ============ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
         <div className="grid sm:grid-cols-3 gap-4">
-          {[
-            {
-              to: "/mass-schedule",
-              k: "Sunday Mass",
-              h: "7:00 & 9:30 AM",
-              p: "Saturday Vigil at 6:00 PM.",
-            },
-            {
-              to: "/confession",
-              k: "Confession",
-              h: "Saturdays, 5 PM",
-              p: "Or by appointment with the priest.",
-            },
-            {
-              to: "/donations",
-              k: "Support the Parish",
-              h: "Give Online",
-              p: "Sustain the mission and care of the sick.",
-            },
-          ].map((c) => (
+          {quickCards.map((c) => (
             <Link
               key={c.k}
               to={c.to}
@@ -285,12 +324,9 @@ export default function Home() {
           >
             Adoration &amp; Confession Times
           </Link>
+          {sanctuaryHours.length > 0 && (
           <div className="mt-11 flex flex-wrap justify-center divide-x divide-white/10">
-            {[
-              { t: "6:30 AM", l: "Daily Mass" },
-              { t: "Fri · 5 PM", l: "Adoration" },
-              { t: "Sat · 5 PM", l: "Confession" },
-            ].map((h) => (
+            {sanctuaryHours.map((h) => (
               <div key={h.l} className="px-7">
                 <div className="s-hour font-display text-2xl text-white">{h.t}</div>
                 <div className="s-hour text-[0.66rem] tracking-[0.18em] uppercase font-bold text-stone-ivory mt-1">
@@ -299,6 +335,7 @@ export default function Home() {
               </div>
             ))}
           </div>
+          )}
         </div>
       </section>
 
