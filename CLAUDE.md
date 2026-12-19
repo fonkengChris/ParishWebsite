@@ -132,7 +132,10 @@ app shell only. `/api` is never cached, so parish data stays live.
   (O Antiphon 17–23 Dec from `data/oAntiphons.ts`, else saint of the day), then
   `components/home/SeasonBand` (countdown + seasonal-service Events in Advent/Lent, the season
   at Christmas/Easter, Sunday's Masses in Ordinary Time), `QuickTiles` and `WeekSchedule`.
-  The Pope & Bishop are named in the footer, not on Home.
+  Bottom half: `HappeningSoon` (events + notices), `ChurchYear` (next 5 feasts/memorials with
+  colour dots + "Pray & learn": readings, Bible, Catechism, Prayers), the Sanctuary band
+  (times from the schedule), then a thin patron-quote band. The Pope & Bishop are named in
+  the footer, not on Home.
 - Data the chrome shares with pages (schedule, liturgical day, sacraments, events,
   announcements) goes through `hooks/useParishData.ts`, which fetches each once per visit.
 - **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older

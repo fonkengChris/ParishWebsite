@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import {
-  announcementsAPI,
-  eventsAPI,
   saintsAPI,
   liturgicalColorAPI,
   type LiturgicalColorResponse,
@@ -11,14 +9,16 @@ import {
 import { useTheme } from "../contexts/ThemeContext";
 import { useParish } from "../contexts/ParishContext";
 import { useSiteContent } from "../contexts/SiteContentContext";
-import { fillParishTokens } from "../data/defaultSiteContent";
-import type { Announcement, Event, SaintDay } from "../types";
-import { useLiturgicalDay, useParishSchedule, useUpcomingEvents } from "../hooks/useParishData";
+import { fillParishTokens, readingsUrl } from "../data/defaultSiteContent";
+import type { SaintDay } from "../types";
+import { useAnnouncements, useLiturgicalDay, useParishSchedule, useUpcomingEvents } from "../hooks/useParishData";
 import { oAntiphonFor } from "../data/oAntiphons";
 import { directionsUrl } from "../utils/directions";
 import SeasonBand from "../components/home/SeasonBand";
 import QuickTiles from "../components/home/QuickTiles";
 import WeekSchedule from "../components/home/WeekSchedule";
+import HappeningSoon from "../components/home/HappeningSoon";
+import ChurchYear, { type PrayLink } from "../components/home/ChurchYear";
 import { firstOf, weekdayMass } from "../utils/schedule";
 
 // Turn a liturgical colour into the phrase the Church would use for the season.
@@ -61,70 +61,42 @@ export default function Home() {
   const { content } = useSiteContent();
   const home = content.home;
   const t = (s: string) => fillParishTokens(s, parish);
-  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
-  const [events, setEvents] = useState<Event[]>([]);
   const [saintOfTheDay, setSaintOfTheDay] = useState<SaintDay | null>(null);
   const [upcomingFeasts, setUpcomingFeasts] = useState<SaintDay[]>([]);
-  const [feastColors, setFeastColors] = useState<
-    Record<string, LiturgicalColorResponse>
-  >({});
-  const [loading, setLoading] = useState(true);
+  const [feastColors, setFeastColors] = useState<Record<string, LiturgicalColorResponse>>({});
   // The parish church's own schedule (not the outstations'), for the times shown below.
   const { entries: schedule, stations } = useParishSchedule();
   const liturgicalDay = useLiturgicalDay();
   const upcomingEvents = useUpcomingEvents();
+  const announcements = useAnnouncements();
 
+  // Saint of the day, plus the next few real feasts (feasts and memorials; optional memorials
+  // and plain weekdays are left out, so look a month ahead) with their liturgical colours.
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [announcementsData, eventsData, saintsData] = await Promise.all([
-          announcementsAPI.getAll(),
-          eventsAPI.getAll(),
-          saintsAPI.getAll(9),
-        ]);
-
-        setAnnouncements(announcementsData.slice(0, 3));
-
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const sevenDaysLater = new Date(today);
-        sevenDaysLater.setDate(sevenDaysLater.getDate() + 7);
-
-        const upcomingEvents = eventsData
-          .filter((event) => {
-            const eventDate = new Date(event.startDate);
-            eventDate.setHours(0, 0, 0, 0);
-            return eventDate >= today && eventDate <= sevenDaysLater;
-          })
-          .slice(0, 3);
-
-        setEvents(upcomingEvents);
-        setSaintOfTheDay(saintsData.today);
-        setUpcomingFeasts(saintsData.upcoming);
-
-        const colorPromises = saintsData.upcoming.map(async (feastDay) => {
-          try {
-            const color = await liturgicalColorAPI.getByDate(feastDay.date);
-            return { date: feastDay.date, color };
-          } catch (error) {
-            console.error(`Error fetching color for ${feastDay.date}:`, error);
-            return null;
-          }
-        });
-
-        const colorResults = await Promise.all(colorPromises);
-        const colorsMap: Record<string, LiturgicalColorResponse> = {};
-        colorResults.forEach((result) => {
-          if (result) colorsMap[result.date] = result.color;
-        });
-        setFeastColors(colorsMap);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      } finally {
-        setLoading(false);
-      }
+    let alive = true;
+    saintsAPI
+      .getAll(30)
+      .then(async (data) => {
+        if (!alive) return;
+        setSaintOfTheDay(data.today);
+        const feasts = data.upcoming
+          .filter((d) => ["feast", "memorial", "saint"].includes(d.saints[0]?.type))
+          .slice(0, 5);
+        setUpcomingFeasts(feasts);
+        const colors = await Promise.all(
+          feasts.map((f) =>
+            liturgicalColorAPI
+              .getByDate(f.date)
+              .then((c) => [f.date, c] as const)
+              .catch(() => null),
+          ),
+        );
+        if (alive) setFeastColors(Object.fromEntries(colors.filter((c) => c !== null)));
+      })
+      .catch((error) => console.error("Error fetching the saints calendar:", error));
+    return () => {
+      alive = false;
     };
-    fetchData();
   }, []);
 
   const todayLabel = new Date().toLocaleDateString("en-US", {
@@ -146,6 +118,23 @@ export default function Home() {
       : liturgicalDay.label
     : `${todayLabel} · ${season}`;
   const antiphon = liturgicalDay?.season === "advent" ? oAntiphonFor() : null;
+
+  const prayLinks: PrayLink[] = [
+    { title: "Today's readings", body: "The Scripture readings for today's Mass.", href: readingsUrl(content), external: true },
+    {
+      title: home.scriptureCard.linkLabel || home.scriptureCard.eyebrow || "The Bible",
+      body: home.scriptureCard.title,
+      href: home.scriptureCard.linkUrl,
+      external: true,
+    },
+    {
+      title: home.doctrineCard.linkLabel || home.doctrineCard.eyebrow || "The Catechism",
+      body: home.doctrineCard.title,
+      href: home.doctrineCard.linkUrl,
+      external: true,
+    },
+    { title: "Prayers", body: "Prayers of the Church for every day and season.", href: "/prayers", external: false },
+  ].filter((l) => l.href);
 
   const daily = weekdayMass(schedule);
   const adoration = firstOf(schedule, "Adoration");
@@ -239,6 +228,18 @@ export default function Home() {
       {/* ============ YOUR WEEK — the parish church's schedule ============ */}
       <WeekSchedule schedule={schedule} hasStations={stations.length > 1} />
 
+      {/* ============ HAPPENING SOON + NOTICES ============ */}
+      <HappeningSoon events={upcomingEvents} notices={announcements} />
+
+      {/* ============ THE CHURCH'S YEAR — feasts + Pray & learn ============ */}
+      <ChurchYear
+        feasts={upcomingFeasts}
+        colors={feastColors}
+        heading={t(home.formationHeading)}
+        subhead={t(home.formationSubhead)}
+        links={prayLinks}
+      />
+
       {/* ============ SIGNATURE MOMENT — the Sanctuary arch-of-light band ============ */}
       <section className="sanctuary-band">
         <div className="s-bg">
@@ -263,7 +264,7 @@ export default function Home() {
             Adoration &amp; Confession Times
           </Link>
           {sanctuaryHours.length > 0 && (
-          <div className="mt-11 flex flex-wrap justify-center divide-x divide-white/10">
+          <div className="mt-11 flex flex-wrap justify-center gap-y-5 sm:divide-x divide-white/10">
             {sanctuaryHours.map((h) => (
               <div key={h.l} className="px-7">
                 <div className="s-hour font-display text-2xl text-white">{h.t}</div>
@@ -277,256 +278,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ============ GROW IN FAITH ============ */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700">Formation</p>
-          <h2 className="font-serif font-medium text-ink text-4xl md:text-5xl mt-2">
-            {t(home.formationHeading)}
-          </h2>
-          <p className="text-ink-soft mt-3">
-            {t(home.formationSubhead)}
-          </p>
-        </div>
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="relative bg-white border border-line rounded-3xl p-9 overflow-hidden">
-            <span className="absolute top-0 left-8 h-1.5 rounded-b-md bg-primary-600" style={{ width: "3.25rem" }} aria-hidden="true"></span>
-            <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700 mt-3">
-              {home.scriptureCard.eyebrow}
-            </p>
-            <h3 className="font-serif font-semibold text-2xl text-ink mt-2 mb-3">
-              {home.scriptureCard.title}
-            </h3>
-            <p className="text-ink-soft mb-5 leading-relaxed">
-              {home.scriptureCard.body}
-            </p>
-            <a
-              href={home.scriptureCard.linkUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-bold text-sm text-primary-700 hover:text-primary-900 inline-flex items-center gap-2"
-            >
-              {home.scriptureCard.linkLabel} <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-          <div className="relative bg-white border border-line rounded-3xl p-9 overflow-hidden">
-            <span className="absolute top-0 left-8 h-1.5 rounded-b-md bg-primary-600" style={{ width: "3.25rem" }} aria-hidden="true"></span>
-            <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700 mt-3">
-              {home.doctrineCard.eyebrow}
-            </p>
-            <h3 className="font-serif font-semibold text-2xl text-ink mt-2 mb-3">
-              {home.doctrineCard.title}
-            </h3>
-            <p className="text-ink-soft mb-5 leading-relaxed">
-              {home.doctrineCard.body}
-            </p>
-            <a
-              href={home.doctrineCard.linkUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-bold text-sm text-primary-700 hover:text-primary-900 inline-flex items-center gap-2"
-            >
-              {home.doctrineCard.linkLabel} <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ============ NEWS / EVENTS + UPCOMING FEASTS ============ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-14">
-          {/* Left: news & events */}
-          <div>
-            <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700">
-              From the Parish
-            </p>
-            <h2 className="font-serif font-medium text-ink text-3xl md:text-4xl mt-2 mb-2">
-              Latest News &amp; Events
-            </h2>
-            <div className="flex gap-2 mb-7">
-              <Link
-                to="/announcements"
-                className="text-sm font-bold text-primary-700 hover:text-primary-900 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-primary-50 transition-colors"
-              >
-                All Announcements <span aria-hidden="true">→</span>
-              </Link>
-              <Link
-                to="/events"
-                className="text-sm font-bold text-primary-700 hover:text-primary-900 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-primary-50 transition-colors"
-              >
-                All Events <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-
-            {loading ? (
-              <div className="text-center py-16">
-                <div className="inline-block animate-spin rounded-full h-11 w-11 border-4 border-primary-200 border-t-primary-600"></div>
-                <p className="text-ink-soft text-sm font-medium mt-4">Loading content…</p>
-              </div>
-            ) : announcements.length === 0 && events.length === 0 ? (
-              <div className="text-center py-14 bg-white rounded-3xl border border-line">
-                <p className="text-ink-soft font-medium">
-                  No announcements or events at this time. Please check back soon.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-5">
-                {announcements.map((announcement) => (
-                  <Link
-                    key={announcement._id}
-                    to={`/announcements/${announcement._id}`}
-                    className="group flex gap-0 bg-white rounded-2xl overflow-hidden border border-line hover:border-primary-600 hover:shadow-xl hover:shadow-primary-600/5 transition-all duration-200"
-                  >
-                    <div className="relative w-32 sm:w-40 flex-shrink-0 bg-primary-600 overflow-hidden">
-                      {announcement.image ? (
-                        <img
-                          src={announcement.image}
-                          alt={announcement.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <span className="font-serif text-white/90 text-3xl">✝</span>
-                        </div>
-                      )}
-                      <span className="absolute top-2 left-2 px-2 py-0.5 bg-white/95 text-primary-800 text-[0.6rem] font-bold rounded-full uppercase tracking-wide">
-                        News
-                      </span>
-                    </div>
-                    <div className="p-5 min-w-0">
-                      <h3 className="font-serif font-semibold text-lg text-ink group-hover:text-primary-800 transition-colors line-clamp-2">
-                        {announcement.title}
-                      </h3>
-                      <p className="text-sm text-ink-soft mt-1 line-clamp-2 leading-relaxed">
-                        {announcement.content}
-                      </p>
-                      <p className="text-xs font-bold text-primary-700 mt-3">
-                        {new Date(announcement.date).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-
-                {events.map((event) => (
-                  <Link
-                    key={event._id}
-                    to="/events"
-                    className="group flex gap-0 bg-white rounded-2xl overflow-hidden border border-line hover:border-primary-600 hover:shadow-xl hover:shadow-primary-600/5 transition-all duration-200"
-                  >
-                    <div className="relative w-32 sm:w-40 flex-shrink-0 bg-gold/90 overflow-hidden flex items-center justify-center">
-                      {event.image ? (
-                        <img
-                          src={event.image}
-                          alt={event.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="text-center text-white">
-                          <div className="font-display text-2xl leading-none">
-                            {new Date(event.startDate).toLocaleDateString("en-US", { day: "numeric" })}
-                          </div>
-                          <div className="text-[0.6rem] font-bold uppercase tracking-widest mt-0.5">
-                            {new Date(event.startDate).toLocaleDateString("en-US", { month: "short" })}
-                          </div>
-                        </div>
-                      )}
-                      <span className="absolute top-2 left-2 px-2 py-0.5 bg-white/95 text-gold text-[0.6rem] font-bold rounded-full uppercase tracking-wide">
-                        Event
-                      </span>
-                    </div>
-                    <div className="p-5 min-w-0">
-                      <h3 className="font-serif font-semibold text-lg text-ink group-hover:text-primary-800 transition-colors line-clamp-2">
-                        {event.title}
-                      </h3>
-                      <p className="text-sm text-ink-soft mt-1 line-clamp-2 leading-relaxed">
-                        {event.description}
-                      </p>
-                      <p className="text-xs font-bold text-primary-700 mt-3">
-                        {new Date(event.startDate).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          hour: "numeric",
-                          minute: "2-digit",
-                        })}
-                        {event.location ? ` · ${event.location}` : ""}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
+      {/* ============ PATRON QUOTE — the band's closing line ============ */}
+      {home.closingQuote.trim() && (
+        <section aria-label="A word from our patron" className="bg-ivory-2 border-b border-line">
+          <figure className="max-w-4xl mx-auto px-4 sm:px-6 py-10 md:py-12 text-center">
+            <blockquote className="font-serif italic text-ink text-xl sm:text-2xl leading-snug [text-wrap:balance]">
+              &ldquo;{t(home.closingQuote)}&rdquo;
+            </blockquote>
+            {home.closingAttribution.trim() && (
+              <figcaption className="mt-3 text-[0.68rem] tracking-[0.2em] uppercase font-bold text-primary-800">
+                {t(home.closingAttribution)}
+              </figcaption>
             )}
-          </div>
-
-          {/* Right: upcoming feasts */}
-          <div>
-            <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700">
-              The Calendar
-            </p>
-            <h2 className="font-serif font-medium text-ink text-3xl md:text-4xl mt-2 mb-7">
-              Upcoming Feasts
-            </h2>
-            {upcomingFeasts.length > 0 ? (
-              <div className="bg-white rounded-3xl border border-line overflow-hidden">
-                <ul className="divide-y divide-line">
-                  {upcomingFeasts.slice(0, 9).map((feastDay) => {
-                    const colorData = feastColors[feastDay.date];
-                    const colorHex = colorData?.hex || "#356c48";
-                    const feastSaint = feastDay.saints[0];
-                    return (
-                      <li key={feastDay.date} className="px-5 py-4 hover:bg-ivory-2/60 transition-colors">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-primary-700">
-                              {new Date(feastDay.date).toLocaleDateString("en-US", {
-                                weekday: "short",
-                                month: "long",
-                                day: "numeric",
-                              })}
-                            </p>
-                            <h4 className="font-serif font-semibold text-ink mt-0.5">
-                              {feastDay.saints.map((s) => s.name).join(" & ")}
-                            </h4>
-                            {feastSaint && feastSaint.type !== "none" && (
-                              <span className="inline-block mt-1.5 px-2 py-0.5 bg-primary-50 text-primary-800 text-[0.68rem] font-bold rounded-full border border-primary-200">
-                                {saintTypeLabel(feastSaint.type)}
-                              </span>
-                            )}
-                          </div>
-                          <span
-                            className="flex-shrink-0 w-9 h-9 rounded-full border-2 border-white shadow ring-1 ring-line"
-                            style={{ backgroundColor: colorHex }}
-                            title={colorData?.color ? `Liturgical colour: ${colorData.color}` : "Liturgical colour"}
-                          />
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ) : (
-              <div className="bg-white rounded-3xl border border-line p-8 text-center text-ink-soft">
-                The calendar of feasts will appear here.
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ============ CLOSING VERSE ============ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        <div className="lit-soft-panel rounded-3xl px-6 py-14 sm:py-16 text-center">
-          <p className="font-serif italic font-medium text-ink text-2xl sm:text-3xl md:text-4xl leading-snug max-w-[24ch] mx-auto">
-            “{t(home.closingQuote)}”
-          </p>
-          <p className="mt-5 text-xs tracking-[0.2em] uppercase font-bold text-primary-800">
-            {t(home.closingAttribution)}
-          </p>
-        </div>
-      </section>
+          </figure>
+        </section>
+      )}
     </Layout>
   );
 }
