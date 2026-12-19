@@ -336,6 +336,7 @@ export interface SiteContent {
   pageIntros: {
     contact: SiteContentIntro;
     donations: SiteContentIntro;
+    clergy: SiteContentIntro;
     privacy: { heading: string; subhead: string; effectiveDate: string };
   };
 }

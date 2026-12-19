@@ -140,6 +140,9 @@ app shell only. `/api` is never cached, so parish data stays live.
   directions, map only when coordinates are set, optional parking note), what to expect at
   Mass, joining the parish. Its words are `SiteContent.visit` (Admin → Site Content → I'm new
   page); the Home "I'm new" tile and "New here?" button and About → Plan your visit link here.
+- **`/clergy`** (`pages/Clergy.tsx`): the Pope and bishop(s) from `ParishConfig.leadership`
+  (`getLeaders()`), then `SiteContent.about.pastoralTeam`, then a "Need a priest?" panel. Intro
+  is `pageIntros.clergy`. About shows only a teaser linking here.
 - Data the chrome shares with pages (schedule, liturgical day, sacraments, events,
   announcements) goes through `hooks/useParishData.ts`, which fetches each once per visit.
 - **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older

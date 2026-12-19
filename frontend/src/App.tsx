@@ -20,6 +20,7 @@ import Sermons from './pages/Sermons';
 import OrderOfTheMass from './pages/OrderOfTheMass';
 import Benediction from './pages/Benediction';
 import Visit from './pages/Visit';
+import Clergy from './pages/Clergy';
 import Confession from './pages/Confession';
 import Contact from './pages/Contact';
 import Donations from './pages/Donations';
@@ -89,6 +90,7 @@ function App() {
         <Route path="/benediction" element={<Benediction />} />
         <Route path="/confession" element={<Confession />} />
         <Route path="/visit" element={<Visit />} />
+        <Route path="/clergy" element={<Clergy />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/donations" element={<Donations />} />

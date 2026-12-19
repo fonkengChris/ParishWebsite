@@ -108,6 +108,10 @@ export const defaultSiteContent: SiteContent = {
       heading: 'Contact Us',
       subhead: "We'd love to hear from you",
     },
+    clergy: {
+      heading: 'Clergy & staff',
+      subhead: 'The priests, deacons and staff who serve {name}, in communion with the Holy Father and our bishop.',
+    },
     donations: {
       heading: 'Support Our Parish',
       subhead:
