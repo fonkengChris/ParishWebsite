@@ -6,9 +6,10 @@ const eventSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
+  // Optional, as in the admin form and the Joi schema; a blank one used to fail on save.
   description: {
     type: String,
-    required: true
+    default: ''
   },
   startDate: {
     type: Date,

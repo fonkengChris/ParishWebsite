@@ -132,7 +132,7 @@ export default function ManageEvents() {
     setEditing(event);
     setFormData({
       title: event.title,
-      description: event.description,
+      description: event.description || '',
       startDate: event.startDate ? new Date(event.startDate).toISOString().slice(0, 16) : '',
       endDate: event.endDate ? new Date(event.endDate).toISOString().slice(0, 16) : '',
       location: event.location || '',
