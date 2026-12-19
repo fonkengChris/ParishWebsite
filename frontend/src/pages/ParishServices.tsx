@@ -1,41 +1,38 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import Layout from '../components/Layout';
-import { sacramentsAPI, parishServicesAPI } from '../services/api';
+import { parishServicesAPI } from '../services/api';
 import { slugify } from '../data/navigation';
 import { useParish } from '../contexts/ParishContext';
-import type { Sacrament, ParishService } from '../types';
+import { useSacraments } from '../hooks/useParishData';
+import { toLines } from '../utils/text';
+import type { ParishService } from '../types';
 
-// Split a multi-line string into individual points.
-const toLines = (value?: string): string[] =>
-  (value || '')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-
+/**
+ * Formation & community (/parish-services): youth formation, catechesis, small
+ * Christian communities and outreach (Admin → Parish Services). The sacraments have
+ * their own pages under /sacraments; old links to /parish-services#<sacrament> go there.
+ */
 export default function ParishServices() {
   const { parish } = useParish();
-  const [sacraments, setSacraments] = useState<Sacrament[]>([]);
+  const { hash } = useLocation();
+  const sacraments = useSacraments();
   const [services, setServices] = useState<ParishService[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchAll = async () => {
-      try {
-        const [sacramentData, serviceData] = await Promise.all([
-          sacramentsAPI.getAll(),
-          parishServicesAPI.getAll(),
-        ]);
-        setSacraments(sacramentData);
-        setServices(serviceData);
-      } catch (error) {
-        console.error('Error fetching parish services:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchAll();
+    parishServicesAPI
+      .getAll()
+      .then(setServices)
+      .catch((error) => console.error('Error fetching parish services:', error))
+      .finally(() => setLoading(false));
   }, []);
+
+  // Old links: /parish-services#sacraments and /parish-services#baptism
+  const anchor = decodeURIComponent(hash.slice(1));
+  if (anchor === 'sacraments') return <Navigate to="/sacraments" replace />;
+  const moved = anchor && sacraments.find((s) => slugify(s.name) === anchor);
+  if (moved) return <Navigate to={`/sacraments/${anchor}`} replace />;
 
   return (
     <Layout>
@@ -45,15 +42,30 @@ export default function ParishServices() {
           Parish Services
         </p>
         <h1 className="font-serif font-medium text-ink leading-[1.05] tracking-tight text-[2.5rem] sm:text-6xl mb-5">
-          Services &amp; Formation
+          Formation &amp; Community
         </h1>
         <p className="text-ink-soft text-lg max-w-2xl mx-auto leading-relaxed">
-          From the sacraments to youth formation and small Christian communities, here is how{' '}
+          From youth formation and catechesis to small Christian communities and outreach, here is how{' '}
           {parish.name} accompanies you at every step of your faith journey.
         </p>
       </section>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <Link
+          to="/sacraments"
+          className="group mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-3 lit-soft-panel rounded-2xl p-6 sm:px-7 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+        >
+          <span>
+            <span className="block font-serif font-semibold text-xl text-primary-900">Preparing for a sacrament?</span>
+            <span className="block mt-0.5 text-sm text-ink-soft">
+              Baptism, First Communion, Confirmation, marriage and more each have their own page.
+            </span>
+          </span>
+          <span className="text-sm font-semibold text-primary-800 group-hover:underline underline-offset-2">
+            The sacraments <span aria-hidden="true">→</span>
+          </span>
+        </Link>
+
         {loading ? (
           <div className="text-center py-20">
             <div className="inline-flex flex-col items-center">
@@ -63,82 +75,12 @@ export default function ParishServices() {
           </div>
         ) : (
           <>
-            {/* The Sacraments */}
-            <section id="sacraments" className="scroll-mt-24 mb-16">
-              <div className="mb-6">
-                <p className="text-xs tracking-[0.2em] uppercase font-bold text-gold mb-2">
-                  The Heart of Our Faith
-                </p>
-                <h2 className="font-serif font-medium text-ink text-3xl md:text-4xl">
-                  The Sacraments
-                </h2>
-              </div>
-
-              {sacraments.length === 0 ? (
-                <div className="text-center py-16 bg-ivory-2 rounded-3xl border border-line">
-                  <p className="text-4xl text-gold mb-3" aria-hidden="true">✝</p>
-                  <p className="text-ink-soft font-medium">
-                    Sacrament information is being prepared. Please contact the parish office in
-                    the meantime.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {sacraments.map((sacrament) => {
-                    const steps = toLines(sacrament.procedure);
-                    return (
-                      <article
-                        key={sacrament._id}
-                        id={slugify(sacrament.name)}
-                        className="scroll-mt-28 bg-white border border-line rounded-2xl p-7 md:p-9"
-                      >
-                        <h3 className="font-serif text-2xl md:text-3xl font-semibold text-ink mb-3">
-                          {sacrament.name}
-                        </h3>
-                        {sacrament.description && (
-                          <p className="text-ink-soft text-lg leading-relaxed mb-6">
-                            {sacrament.description}
-                          </p>
-                        )}
-
-                        <div className="grid md:grid-cols-2 gap-6">
-                          {sacrament.availability && (
-                            <div className="lit-soft-panel rounded-xl p-5">
-                              <p className="text-[0.68rem] tracking-[0.18em] uppercase font-bold text-primary-700 mb-2">
-                                Availability
-                              </p>
-                              <p className="text-ink text-sm leading-relaxed whitespace-pre-line">
-                                {sacrament.availability}
-                              </p>
-                            </div>
-                          )}
-
-                          {steps.length > 0 && (
-                            <div className="bg-ivory-2 rounded-xl p-5 border border-line">
-                              <p className="text-[0.68rem] tracking-[0.18em] uppercase font-bold text-primary-700 mb-3">
-                                How to prepare
-                              </p>
-                              <ul className="space-y-2.5">
-                                {steps.map((step, i) => (
-                                  <li key={i} className="flex items-start gap-3 text-sm text-ink">
-                                    <span className="text-gold font-bold mt-0.5" aria-hidden="true">
-                                      ✦
-                                    </span>
-                                    <span className="leading-relaxed">{step}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-
             {/* Formation & Community */}
+            {services.length === 0 && (
+              <p className="mb-16 bg-white border border-line rounded-2xl p-8 text-center text-ink-soft">
+                Details of parish formation and groups are being prepared. Please contact the parish office in the meantime.
+              </p>
+            )}
             {services.length > 0 && (
               <section id="formation" className="scroll-mt-24 mb-16">
                 <div className="mb-6">

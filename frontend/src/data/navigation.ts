@@ -24,7 +24,7 @@ export interface NavGroup {
   matches: string[];
 }
 
-/** "Holy Matrimony" → "holy-matrimony"; used as the section id on the sacraments page. */
+/** "Holy Matrimony" → "holy-matrimony"; the sacrament's address under /sacraments. */
 export const slugify = (text: string) =>
   text
     .toLowerCase()
@@ -33,7 +33,8 @@ export const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-export const SACRAMENTS_PATH = '/parish-services';
+export const SACRAMENTS_PATH = '/sacraments';
+export const FORMATION_PATH = '/parish-services';
 
 interface NavOptions {
   sacraments: Sacrament[];
@@ -45,7 +46,7 @@ export function buildNavGroups({ sacraments, dioceseName, dioceseUrl }: NavOptio
   const sacramentLinks: NavLink[] = sacraments
     .filter((s) => s.isActive !== false && s.name)
     .slice(0, 7)
-    .map((s) => ({ to: `${SACRAMENTS_PATH}#${slugify(s.name)}`, label: s.name }));
+    .map((s) => ({ to: `${SACRAMENTS_PATH}/${slugify(s.name)}`, label: s.name }));
 
   return [
     {
@@ -66,17 +67,17 @@ export function buildNavGroups({ sacraments, dioceseName, dioceseUrl }: NavOptio
       id: 'sacraments',
       label: 'Sacraments',
       blurb: 'How to prepare, who to speak to, and what to bring.',
-      links: sacramentLinks.length ? sacramentLinks : [{ to: `${SACRAMENTS_PATH}#sacraments`, label: 'The sacraments' }],
+      links: sacramentLinks.length ? sacramentLinks : [{ to: SACRAMENTS_PATH, label: 'The sacraments' }],
       more: [
-        ...(sacramentLinks.length ? [{ to: `${SACRAMENTS_PATH}#sacraments`, label: 'All sacraments' }] : []),
-        { to: `${SACRAMENTS_PATH}#formation`, label: 'Formation & parish services' },
+        ...(sacramentLinks.length ? [{ to: SACRAMENTS_PATH, label: 'All sacraments' }] : []),
+        { to: FORMATION_PATH, label: 'Formation & parish services' },
       ],
-      // Every sacrament by name is too long a list on a phone; the page lists them all.
+      // Every sacrament by name is too long a list on a phone; the landing page lists them all.
       menuLinks: [
-        { to: `${SACRAMENTS_PATH}#sacraments`, label: 'The sacraments' },
-        { to: `${SACRAMENTS_PATH}#formation`, label: 'Formation & parish services' },
+        { to: SACRAMENTS_PATH, label: 'The sacraments' },
+        { to: FORMATION_PATH, label: 'Formation & parish services' },
       ],
-      matches: [SACRAMENTS_PATH],
+      matches: [SACRAMENTS_PATH, FORMATION_PATH],
     },
     {
       id: 'life',

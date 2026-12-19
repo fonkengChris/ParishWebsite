@@ -77,6 +77,7 @@ const siteContentSchema = new mongoose.Schema({
     contact: { type: introSchema, default: () => ({}) },
     donations: { type: introSchema, default: () => ({}) },
     clergy: { type: introSchema, default: () => ({}) },
+    sacraments: { type: introSchema, default: () => ({}) },
     privacy: {
       heading: { type: String, default: '' },
       subhead: { type: String, default: '' },

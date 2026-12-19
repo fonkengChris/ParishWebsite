@@ -21,6 +21,8 @@ import OrderOfTheMass from './pages/OrderOfTheMass';
 import Benediction from './pages/Benediction';
 import Visit from './pages/Visit';
 import Clergy from './pages/Clergy';
+import Sacraments from './pages/Sacraments';
+import SacramentDetail from './pages/SacramentDetail';
 import Confession from './pages/Confession';
 import Contact from './pages/Contact';
 import Donations from './pages/Donations';
@@ -81,7 +83,8 @@ function App() {
         <Route path="/parish-services" element={<ParishServices />} />
         {/* Legacy paths → new pages */}
         <Route path="/ministries" element={<Navigate to="/parish-life" replace />} />
-        <Route path="/sacraments" element={<Navigate to="/parish-services" replace />} />
+        <Route path="/sacraments" element={<Sacraments />} />
+        <Route path="/sacraments/:slug" element={<SacramentDetail />} />
         {/* Gallery is now part of the About page */}
         <Route path="/gallery" element={<Navigate to="/about-us#gallery" replace />} />
         <Route path="/prayers" element={<Prayers />} />

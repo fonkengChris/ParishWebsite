@@ -248,8 +248,8 @@ export default function Visit() {
           </div>
           <ul className="grid gap-3">
             {[
-              { to: '/parish-services#formation', title: 'Formation & catechesis', body: 'For children and adults, including anyone preparing to join the Church.' },
-              { to: '/parish-services#sacraments', title: 'The sacraments', body: 'Baptism, Confirmation, marriage and more.' },
+              { to: '/parish-services', title: 'Formation & catechesis', body: 'For children and adults, including anyone preparing to join the Church.' },
+              { to: '/sacraments', title: 'The sacraments', body: 'Baptism, Confirmation, marriage and more.' },
               { to: '/parish-life', title: 'Get involved', body: 'Groups and apostolates to pray, serve and grow with.' },
             ].map((item) => (
               <li key={item.to}>

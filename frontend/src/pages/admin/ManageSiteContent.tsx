@@ -253,6 +253,8 @@ export default function ManageSiteContent() {
             <div className="grid md:grid-cols-2 gap-5">
               <Field label="Contact — Heading" value={intros.contact.heading} onChange={(v) => setIntros({ contact: { ...intros.contact, heading: v } })} />
               <Field label="Contact — Subhead" value={intros.contact.subhead} onChange={(v) => setIntros({ contact: { ...intros.contact, subhead: v } })} />
+              <Field label="Sacraments — Heading" value={intros.sacraments.heading} onChange={(v) => setIntros({ sacraments: { ...intros.sacraments, heading: v } })} />
+              <Field label="Sacraments — Subhead" value={intros.sacraments.subhead} onChange={(v) => setIntros({ sacraments: { ...intros.sacraments, subhead: v } })} />
               <Field label="Clergy & staff — Heading" value={intros.clergy.heading} onChange={(v) => setIntros({ clergy: { ...intros.clergy, heading: v } })} />
               <Field label="Clergy & staff — Subhead" value={intros.clergy.subhead} onChange={(v) => setIntros({ clergy: { ...intros.clergy, subhead: v } })} />
               <Field label="Donations — Heading" value={intros.donations.heading} onChange={(v) => setIntros({ donations: { ...intros.donations, heading: v } })} />

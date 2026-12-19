@@ -337,6 +337,7 @@ export interface SiteContent {
     contact: SiteContentIntro;
     donations: SiteContentIntro;
     clergy: SiteContentIntro;
+    sacraments: SiteContentIntro;
     privacy: { heading: string; subhead: string; effectiveDate: string };
   };
 }

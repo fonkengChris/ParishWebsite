@@ -54,7 +54,7 @@ export default function QuickTiles({ schedule, directions }: { schedule: MassSch
       title: 'Sacraments',
       body: 'Baptism, marriage & more',
       icon: icon(<path d="M12 3.5c3 3.6 5.5 6.9 5.5 10a5.5 5.5 0 0 1-11 0c0-3.1 2.5-6.4 5.5-10z" />),
-      to: '/parish-services#sacraments',
+      to: '/sacraments',
       tone: 'plain',
     },
     {

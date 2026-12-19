@@ -117,8 +117,9 @@ app shell only. `/api` is never cached, so parish data stays live.
   (Navbar/Footer are in `components/Layout.tsx`, so all pages get the new chrome).
 - **Menus** come from `buildNavGroups()` in `data/navigation.ts` (Worship / Sacraments /
   Parish Life / About). Add a page to the menus there, and only once the page exists. The
-  Sacraments group lists the parish's own sacraments, linking to `/parish-services#<slug>`
-  (`slugify`); `useHashScroll` (in Layout) scrolls to any `#id` once the content loads.
+  Sacraments group lists the parish's own sacraments, linking to `/sacraments/<slug>`
+  (`slugify`). `useHashScroll` (in Layout) scrolls to any `#id` once the content loads, and
+  otherwise starts each new page at the top (Back/Forward keep their position).
 - **Below `lg`** the menu is the full-screen dialog `components/SiteMenu.tsx` (focus trap,
   Escape, scroll lock), opened by the tablet header's Menu button or the phone tab bar
   (`components/TabBar.tsx`, phones only). Layout pads pages by the bar's height
@@ -143,6 +144,11 @@ app shell only. `/api` is never cached, so parish data stays live.
 - **`/clergy`** (`pages/Clergy.tsx`): the Pope and bishop(s) from `ParishConfig.leadership`
   (`getLeaders()`), then `SiteContent.about.pastoralTeam`, then a "Need a priest?" panel. Intro
   is `pageIntros.clergy`. About shows only a teaser linking here.
+- **Sacraments**: `/sacraments` (landing, intro `pageIntros.sacraments`) and
+  `/sacraments/:slug` (`SacramentDetail`: availability, one prep step per line of `procedure`,
+  who to speak to; Reconciliation adds the schedule's Confession times, Anointing an urgent
+  call note). `/parish-services` is now Formation & Community only and redirects old
+  `#sacraments` / `#<sacrament>` links.
 - Data the chrome shares with pages (schedule, liturgical day, sacraments, events,
   announcements) goes through `hooks/useParishData.ts`, which fetches each once per visit.
 - **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older

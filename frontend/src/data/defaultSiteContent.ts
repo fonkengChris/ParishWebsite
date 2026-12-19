@@ -108,6 +108,10 @@ export const defaultSiteContent: SiteContent = {
       heading: 'Contact Us',
       subhead: "We'd love to hear from you",
     },
+    sacraments: {
+      heading: 'Milestones of grace',
+      subhead: 'How to prepare, who to speak to, and what to bring for each of the sacraments at {name}.',
+    },
     clergy: {
       heading: 'Clergy & staff',
       subhead: 'The priests, deacons and staff who serve {name}, in communion with the Holy Father and our bishop.',

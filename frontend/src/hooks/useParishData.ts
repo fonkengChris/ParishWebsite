@@ -28,21 +28,28 @@ function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
   return promise;
 }
 
-function useCached<T>(key: string, load: () => Promise<T>, initial: T): T {
-  const [value, setValue] = useState<T>(initial);
+/** The value plus whether the request has finished (successfully or not). */
+function useCachedState<T>(key: string, load: () => Promise<T>, initial: T): { value: T; loaded: boolean } {
+  const [state, setState] = useState<{ value: T; loaded: boolean }>({ value: initial, loaded: false });
   useEffect(() => {
     let alive = true;
     cached(key, load)
-      .then((v) => alive && setValue(v))
-      .catch((error) => console.error(`Error loading ${key}:`, error));
+      .then((v) => alive && setState({ value: v, loaded: true }))
+      .catch((error) => {
+        console.error(`Error loading ${key}:`, error);
+        if (alive) setState((s) => ({ ...s, loaded: true }));
+      });
     return () => {
       alive = false;
     };
     // `load` is a module-level function per key; the key alone identifies the request.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  return value;
+  return state;
 }
+
+const useCached = <T,>(key: string, load: () => Promise<T>, initial: T): T =>
+  useCachedState(key, load, initial).value;
 
 export interface ParishSchedule {
   stations: MissionStation[];
@@ -66,13 +73,19 @@ export const useParishSchedule = () =>
 export const useLiturgicalDay = () =>
   useCached<LiturgicalDay | null>('liturgical-day', () => liturgicalDayAPI.get(), null);
 
+const loadSacraments = async () =>
+  (await sacramentsAPI.getAll())
+    .filter((s) => s.isActive !== false)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
 /** Active sacraments, in the parish's order. */
-export const useSacraments = () =>
-  useCached<Sacrament[]>(
-    'sacraments',
-    async () => (await sacramentsAPI.getAll()).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
-    []
-  );
+export const useSacraments = () => useCached<Sacrament[]>('sacraments', loadSacraments, []);
+
+/** The same list, plus whether it has loaded (so a page can tell "none" from "not yet"). */
+export const useSacramentsState = () => {
+  const { value, loaded } = useCachedState<Sacrament[]>('sacraments', loadSacraments, []);
+  return { sacraments: value, loaded };
+};
 
 /** Active events that haven't ended yet, soonest first. */
 export const useUpcomingEvents = () =>
