@@ -98,8 +98,8 @@ export default function Footer() {
       if (g.id === 'sacraments') links = [...g.links.slice(0, 5), ...g.more.slice(0, 1)];
       if (g.id === 'about') {
         const outside = links.filter((l) => l.external);
-        // Privacy sits in the bottom bar, so the column doesn't repeat it.
-        const inside = links.filter((l) => !l.external && l.to !== '/privacy-policy');
+        // Safeguarding and Privacy sit in the bottom bar, so the column doesn't repeat them.
+        const inside = links.filter((l) => !l.external && !['/privacy-policy', '/safeguarding'].includes(l.to));
         links = [...inside, { to: '/donations', label: 'Give online' }, ...outside];
       }
       return { id: g.id, label: g.label, links };
@@ -206,9 +206,19 @@ export default function Footer() {
           )}
 
           <div className="flex items-center gap-5">
-            <Link to="/privacy-policy" className={`${linkClass} underline underline-offset-2 decoration-white/30`}>
-              Privacy
-            </Link>
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {[
+                { to: '/safeguarding', label: 'Safeguarding' },
+                { to: '/privacy-policy', label: 'Privacy' },
+                { to: '/accessibility', label: 'Accessibility' },
+              ].map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className={`${linkClass} underline underline-offset-2 decoration-white/30`}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             {/* Accounts are for parish staff; the Navbar only offers sign-in where parishioners can register */}
             <Link
               to="/login"

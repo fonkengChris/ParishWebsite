@@ -16,7 +16,7 @@ export default function PrivacyPolicy() {
         <div className="mb-12 text-center">
           <h1 className="font-serif font-medium text-ink text-5xl md:text-6xl mb-4">{intro.heading}</h1>
           <p className="text-ink-soft text-lg">{intro.subhead}</p>
-          <p className="text-sm text-ink-soft/70 mt-2">Last updated: {effectiveDate}</p>
+          <p className="text-sm text-ink-soft mt-2">Last updated: {effectiveDate}</p>
         </div>
 
         <div className="prose prose-lg max-w-none">

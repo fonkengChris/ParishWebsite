@@ -24,6 +24,8 @@ import Clergy from './pages/Clergy';
 import Sacraments from './pages/Sacraments';
 import SacramentDetail from './pages/SacramentDetail';
 import LiturgicalCalendar from './pages/LiturgicalCalendar';
+import Safeguarding from './pages/Safeguarding';
+import Accessibility from './pages/Accessibility';
 import Confession from './pages/Confession';
 import Contact from './pages/Contact';
 import Donations from './pages/Donations';
@@ -87,6 +89,8 @@ function App() {
         <Route path="/sacraments" element={<Sacraments />} />
         <Route path="/sacraments/:slug" element={<SacramentDetail />} />
         <Route path="/calendar" element={<LiturgicalCalendar />} />
+        <Route path="/safeguarding" element={<Safeguarding />} />
+        <Route path="/accessibility" element={<Accessibility />} />
         {/* Gallery is now part of the About page */}
         <Route path="/gallery" element={<Navigate to="/about-us#gallery" replace />} />
         <Route path="/prayers" element={<Prayers />} />

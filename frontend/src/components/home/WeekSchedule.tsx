@@ -97,7 +97,7 @@ export default function WeekSchedule({ schedule, hasStations }: { schedule: Mass
                       ))}
                     </ul>
                   ) : (
-                    <p className={`mt-2.5 text-sm ${isSunday ? 'text-stone-soft' : 'text-ink-soft/70'}`}>No Mass</p>
+                    <p className={`mt-2.5 text-sm ${isSunday ? 'text-stone-soft' : 'text-ink-soft'}`}>No Mass</p>
                   )}
                 </li>
               );

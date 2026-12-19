@@ -105,6 +105,10 @@ export default function ManageSiteContent() {
   const intros = form.pageIntros;
   const visit = form.visit;
   const setVisit = (patch: Partial<SiteContent['visit']>) => setForm((f) => ({ ...f, visit: { ...f.visit, ...patch } }));
+  const safe = form.safeguarding;
+  const setSafe = (patch: Partial<SiteContent['safeguarding']>) => setForm((f) => ({ ...f, safeguarding: { ...f.safeguarding, ...patch } }));
+  const a11y = form.accessibility;
+  const setA11y = (patch: Partial<SiteContent['accessibility']>) => setForm((f) => ({ ...f, accessibility: { ...f.accessibility, ...patch } }));
   const setHome = (patch: Partial<SiteContent['home']>) => setForm((f) => ({ ...f, home: { ...f.home, ...patch } }));
   const setAbout = (patch: Partial<SiteContent['about']>) => setForm((f) => ({ ...f, about: { ...f.about, ...patch } }));
   const setIntros = (patch: Partial<SiteContent['pageIntros']>) => setForm((f) => ({ ...f, pageIntros: { ...f.pageIntros, ...patch } }));
@@ -212,6 +216,34 @@ export default function ManageSiteContent() {
                 onClick={() => setVisit({ expect: [...visit.expect, { title: '', body: '' }] })}>+ Add a point</button>
             </div>
             <Field label="Joining the parish" textarea value={visit.joining} onChange={(v) => setVisit({ joining: v })} />
+          </Section>
+
+          <Section title="Safeguarding page (/safeguarding)">
+            <p className="text-sm text-gray-600">
+              Use your diocese&rsquo;s own safeguarding contacts and policy. Any contact left blank is hidden; the page then
+              points people to the parish office.
+            </p>
+            <Field label="Statement" textarea value={safe.statement} onChange={(v) => setSafe({ statement: v })} />
+            <Field label="If someone is in immediate danger (you can add the local emergency number)" textarea
+              value={safe.emergency} onChange={(v) => setSafe({ emergency: v })} />
+            <div className="grid md:grid-cols-3 gap-4">
+              <Field label="Parish safeguarding contact — name" value={safe.officerName} onChange={(v) => setSafe({ officerName: v })} />
+              <Field label="Their phone" value={safe.officerPhone} onChange={(v) => setSafe({ officerPhone: v })} />
+              <Field label="Their email" value={safe.officerEmail} onChange={(v) => setSafe({ officerEmail: v })} />
+            </div>
+            <Field label="Diocesan safeguarding office (who they are and how to reach them)" textarea
+              value={safe.dioceseContact} onChange={(v) => setSafe({ dioceseContact: v })} />
+            <div className="grid md:grid-cols-2 gap-4">
+              <Field label="Diocesan safeguarding web page" value={safe.dioceseUrl} onChange={(v) => setSafe({ dioceseUrl: v })} />
+              <Field label="Safeguarding policy document (link)" value={safe.policyUrl} onChange={(v) => setSafe({ policyUrl: v })} />
+            </div>
+          </Section>
+
+          <Section title="Accessibility page (/accessibility)">
+            <Field label="Statement" textarea value={a11y.statement} onChange={(v) => setA11y({ statement: v })} />
+            <ListEditor label="Known limitations" items={a11y.limitations} addLabel="Add a limitation"
+              onChange={(items) => setA11y({ limitations: items })} />
+            <Field label="Last reviewed (e.g. December 2026)" value={a11y.reviewed} onChange={(v) => setA11y({ reviewed: v })} />
           </Section>
 
           <Section title="About">

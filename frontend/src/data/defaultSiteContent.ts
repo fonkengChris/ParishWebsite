@@ -80,6 +80,26 @@ export const defaultSiteContent: SiteContent = {
     joining:
       'To register as a parishioner, ask at the parish office or get in touch. The office keeps the parish register and can help you prepare for the sacraments, arrange a blessing, or answer any question.',
   },
+  safeguarding: {
+    statement:
+      '{name} is committed to the safety and wellbeing of every child, young person and adult at risk who takes part in the life of the parish. Every concern is taken seriously, listened to with care, and passed to the people responsible for acting on it.',
+    emergency: 'If anyone is in immediate danger, contact the police or emergency services first.',
+    officerName: '',
+    officerPhone: '',
+    officerEmail: '',
+    dioceseContact: '',
+    dioceseUrl: '',
+    policyUrl: '',
+  },
+  accessibility: {
+    statement:
+      'We want everyone to be able to use this website, whatever device they use and whatever their needs. If something makes it hard for you to find what you need, please tell us.',
+    limitations: [
+      'Some older pages are still being updated to the new design and may be harder to use with a keyboard or a screen reader.',
+      'Maps and the websites we link to for the Bible, the Catechism and the daily readings are run by others, and we cannot change how they work.',
+    ],
+    reviewed: '',
+  },
   about: {
     subHero: 'Learn more about our parish community',
     historyParagraphs: [

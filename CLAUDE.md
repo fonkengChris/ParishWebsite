@@ -153,6 +153,12 @@ app shell only. `/api` is never cached, so parish data stays live.
   who to speak to; Reconciliation adds the schedule's Confession times, Anointing an urgent
   call note). `/parish-services` is now Formation & Community only and redirects old
   `#sacraments` / `#<sacrament>` links.
+- **`/safeguarding`** and **`/accessibility`**: words and contacts are `SiteContent.safeguarding`
+  / `.accessibility` (Admin → Site Content). Never ship real-looking safeguarding contacts as
+  defaults: blank ones are hidden and the page falls back to the parish office. The
+  accessibility page's "What this website does" list is in code — keep it true (it was checked
+  with axe-core, WCAG 2.1 AA, on the rebuilt pages at desktop and phone widths). Both are linked
+  in the footer's bottom bar.
 - Data the chrome shares with pages (schedule, liturgical day, sacraments, events,
   announcements) goes through `hooks/useParishData.ts`, which fetches each once per visit.
 - **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older

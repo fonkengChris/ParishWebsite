@@ -57,6 +57,23 @@ const siteContentSchema = new mongoose.Schema({
     },
     joining: { type: String, default: '' }
   },
+  // /safeguarding — every contact is the parish's own; blank ones are hidden.
+  safeguarding: {
+    statement: { type: String, default: '' },
+    emergency: { type: String, default: '' },
+    officerName: { type: String, default: '' },
+    officerPhone: { type: String, default: '' },
+    officerEmail: { type: String, default: '' },
+    dioceseContact: { type: String, default: '' },
+    dioceseUrl: { type: String, default: '' },
+    policyUrl: { type: String, default: '' }
+  },
+  // /accessibility
+  accessibility: {
+    statement: { type: String, default: '' },
+    limitations: { type: [String], default: undefined },
+    reviewed: { type: String, default: '' }
+  },
   about: {
     subHero: { type: String, default: '' },
     historyParagraphs: { type: [String], default: [] },

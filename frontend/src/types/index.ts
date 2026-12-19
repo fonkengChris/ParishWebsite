@@ -325,6 +325,27 @@ export interface SiteContent {
     expect: Array<{ title: string; body: string }>;
     joining: string;
   };
+  // /safeguarding — the parish's own contacts; blank ones are hidden.
+  safeguarding: {
+    statement: string;
+    /** What to do if someone is in immediate danger (the local emergency number, if wanted). */
+    emergency: string;
+    officerName: string;
+    officerPhone: string;
+    officerEmail: string;
+    /** Free text: the diocesan safeguarding office and how to reach it. */
+    dioceseContact: string;
+    dioceseUrl: string;
+    /** Link to the safeguarding policy document. */
+    policyUrl: string;
+  };
+  // /accessibility
+  accessibility: {
+    statement: string;
+    limitations: string[];
+    /** When the statement was last reviewed, as the parish wants it shown. */
+    reviewed: string;
+  };
   about: {
     subHero: string;
     historyParagraphs: string[];

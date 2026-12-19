@@ -104,10 +104,11 @@ export function buildNavGroups({ sacraments, dioceseName, dioceseUrl }: NavOptio
         { to: '/about-us', label: 'Our parish' },
         { to: '/clergy', label: 'Clergy & staff' },
         { to: '/contact', label: 'Contact us' },
+        { to: '/safeguarding', label: 'Safeguarding' },
         { to: '/privacy-policy', label: 'Privacy' },
       ],
       more: dioceseUrl ? [{ to: dioceseUrl, label: dioceseName || 'The Diocese', external: true }] : [],
-      matches: ['/visit', '/clergy', '/about-us', '/parish-info', '/contact', '/privacy-policy'],
+      matches: ['/visit', '/clergy', '/about-us', '/parish-info', '/contact', '/safeguarding', '/privacy-policy', '/accessibility'],
     },
   ];
 }
