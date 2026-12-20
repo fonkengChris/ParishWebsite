@@ -79,7 +79,6 @@ export default function Navbar() {
     [sacraments, parish.diocese, parish.dioceseUrl],
   );
 
-  const isActive = (path: string) => location.pathname === path;
   const isGroupActive = (group: NavGroup) =>
     group.matches.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
 
@@ -236,8 +235,15 @@ export default function Navbar() {
   const current = groups.find((g) => g.id === openGroup);
 
   // Shared classes
-  const navItem = `whitespace-nowrap px-2.5 xl:px-3.5 py-2 rounded-full text-sm font-semibold motion-safe:transition-colors motion-safe:duration-200 ${focusRing}`;
-  const navIdle = "text-ink-soft hover:text-ink hover:bg-ivory-2";
+  const navItem = `relative whitespace-nowrap px-3 xl:px-4 py-2.5 rounded-full text-[0.9rem] font-semibold motion-safe:transition-colors motion-safe:duration-200 ${focusRing}`;
+  const navIdle = "text-ink-soft hover:text-ink hover:bg-white hover:shadow-sm";
+  const iconBtn = `inline-flex items-center justify-center w-11 h-11 rounded-full border border-line bg-white text-ink shadow-sm hover:border-primary-600 hover:text-primary-800 motion-safe:transition-colors ${focusRing}`;
+  const giveBtn = `group inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary-600 text-white text-sm font-semibold shadow-md shadow-primary-600/25 ring-1 ring-inset ring-white/15 hover:bg-primary-700 hover:shadow-lg motion-safe:transition motion-safe:hover:-translate-y-px ${focusRing}`;
+  const heart = (
+    <svg className="w-4 h-4 motion-safe:transition-transform motion-safe:group-hover:scale-110" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3z" />
+    </svg>
+  );
   const stripLink = "hover:text-white underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-sm";
 
   return (
@@ -328,14 +334,17 @@ export default function Navbar() {
                     onClick={() => setOpenGroup(open ? null : group.id)}
                     className={`${navItem} flex items-center gap-1.5 ${
                       open
-                        ? "bg-primary-50 text-primary-800"
+                        ? "bg-white text-primary-800 shadow-sm ring-1 ring-line"
                         : active
-                          ? "text-primary-800"
+                          ? "text-primary-800 hover:bg-white hover:shadow-sm"
                           : navIdle
                     }`}
                   >
                     {group.label}
                     <Chevron open={open} />
+                    {(open || active) && (
+                      <span className="absolute left-4 right-4 -bottom-0.5 h-0.5 rounded-full bg-primary-600" aria-hidden="true" />
+                    )}
                     {active && <span className="sr-only">(current section)</span>}
                   </button>
                 );
@@ -344,7 +353,7 @@ export default function Navbar() {
               <Link
                 to="/search"
                 aria-label="Search the site"
-                className={`ml-1 inline-flex items-center justify-center w-10 h-10 rounded-full border border-line bg-white text-ink hover:border-primary-600 ${focusRing}`}
+                className={`ml-2 ${iconBtn}`}
               >
                 <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <circle cx="11" cy="11" r="6.5" />
@@ -352,19 +361,12 @@ export default function Navbar() {
                 </svg>
               </Link>
 
-              <Link
-                to="/mass-schedule"
-                aria-current={isActive("/mass-schedule") ? "page" : undefined}
-                className={`${navItem} ${isActive("/mass-schedule") ? "text-primary-800" : "text-ink hover:bg-ivory-2"}`}
-              >
-                Mass Times
-              </Link>
-
               {/* Give — the primary action */}
               <Link
                 to="/donations"
-                className={`ml-2 whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-semibold bg-primary-600 text-white hover:bg-primary-700 shadow-sm motion-safe:transition-colors ${focusRing}`}
+                className={`ml-2 px-5 py-2.5 ${giveBtn}`}
               >
+                {heart}
                 Give
               </Link>
 
@@ -421,12 +423,12 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Tablet: Mass Times, Give and the full menu. Phone: Give (the menu is in the tab bar). */}
+            {/* Tablet: search, Give and the full menu. Phone: Give (the menu is in the tab bar). */}
             <div className="lg:hidden flex items-center gap-2 flex-shrink-0">
               <Link
                 to="/search"
                 aria-label="Search the site"
-                className={`hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full border border-line bg-white text-ink hover:border-primary-600 ${focusRing}`}
+                className={`hidden md:inline-flex ${iconBtn}`}
               >
                 <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <circle cx="11" cy="11" r="6.5" />
@@ -434,15 +436,10 @@ export default function Navbar() {
                 </svg>
               </Link>
               <Link
-                to="/mass-schedule"
-                className={`hidden md:inline-flex ${navItem} text-ink hover:bg-ivory-2`}
-              >
-                Mass Times
-              </Link>
-              <Link
                 to="/donations"
-                className={`whitespace-nowrap px-4 md:px-5 py-2.5 rounded-full text-sm font-semibold bg-primary-600 text-white hover:bg-primary-700 ${focusRing}`}
+                className={`px-4 md:px-5 py-2.5 ${giveBtn}`}
               >
+                {heart}
                 Give
               </Link>
               <button
@@ -450,7 +447,7 @@ export default function Navbar() {
                 onClick={() => setIsOpen(true)}
                 aria-haspopup="dialog"
                 aria-expanded={isOpen}
-                className={`hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-ink text-ivory text-sm font-semibold hover:bg-stone ${focusRing}`}
+                className={`hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-ink text-ivory text-sm font-semibold shadow-md hover:bg-stone motion-safe:transition motion-safe:hover:-translate-y-px ${focusRing}`}
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
                   <path d="M4 7h16M4 12h16M4 17h16" />
