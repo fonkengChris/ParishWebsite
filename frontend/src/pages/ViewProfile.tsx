@@ -1,12 +1,46 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import Layout from '../components/Layout';
+import PageHeader from '../components/ui/PageHeader';
+import { Alert } from '../components/ui/Form';
+import { Loading } from '../components/ui/States';
+import { card, primaryButton, secondaryButton, textLink } from '../components/ui/styles';
+import { useParish } from '../contexts/ParishContext';
 import { authAPI, parishionersAPI } from '../services/api';
 import { isAuthenticated } from '../utils/auth';
 import type { Parishioner } from '../types';
 
+/** Rows of label / value; an empty value shows a quiet "Not given". */
+function Details({ rows }: { rows: [string, ReactNode][] }) {
+  return (
+    <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-4">
+      {rows.map(([label, value]) => (
+        <div key={label}>
+          <dt className="text-[0.66rem] tracking-[0.16em] uppercase font-bold text-ink-soft">{label}</dt>
+          <dd className={`mt-1 ${value ? 'text-ink text-lg' : 'text-ink-soft'}`}>{value || 'Not given'}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Card({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title} className={`${card} p-6 sm:p-8`}>
+      <h2 className="font-serif font-semibold text-2xl text-ink mb-5">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * A parishioner's profile (/profile, or /profile/:id for staff). Loading is unchanged from
+ * before the redesign; only the layout is new.
+ */
 export default function ViewProfile() {
   const { id } = useParams<{ id: string }>();
+  const { parish } = useParish();
   const [parishioner, setParishioner] = useState<Parishioner | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -92,283 +126,162 @@ export default function ViewProfile() {
     return 'Not provided';
   };
 
+  const Message = ({ title, children }: { title: string; children: ReactNode }) => (
+    <Layout>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 lg:pt-20">
+        <div className="max-w-xl">
+          <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700">Your profile</p>
+          <h1 className="mt-3 font-serif font-medium text-ink text-4xl sm:text-5xl leading-tight">{title}</h1>
+          <div className="mt-4 text-lg text-ink-soft leading-relaxed">{children}</div>
+        </div>
+      </div>
+    </Layout>
+  );
+
   if (loading) {
     return (
       <Layout>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <p className="text-gray-500">Loading profile...</p>
-        </div>
+        <Loading label="Loading your profile…" />
       </Layout>
     );
   }
 
   if (noProfileForAccount) {
     return (
-      <Layout>
-        <div className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-700 mb-3">Your Profile</p>
-          <h1 className="font-serif text-3xl text-ink mb-4">No parishioner profile</h1>
-          <p className="text-ink-soft">
-            This account is a staff account and isn&rsquo;t linked to a parishioner record.
-            Parishioner profiles are created when someone registers.
-          </p>
-        </div>
-      </Layout>
+      <Message title="No parishioner profile">
+        <p>
+          This account isn&rsquo;t linked to a record in the parish register. The parish office keeps the register; if you
+          think you should have a profile, please{' '}
+          <Link to="/contact" className={textLink}>
+            contact the office
+          </Link>
+          .
+        </p>
+      </Message>
     );
   }
 
-  if (needsSignIn) {
+  if (needsSignIn || !parishioner) {
     return (
-      <Layout>
-        <div className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-700 mb-3">Your Profile</p>
-          <h1 className="font-serif text-3xl text-ink mb-4">Sign in to see your profile</h1>
-          <p className="text-ink-soft mb-8">
-            Your parishioner profile is private. Sign in with the email you registered with.
-          </p>
-          <Link
-            to="/login"
-            className="inline-block px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
-          >
+      <Message title={needsSignIn ? 'Sign in to see your profile' : 'Profile not available'}>
+        <p>{needsSignIn ? 'Your parishioner profile is private. Sign in with the email address the parish has for you.' : error || 'We couldn’t find this profile.'}</p>
+        {needsSignIn && (
+          <Link to="/login" className={`mt-8 ${primaryButton}`}>
             Sign in
           </Link>
-          <p className="mt-6 text-sm text-ink-soft">
+        )}
+        {needsSignIn && parish.allowSelfRegistration && (
+          <p className="mt-6 text-base">
             Not registered yet?{' '}
-            <Link to="/register" className="text-primary-700 hover:underline font-medium">
+            <Link to="/register" className={textLink}>
               Register here
             </Link>
           </p>
-        </div>
-      </Layout>
+        )}
+      </Message>
     );
   }
 
-  if (!parishioner) {
-    return (
-      <Layout>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <p className="text-red-500">Error: Parishioner profile not found.</p>
-          <Link to="/register" className="text-primary-600 hover:text-primary-700 font-medium mt-4 block">
-            Register as a new parishioner
-          </Link>
-        </div>
-      </Layout>
-    );
-  }
+  const fullName = `${parishioner.firstName || ''} ${parishioner.lastName || ''}`.trim();
+  const address = parishioner.address;
+  const addressLine = [address?.street, address?.city, address?.state, address?.zipCode, address?.country].filter(Boolean).join(', ');
+  const shown = (d?: string) => (d ? formatDate(d) : '');
+  const sacraments = [
+    ['Baptism', parishioner.sacraments?.baptism],
+    ['First Holy Communion', parishioner.sacraments?.firstCommunion],
+    ['Confirmation', parishioner.sacraments?.confirmation],
+    ['Marriage', parishioner.sacraments?.marriage],
+  ] as const;
+  const received = sacraments.filter(([, s]) => s?.date);
+  const apostolateNames = getApostolatesNames();
+  const station = getMissionStationName();
 
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-4xl font-bold mb-2">Parishioner Profile</h1>
-            <p className="text-gray-600">View your personal and parish information.</p>
-          </div>
-          <Link
-            to={`/profile/edit${id ? `/${id}` : ''}`}
-            className="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium"
-          >
-            Edit Profile
+      <PageHeader eyebrow={id ? 'Parish register' : 'Your profile'} title={fullName || 'Parishioner profile'}>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to={`/profile/edit${id ? `/${id}` : ''}`} className={primaryButton}>
+            Edit profile
           </Link>
+          {!id && (
+            <Link to="/profile/change-password" className={secondaryButton}>
+              Change password
+            </Link>
+          )}
         </div>
+      </PageHeader>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-            <p className="text-red-800">{error}</p>
-          </div>
-        )}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <div className="max-w-4xl space-y-5">
+          {error && <Alert tone="error">{error}</Alert>}
 
-        <div className="bg-white rounded-lg shadow-md p-6 space-y-8">
-          {/* Basic Information */}
-          <section>
-            <h2 className="text-2xl font-semibold text-gray-900 mb-4">Basic Information</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <p className="text-sm font-medium text-gray-500">First Name</p>
-                <p className="text-lg text-gray-900">{parishioner.firstName || 'Not provided'}</p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-500">Last Name</p>
-                <p className="text-lg text-gray-900">{parishioner.lastName || 'Not provided'}</p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-500">Email</p>
-                <p className="text-lg text-gray-900">{getEmail()}</p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-500">Phone</p>
-                <p className="text-lg text-gray-900">{parishioner.phone || 'Not provided'}</p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-500">Date of Birth</p>
-                <p className="text-lg text-gray-900">{formatDate(parishioner.dateOfBirth)}</p>
-              </div>
-            </div>
-          </section>
+          <Card title="About you">
+            <Details
+              rows={[
+                ['Email', getEmail() === 'Not provided' ? '' : getEmail()],
+                ['Phone', parishioner.phone],
+                ['Date of birth', shown(parishioner.dateOfBirth)],
+                ['Address', addressLine],
+              ]}
+            />
+          </Card>
 
-          {/* Address */}
-          {parishioner.address && (
-            <section className="border-t border-gray-200 pt-8">
-              <h2 className="text-2xl font-semibold text-gray-900 mb-4">Address</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {parishioner.address.street && (
-                  <div>
-                    <p className="text-sm font-medium text-gray-500">Street</p>
-                    <p className="text-lg text-gray-900">{parishioner.address.street}</p>
-                  </div>
-                )}
-                {parishioner.address.city && (
-                  <div>
-                    <p className="text-sm font-medium text-gray-500">City</p>
-                    <p className="text-lg text-gray-900">{parishioner.address.city}</p>
-                  </div>
-                )}
-                {parishioner.address.state && (
-                  <div>
-                    <p className="text-sm font-medium text-gray-500">State / Province</p>
-                    <p className="text-lg text-gray-900">{parishioner.address.state}</p>
-                  </div>
-                )}
-                {parishioner.address.zipCode && (
-                  <div>
-                    <p className="text-sm font-medium text-gray-500">Zip / Postal Code</p>
-                    <p className="text-lg text-gray-900">{parishioner.address.zipCode}</p>
-                  </div>
-                )}
-                {parishioner.address.country && (
-                  <div>
-                    <p className="text-sm font-medium text-gray-500">Country</p>
-                    <p className="text-lg text-gray-900">{parishioner.address.country}</p>
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
+          <Card title="Your parish">
+            <Details
+              rows={[
+                ['Where you attend Mass', station === 'Not assigned' ? '' : station],
+                ['Apostolates', apostolateNames.join(', ')],
+              ]}
+            />
+          </Card>
 
-          {/* Parish Information */}
-          <section className="border-t border-gray-200 pt-8">
-            <h2 className="text-2xl font-semibold text-gray-900 mb-4">Parish Information</h2>
-            <div>
-              <p className="text-sm font-medium text-gray-500">Primary Mission Station</p>
-              <p className="text-lg text-gray-900">{getMissionStationName()}</p>
-            </div>
-          </section>
-
-          {/* Family Members */}
           {parishioner.familyMembers && parishioner.familyMembers.length > 0 && (
-            <section className="border-t border-gray-200 pt-8">
-              <h2 className="text-2xl font-semibold text-gray-900 mb-4">Family Members</h2>
-              <div className="space-y-4">
-                {parishioner.familyMembers.map((member, index) => (
-                  <div key={index} className="bg-gray-50 p-4 rounded-lg">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
-                        <p className="text-sm font-medium text-gray-500">Name</p>
-                        <p className="text-lg text-gray-900">{member.name}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-500">Relationship</p>
-                        <p className="text-lg text-gray-900">{member.relationship}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-500">Date of Birth</p>
-                        <p className="text-lg text-gray-900">{formatDate(member.dateOfBirth)}</p>
-                      </div>
-                    </div>
-                  </div>
+            <Card title="Family">
+              <ul className="divide-y divide-line">
+                {parishioner.familyMembers.map((m, i) => (
+                  <li key={i} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3 first:pt-0 last:pb-0">
+                    <span className="font-serif font-semibold text-lg text-ink">{m.name}</span>
+                    <span className="text-ink-soft">{[m.relationship, m.dateOfBirth ? `born ${formatDate(String(m.dateOfBirth))}` : ''].filter(Boolean).join(' · ')}</span>
+                  </li>
                 ))}
-              </div>
-            </section>
+              </ul>
+            </Card>
           )}
 
-          {/* Sacraments */}
-          {parishioner.sacraments && (
-            <section className="border-t border-gray-200 pt-8">
-              <h2 className="text-2xl font-semibold text-gray-900 mb-4">Sacraments Received</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {parishioner.sacraments.baptism && (
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <h3 className="text-lg font-semibold mb-2">Baptism</h3>
-                    <p className="text-sm text-gray-600">
-                      <span className="font-medium">Date:</span> {formatDate(parishioner.sacraments.baptism.date)}
-                    </p>
-                    {parishioner.sacraments.baptism.location && (
-                      <p className="text-sm text-gray-600">
-                        <span className="font-medium">Location:</span> {parishioner.sacraments.baptism.location}
-                      </p>
-                    )}
-                  </div>
-                )}
-                {parishioner.sacraments.firstCommunion && (
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <h3 className="text-lg font-semibold mb-2">First Communion</h3>
-                    <p className="text-sm text-gray-600">
-                      <span className="font-medium">Date:</span> {formatDate(parishioner.sacraments.firstCommunion.date)}
-                    </p>
-                    {parishioner.sacraments.firstCommunion.location && (
-                      <p className="text-sm text-gray-600">
-                        <span className="font-medium">Location:</span> {parishioner.sacraments.firstCommunion.location}
-                      </p>
-                    )}
-                  </div>
-                )}
-                {parishioner.sacraments.confirmation && (
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <h3 className="text-lg font-semibold mb-2">Confirmation</h3>
-                    <p className="text-sm text-gray-600">
-                      <span className="font-medium">Date:</span> {formatDate(parishioner.sacraments.confirmation.date)}
-                    </p>
-                    {parishioner.sacraments.confirmation.location && (
-                      <p className="text-sm text-gray-600">
-                        <span className="font-medium">Location:</span> {parishioner.sacraments.confirmation.location}
-                      </p>
-                    )}
-                  </div>
-                )}
-                {parishioner.sacraments.marriage && (
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <h3 className="text-lg font-semibold mb-2">Marriage</h3>
-                    <p className="text-sm text-gray-600">
-                      <span className="font-medium">Date:</span> {formatDate(parishioner.sacraments.marriage.date)}
-                    </p>
-                    {parishioner.sacraments.marriage.location && (
-                      <p className="text-sm text-gray-600">
-                        <span className="font-medium">Location:</span> {parishioner.sacraments.marriage.location}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
-
-          {/* Apostolates */}
-          {getApostolatesNames().length > 0 && (
-            <section className="border-t border-gray-200 pt-8">
-              <h2 className="text-2xl font-semibold text-gray-900 mb-4">Apostolates</h2>
-              <div className="flex flex-wrap gap-2">
-                {getApostolatesNames().map((name, index) => (
-                  <span
-                    key={index}
-                    className="px-4 py-2 bg-primary-100 text-primary-800 rounded-full text-sm font-medium"
-                  >
-                    {name}
-                  </span>
+          <Card title="Sacraments received">
+            {received.length === 0 ? (
+              <p className="text-ink-soft">None recorded yet.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {received.map(([label, s]) => (
+                  <li key={label} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3 first:pt-0 last:pb-0">
+                    <span className="font-serif font-semibold text-lg text-ink">{label}</span>
+                    <span className="text-ink-soft">{[formatDate(s?.date), s?.location].filter(Boolean).join(' · ')}</span>
+                  </li>
                 ))}
-              </div>
-            </section>
-          )}
+              </ul>
+            )}
+          </Card>
 
-          {/* Notes */}
           {parishioner.notes && (
-            <section className="border-t border-gray-200 pt-8">
-              <h2 className="text-2xl font-semibold text-gray-900 mb-4">Additional Notes</h2>
-              <p className="text-gray-700 whitespace-pre-wrap">{parishioner.notes}</p>
-            </section>
+            <Card title="Notes">
+              <p className="text-ink whitespace-pre-wrap leading-relaxed">{parishioner.notes}</p>
+            </Card>
           )}
+
+          <p className="text-sm text-ink-soft">
+            Something wrong in the parish register?{' '}
+            <Link to={`/profile/edit${id ? `/${id}` : ''}`} className={textLink}>
+              Edit your profile
+            </Link>{' '}
+            or{' '}
+            <Link to="/contact" className={textLink}>
+              tell the parish office
+            </Link>
+            .
+          </p>
         </div>
       </div>
     </Layout>
   );
 }
-

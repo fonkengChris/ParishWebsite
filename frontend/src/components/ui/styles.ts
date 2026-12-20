@@ -12,3 +12,7 @@ export const card = 'bg-white border border-line rounded-2xl';
 export const textLink = `font-semibold text-primary-800 hover:underline underline-offset-2 rounded ${focusRing}`;
 export const primaryButton = `inline-flex items-center justify-center px-6 py-3.5 rounded-full font-semibold text-white bg-primary-600 hover:bg-primary-700 ${focusRing}`;
 export const secondaryButton = `inline-flex items-center justify-center px-6 py-3.5 rounded-full font-semibold text-ink bg-white border border-line hover:border-primary-600 ${focusRing}`;
+
+export const input =
+  'w-full px-4 py-3 rounded-xl border border-line bg-white text-ink placeholder:text-ink-soft focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-200 disabled:bg-ivory-2 disabled:text-ink-soft disabled:cursor-not-allowed';
+export const fieldLabel = 'block text-sm font-semibold text-ink mb-1.5';

@@ -1,12 +1,22 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Layout from '../components/Layout';
+import PageHeader from '../components/ui/PageHeader';
+import { Alert, Field, FormSection } from '../components/ui/Form';
+import { Loading } from '../components/ui/States';
+import { focusRing, input, primaryButton, secondaryButton, textLink } from '../components/ui/styles';
+import { useParish } from '../contexts/ParishContext';
 import { authAPI, parishionersAPI, missionStationsAPI, apostolatesAPI } from '../services/api';
 import { isAuthenticated } from '../utils/auth';
 import type { Parishioner, MissionStation, Apostolate } from '../types';
 
+/**
+ * Edit a parishioner profile (/profile/edit, or /profile/edit/:id for staff). The loading
+ * and saving logic is unchanged from before the redesign; only the form's layout is new.
+ */
 export default function EditProfile() {
   const { id } = useParams<{ id: string }>();
+  const { parish } = useParish();
   const [parishioner, setParishioner] = useState<Parishioner | null>(null);
   const [missionStations, setMissionStations] = useState<MissionStation[]>([]);
   const [apostolates, setApostolates] = useState<Apostolate[]>([]);
@@ -239,461 +249,248 @@ export default function EditProfile() {
     }
   };
 
+  const sacramentRows: { key: 'baptism' | 'firstCommunion' | 'confirmation' | 'marriage'; label: string }[] = [
+    { key: 'baptism', label: 'Baptism' },
+    { key: 'firstCommunion', label: 'First Holy Communion' },
+    { key: 'confirmation', label: 'Confirmation' },
+    { key: 'marriage', label: 'Marriage' },
+  ];
+
+  const Message = ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <Layout>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 lg:pt-20">
+        <div className="max-w-xl">
+          <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700">Your profile</p>
+          <h1 className="mt-3 font-serif font-medium text-ink text-4xl sm:text-5xl leading-tight">{title}</h1>
+          <div className="mt-4 text-lg text-ink-soft leading-relaxed">{children}</div>
+        </div>
+      </div>
+    </Layout>
+  );
+
   if (loading) {
     return (
       <Layout>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="text-center">
-            <p className="text-gray-500">Loading profile...</p>
-          </div>
-        </div>
+        <Loading label="Loading your profile…" />
       </Layout>
     );
   }
 
   if (noProfileForAccount) {
     return (
-      <Layout>
-        <div className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-700 mb-3">Your Profile</p>
-          <h1 className="font-serif text-3xl text-ink mb-4">No parishioner profile</h1>
-          <p className="text-ink-soft">
-            This account is a staff account and isn&rsquo;t linked to a parishioner record.
-            Parishioner profiles are created when someone registers.
-          </p>
-        </div>
-      </Layout>
+      <Message title="No parishioner profile">
+        <p>
+          This account isn&rsquo;t linked to a record in the parish register. The parish office keeps the register; if you
+          think you should have a profile, please{' '}
+          <Link to="/contact" className={textLink}>
+            contact the office
+          </Link>
+          .
+        </p>
+      </Message>
     );
   }
 
   if (needsSignIn) {
     return (
-      <Layout>
-        <div className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-700 mb-3">Your Profile</p>
-          <h1 className="font-serif text-3xl text-ink mb-4">Sign in to see your profile</h1>
-          <p className="text-ink-soft mb-8">
-            Your parishioner profile is private. Sign in with the email you registered with.
-          </p>
-          <Link
-            to="/login"
-            className="inline-block px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
-          >
-            Sign in
-          </Link>
-          <p className="mt-6 text-sm text-ink-soft">
+      <Message title="Sign in to see your profile">
+        <p>Your parishioner profile is private. Sign in with the email address the parish has for you.</p>
+        <Link to="/login" className={`mt-8 ${primaryButton}`}>
+          Sign in
+        </Link>
+        {parish.allowSelfRegistration && (
+          <p className="mt-6 text-base">
             Not registered yet?{' '}
-            <Link to="/register" className="text-primary-700 hover:underline font-medium">
+            <Link to="/register" className={textLink}>
               Register here
             </Link>
           </p>
-        </div>
-      </Layout>
+        )}
+      </Message>
     );
   }
 
   if (!parishioner) {
     return (
-      <Layout>
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-            <p className="text-yellow-800">Profile not found.</p>
-          </div>
-        </div>
-      </Layout>
+      <Message title="Profile not found">
+        <p>{error || 'We couldn’t find this profile.'}</p>
+      </Message>
     );
   }
 
+  const sacramentValue = (key: string, part: 'Date' | 'Location') =>
+    (formData as unknown as Record<string, string>)[`${key}${part}`] ?? '';
+
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-4xl font-bold mb-2">Edit Profile</h1>
-            <p className="text-gray-600">Update your personal and parish information.</p>
-          </div>
-          <Link
-            to={`/profile${id ? `/${id}` : ''}`}
-            className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium"
-          >
-            View Profile
+      <PageHeader
+        eyebrow={id ? 'Parish register' : 'Your profile'}
+        title={id ? `Edit ${formData.firstName || 'profile'}` : 'Edit your profile'}
+        intro={
+          id
+            ? 'Update this parishioner’s details in the register.'
+            : 'Keep your details up to date so the parish office can reach you and keep the register accurate.'
+        }
+      >
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to={`/profile${id ? `/${id}` : ''}`} className={secondaryButton}>
+            View profile
           </Link>
+          {!id && (
+            <Link to="/profile/change-password" className={secondaryButton}>
+              Change password
+            </Link>
+          )}
         </div>
+      </PageHeader>
 
-        {success && (
-          <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
-            <p className="text-green-800">Profile updated successfully!</p>
-          </div>
-        )}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <form onSubmit={handleSubmit} className="max-w-4xl space-y-6">
+          {success && <Alert tone="success">Your profile has been saved.</Alert>}
+          {error && <Alert tone="error">{error}</Alert>}
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-            <p className="text-red-800">{error}</p>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Basic Information */}
-          <section className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-2xl font-semibold mb-4">Basic Information</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
-                  First Name *
-                </label>
-                <input
-                  type="text"
-                  id="firstName"
-                  name="firstName"
-                  required
-                  value={formData.firstName}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
-                  Last Name *
-                </label>
-                <input
-                  type="text"
-                  id="lastName"
-                  name="lastName"
-                  required
-                  value={formData.lastName}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                  Email *
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  required
-                  value={formData.email}
-                  onChange={handleChange}
-                  disabled
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed"
-                  title="Email cannot be changed. Contact admin if you need to update it."
-                />
-                <p className="text-xs text-gray-500 mt-1">Email is linked to your account and cannot be changed here</p>
-              </div>
-              <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
-                  Phone
-                </label>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor="dateOfBirth" className="block text-sm font-medium text-gray-700 mb-1">
-                  Date of Birth
-                </label>
-                <input
-                  type="date"
-                  id="dateOfBirth"
-                  name="dateOfBirth"
-                  value={formData.dateOfBirth}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
+          <FormSection title="About you">
+            <div className="grid sm:grid-cols-2 gap-5">
+              <Field id="firstName" label="First name">
+                <input type="text" id="firstName" name="firstName" required autoComplete="given-name" value={formData.firstName} onChange={handleChange} className={input} />
+              </Field>
+              <Field id="lastName" label="Last name">
+                <input type="text" id="lastName" name="lastName" required autoComplete="family-name" value={formData.lastName} onChange={handleChange} className={input} />
+              </Field>
+              <Field id="email" label="Email" hint="Linked to your account. To change it, ask the parish office.">
+                <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} disabled aria-describedby="email-hint" className={input} />
+              </Field>
+              <Field id="phone" label="Phone" optional>
+                <input type="tel" id="phone" name="phone" autoComplete="tel" value={formData.phone} onChange={handleChange} className={input} />
+              </Field>
+              <Field id="dateOfBirth" label="Date of birth" optional>
+                <input type="date" id="dateOfBirth" name="dateOfBirth" autoComplete="bday" value={formData.dateOfBirth} onChange={handleChange} className={input} />
+              </Field>
             </div>
-          </section>
+          </FormSection>
 
-          {/* Address */}
-          <section className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-2xl font-semibold mb-4">Address</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="md:col-span-2">
-                <label htmlFor="street" className="block text-sm font-medium text-gray-700 mb-1">
-                  Street Address
-                </label>
-                <input
-                  type="text"
-                  id="street"
-                  name="street"
-                  value={formData.street}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-1">
-                  City
-                </label>
-                <input
-                  type="text"
-                  id="city"
-                  name="city"
-                  value={formData.city}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor="state" className="block text-sm font-medium text-gray-700 mb-1">
-                  State/Province
-                </label>
-                <input
-                  type="text"
-                  id="state"
-                  name="state"
-                  value={formData.state}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor="zipCode" className="block text-sm font-medium text-gray-700 mb-1">
-                  ZIP/Postal Code
-                </label>
-                <input
-                  type="text"
-                  id="zipCode"
-                  name="zipCode"
-                  value={formData.zipCode}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor="country" className="block text-sm font-medium text-gray-700 mb-1">
-                  Country
-                </label>
-                <input
-                  type="text"
-                  id="country"
-                  name="country"
-                  value={formData.country}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
+          <FormSection title="Address">
+            <div className="grid sm:grid-cols-2 gap-5">
+              <Field id="street" label="Street" optional className="sm:col-span-2">
+                <input type="text" id="street" name="street" autoComplete="street-address" value={formData.street} onChange={handleChange} className={input} />
+              </Field>
+              <Field id="city" label="Town or city" optional>
+                <input type="text" id="city" name="city" autoComplete="address-level2" value={formData.city} onChange={handleChange} className={input} />
+              </Field>
+              <Field id="state" label="Region" optional>
+                <input type="text" id="state" name="state" autoComplete="address-level1" value={formData.state} onChange={handleChange} className={input} />
+              </Field>
+              <Field id="zipCode" label="Postcode" optional>
+                <input type="text" id="zipCode" name="zipCode" autoComplete="postal-code" value={formData.zipCode} onChange={handleChange} className={input} />
+              </Field>
+              <Field id="country" label="Country" optional>
+                <input type="text" id="country" name="country" autoComplete="country-name" value={formData.country} onChange={handleChange} className={input} />
+              </Field>
             </div>
-          </section>
+          </FormSection>
 
-          {/* Parish Information */}
-          <section className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-2xl font-semibold mb-4">Parish Information</h2>
-            <div>
-              <label htmlFor="missionStation" className="block text-sm font-medium text-gray-700 mb-1">
-                Mission Station
-              </label>
-              <select
-                id="missionStation"
-                name="missionStation"
-                value={formData.missionStation}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-              >
-                <option value="">Select a mission station</option>
+          <FormSection title="Your parish">
+            <Field id="missionStation" label="Where you usually attend Mass" optional>
+              <select id="missionStation" name="missionStation" value={formData.missionStation} onChange={handleChange} className={input}>
+                <option value="">Choose a church or mission station</option>
                 {missionStations.map((station) => (
                   <option key={station._id} value={station._id}>
                     {station.name}
                   </option>
                 ))}
               </select>
-            </div>
-          </section>
+            </Field>
+          </FormSection>
 
-          {/* Family Members */}
-          <section className="bg-white rounded-lg shadow-md p-6">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-2xl font-semibold">Family Members</h2>
-              <button
-                type="button"
-                onClick={addFamilyMember}
-                className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
-              >
-                Add Member
+          <FormSection
+            title="Family"
+            description="Members of your household."
+            action={
+              <button type="button" onClick={addFamilyMember} className={`text-sm font-semibold text-primary-800 hover:underline underline-offset-2 rounded ${focusRing}`}>
+                + Add someone
               </button>
-            </div>
-            {formData.familyMembers.map((member, index) => (
-              <div key={index} className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4 p-4 bg-gray-50 rounded-lg">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                  <input
-                    type="text"
-                    value={member.name}
-                    onChange={(e) => handleFamilyMemberChange(index, 'name', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Relationship</label>
-                  <input
-                    type="text"
-                    value={member.relationship}
-                    onChange={(e) => handleFamilyMemberChange(index, 'relationship', e.target.value)}
-                    placeholder="e.g., Spouse, Child"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Date of Birth</label>
-                  <input
-                    type="date"
-                    value={member.dateOfBirth}
-                    onChange={(e) => handleFamilyMemberChange(index, 'dateOfBirth', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                </div>
-                <div className="flex items-end">
-                  <button
-                    type="button"
-                    onClick={() => removeFamilyMember(index)}
-                    className="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-            ))}
-          </section>
+            }
+          >
+            <ul className="space-y-4">
+              {formData.familyMembers.map((member, index) => (
+                <li key={index} className="grid sm:grid-cols-[1fr_1fr_11rem_auto] gap-4 items-end rounded-xl bg-ivory-2/60 border border-line p-4">
+                  <Field id={`fm-name-${index}`} label="Name">
+                    <input type="text" id={`fm-name-${index}`} value={member.name} onChange={(e) => handleFamilyMemberChange(index, 'name', e.target.value)} className={input} />
+                  </Field>
+                  <Field id={`fm-rel-${index}`} label="Relationship">
+                    <input
+                      type="text"
+                      id={`fm-rel-${index}`}
+                      value={member.relationship}
+                      onChange={(e) => handleFamilyMemberChange(index, 'relationship', e.target.value)}
+                      placeholder="e.g. Daughter"
+                      className={input}
+                    />
+                  </Field>
+                  <Field id={`fm-dob-${index}`} label="Date of birth">
+                    <input type="date" id={`fm-dob-${index}`} value={member.dateOfBirth} onChange={(e) => handleFamilyMemberChange(index, 'dateOfBirth', e.target.value)} className={input} />
+                  </Field>
+                  {formData.familyMembers.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeFamilyMember(index)}
+                      aria-label={`Remove ${member.name || `family member ${index + 1}`}`}
+                      className={`h-12 px-4 rounded-xl text-sm font-semibold text-red-700 hover:bg-red-50 ${focusRing}`}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </FormSection>
 
-          {/* Sacraments */}
-          <section className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-2xl font-semibold mb-4">Sacraments Received</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Baptism Date</label>
-                <input
-                  type="date"
-                  name="baptismDate"
-                  value={formData.baptismDate}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Baptism Location</label>
-                <input
-                  type="text"
-                  name="baptismLocation"
-                  value={formData.baptismLocation}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">First Communion Date</label>
-                <input
-                  type="date"
-                  name="firstCommunionDate"
-                  value={formData.firstCommunionDate}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">First Communion Location</label>
-                <input
-                  type="text"
-                  name="firstCommunionLocation"
-                  value={formData.firstCommunionLocation}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Confirmation Date</label>
-                <input
-                  type="date"
-                  name="confirmationDate"
-                  value={formData.confirmationDate}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Confirmation Location</label>
-                <input
-                  type="text"
-                  name="confirmationLocation"
-                  value={formData.confirmationLocation}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Marriage Date</label>
-                <input
-                  type="date"
-                  name="marriageDate"
-                  value={formData.marriageDate}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Marriage Location</label>
-                <input
-                  type="text"
-                  name="marriageLocation"
-                  value={formData.marriageLocation}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-            </div>
-          </section>
-
-          {/* Apostolates */}
-          <section className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-2xl font-semibold mb-4">Apostolates of Interest</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {apostolates.map((apostolate) => (
-                <label key={apostolate._id} className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.selectedApostolates.includes(apostolate._id)}
-                    onChange={() => handleApostolateChange(apostolate._id)}
-                    className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-                  />
-                  <span className="text-gray-700">{apostolate.name}</span>
-                </label>
+          <FormSection title="Sacraments received" description="Leave any you haven't received blank.">
+            <div className="space-y-4">
+              {sacramentRows.map((row) => (
+                <div key={row.key} className="grid sm:grid-cols-[12rem_1fr_1fr] gap-4 items-end">
+                  <p className="font-serif font-semibold text-lg text-ink sm:pb-3">{row.label}</p>
+                  <Field id={`${row.key}Date`} label="Date">
+                    <input type="date" id={`${row.key}Date`} name={`${row.key}Date`} value={sacramentValue(row.key, 'Date')} onChange={handleChange} className={input} />
+                  </Field>
+                  <Field id={`${row.key}Location`} label="Church">
+                    <input type="text" id={`${row.key}Location`} name={`${row.key}Location`} value={sacramentValue(row.key, 'Location')} onChange={handleChange} className={input} />
+                  </Field>
+                </div>
               ))}
             </div>
-          </section>
+          </FormSection>
 
-          {/* Notes */}
-          <section className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-2xl font-semibold mb-4">Additional Notes</h2>
-            <textarea
-              name="notes"
-              value={formData.notes}
-              onChange={handleChange}
-              rows={4}
-              placeholder="Any additional information you'd like to share..."
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            />
-          </section>
+          {apostolates.length > 0 && (
+            <FormSection title="Apostolates" description="Groups you belong to or would like to hear from.">
+              <div className="grid sm:grid-cols-2 gap-3">
+                {apostolates.map((apostolate) => (
+                  <label key={apostolate._id} className="flex items-center gap-3 rounded-xl border border-line px-4 py-3 cursor-pointer hover:border-primary-600 focus-within:ring-2 focus-within:ring-primary-500">
+                    <input
+                      type="checkbox"
+                      checked={formData.selectedApostolates.includes(apostolate._id)}
+                      onChange={() => handleApostolateChange(apostolate._id)}
+                      className="w-5 h-5 rounded border-line text-primary-600 focus:ring-primary-500"
+                    />
+                    <span className="text-ink">{apostolate.name}</span>
+                  </label>
+                ))}
+              </div>
+            </FormSection>
+          )}
 
-          {/* Submit Button */}
-          <div className="flex justify-end space-x-4">
-            <Link
-              to="/"
-              className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-            >
+          <FormSection title="Anything else">
+            <Field id="notes" label="A note for the parish office" optional>
+              <textarea id="notes" name="notes" value={formData.notes} onChange={handleChange} rows={4} className={`${input} resize-y`} />
+            </Field>
+          </FormSection>
+
+          <div className="flex flex-wrap justify-end gap-3">
+            <Link to={`/profile${id ? `/${id}` : ''}`} className={secondaryButton}>
               Cancel
             </Link>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {saving ? 'Saving...' : 'Save Profile'}
+            <button type="submit" disabled={saving} className={`${primaryButton} disabled:opacity-60 disabled:cursor-not-allowed`}>
+              {saving ? 'Saving…' : 'Save profile'}
             </button>
           </div>
         </form>
