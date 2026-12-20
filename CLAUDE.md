@@ -175,9 +175,12 @@ app shell only. `/api` is never cached, so parish data stays live.
   in Donations/DonationSuccess was left as it was; MTN Mobile Money always uses XAF, as the
   backend records it), and the account pages (Profile, View profile, Change password — form
   pieces in `components/ui/Form.tsx`; the password rules shown mirror `routes/auth.js`: strong
-  for staff, 6+ characters for parishioners). Every public page is now migrated. **Not yet
-  migrated:** `pages/admin/*`; when touching one, migrate it to the tokens/fonts above and
-  these components. Never fall
+  for staff, 6+ characters for parishioners). Every public page is now migrated.
+- **Admin pages** use `components/admin/AdminHeader.tsx` ("Administration" + title, back to the
+  Dashboard) and the same tokens; labels are tied to their fields and icon-only buttons are
+  named. Migrated: Dashboard (grouped tiles with SVG icons, counts, today's colour card),
+  Announcements, Events, Prayers, Sermons, plus Users and Parish register. **Not yet
+  migrated:** the other `pages/admin/*`; when touching one, migrate it the same way. Never fall
   back to an outside placeholder-image service: hide an image that fails to load.
 
 ## Accounts vs the parish register

@@ -3,38 +3,65 @@ import { Link, useNavigate } from 'react-router-dom';
 import { announcementsAPI, authAPI, eventsAPI } from '../../services/api';
 import { getStoredUser, clearStoredAuth } from '../../utils/auth';
 import { can, type Resource } from '../../utils/permissions';
+import AdminHeader from '../../components/admin/AdminHeader';
+import { focusRing } from '../../components/ui/styles';
+import { useLiturgicalDay } from '../../hooks/useParishData';
 
 interface QuickLink {
   to: string;
+  /** SVG path(s) for a 24×24 outline icon */
   icon: string;
   label: string;
   description: string;
-  color: string;
   permission: Resource;
 }
 
-const quickLinks: QuickLink[] = [
-  { to: '/admin/announcements', icon: '📢', label: 'Announcements', description: 'Manage parish announcements', color: 'from-blue-500 to-blue-600', permission: 'Announcements' },
-  { to: '/admin/events', icon: '📅', label: 'Events', description: 'Schedule and manage events', color: 'from-purple-500 to-purple-600', permission: 'Events' },
-  { to: '/admin/mass-schedule', icon: '⛪', label: 'Mass Schedule', description: 'Update mass times', color: 'from-indigo-500 to-indigo-600', permission: 'MassSchedule' },
-  { to: '/admin/apostolates', icon: '👥', label: 'Apostolates', description: 'Manage apostolates & meeting times', color: 'from-green-500 to-green-600', permission: 'Apostolates' },
-  { to: '/admin/sacraments', icon: '✝', label: 'Sacraments', description: 'Set sacrament availability & procedure', color: 'from-amber-500 to-amber-600', permission: 'Sacraments' },
-  { to: '/admin/parish-services', icon: '🤝', label: 'Parish Services', description: 'Youth formation, small communities & more', color: 'from-indigo-500 to-indigo-600', permission: 'ParishServices' },
-  { to: '/admin/gallery', icon: '🖼️', label: 'Gallery', description: 'Manage photo gallery', color: 'from-pink-500 to-pink-600', permission: 'Gallery' },
-  { to: '/admin/prayers', icon: '🙏', label: 'Prayers', description: 'Manage prayer resources', color: 'from-yellow-500 to-yellow-600', permission: 'Prayers' },
-  { to: '/admin/sermons', icon: '📖', label: 'Sermons', description: 'Manage sermon content', color: 'from-teal-500 to-teal-600', permission: 'Sermons' },
-  { to: '/admin/mission-stations', icon: '📍', label: 'Mission Stations', description: 'Manage mission stations', color: 'from-orange-500 to-orange-600', permission: 'MissionStations' },
-  { to: '/admin/liturgical-colors', icon: '🎨', label: 'Liturgical Colors', description: 'Configure liturgical colors', color: 'from-rose-500 to-rose-600', permission: 'LiturgicalColors' },
-  { to: '/admin/donations', icon: '💰', label: 'Donations', description: 'View and manage donations', color: 'from-emerald-500 to-emerald-600', permission: 'Donations' },
-  { to: '/admin/send-message', icon: '✉️', label: 'Send Message', description: 'Email or WhatsApp parishioners', color: 'from-cyan-500 to-cyan-600', permission: 'Notifications' },
-  { to: '/admin/parishioners', icon: '¶', label: 'Parish Register', description: 'Parishioner records, contacts & sacraments', color: 'from-gray-500 to-gray-600', permission: 'Parishioners' },
-  { to: '/admin/users', icon: '👤', label: 'Users', description: 'Staff accounts, roles and permissions', color: 'from-purple-500 to-purple-600', permission: 'Users' },
-  { to: '/admin/parish-settings', icon: '🏛️', label: 'Parish Settings', description: 'Identity, contacts, branding & assets', color: 'from-slate-500 to-slate-600', permission: 'ParishConfig' },
-  { to: '/admin/site-content', icon: '📝', label: 'Site Content', description: 'Edit Home & About page copy', color: 'from-amber-500 to-amber-600', permission: 'SiteContent' },
+const GROUPS: { title: string; links: QuickLink[] }[] = [
+  {
+    title: 'Content',
+    links: [
+      { to: '/admin/announcements', icon: 'M4 10v4h3l5 4V6L7 10H4zM16 9a4 4 0 0 1 0 6', label: 'Announcements', description: 'Notices and parish news', permission: 'Announcements' },
+      { to: '/admin/events', icon: 'M4 6.5h16v13H4zM4 10.5h16M8.5 4v4M15.5 4v4', label: 'Events', description: 'Gatherings and special services', permission: 'Events' },
+      { to: '/admin/sermons', icon: 'M5 4.5h10a4 4 0 0 1 4 4v11H9a4 4 0 0 1-4-4zM9 9h6M9 13h6', label: 'Sermons', description: 'Homilies and catechesis', permission: 'Sermons' },
+      { to: '/admin/prayers', icon: 'M12 3.5v17M7 8.5h10', label: 'Prayers', description: 'Prayers for every day and season', permission: 'Prayers' },
+      { to: '/admin/gallery', icon: 'M4 5h16v14H4zM4 15l4.5-4.5 4 4 2.5-2.5 5 5M15 9.5h.01', label: 'Gallery', description: 'Photos of parish life', permission: 'Gallery' },
+      { to: '/admin/site-content', icon: 'M5 4h14v16H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4', label: 'Site content', description: 'Wording on the Home, About and other pages', permission: 'SiteContent' },
+    ],
+  },
+  {
+    title: 'Worship & sacraments',
+    links: [
+      { to: '/admin/mass-schedule', icon: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2', label: 'Mass schedule', description: 'Mass, Confession and Adoration times', permission: 'MassSchedule' },
+      { to: '/admin/mission-stations', icon: 'M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11zM12 12.3a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z', label: 'Mission stations', description: 'The parish church and its stations', permission: 'MissionStations' },
+      { to: '/admin/sacraments', icon: 'M12 3.5c3 3.6 5.5 6.9 5.5 10a5.5 5.5 0 0 1-11 0c0-3.1 2.5-6.4 5.5-10z', label: 'Sacraments', description: 'When each is celebrated and how to prepare', permission: 'Sacraments' },
+      { to: '/admin/parish-services', icon: 'M4 19.5v-1a4 4 0 0 1 4-4h2M14 14.5h2a4 4 0 0 1 4 4v1M9 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM15 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', label: 'Formation', description: 'Youth formation, catechesis and communities', permission: 'ParishServices' },
+      { to: '/admin/apostolates', icon: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a5 5 0 0 1 10 0M11 20a5 5 0 0 1 10 0', label: 'Apostolates', description: 'Groups and their meeting times', permission: 'Apostolates' },
+      { to: '/admin/liturgical-colors', icon: 'M12 3.5a8.5 8.5 0 0 0 0 17c1.4 0 2-1 2-2s-.6-1.5-.6-2.4c0-1 .8-1.6 1.8-1.6H17a3.5 3.5 0 0 0 3.5-3.5c0-4.1-3.8-7.5-8.5-7.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', label: 'Liturgical colours', description: 'Override the colour for a particular day', permission: 'LiturgicalColors' },
+    ],
+  },
+  {
+    title: 'People & parish',
+    links: [
+      { to: '/admin/parishioners', icon: 'M6 4h11a1 1 0 0 1 1 1v15H7a1 1 0 0 1-1-1zM6 17h12M10 8.5h4', label: 'Parish register', description: 'Parishioner records, contacts and sacraments', permission: 'Parishioners' },
+      { to: '/admin/send-message', icon: 'M4 6.5h16v11H4zM4 7l8 6 8-6', label: 'Send message', description: 'Email or WhatsApp parishioners', permission: 'Notifications' },
+      { to: '/admin/donations', icon: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z', label: 'Donations', description: 'Gifts received online', permission: 'Donations' },
+      { to: '/admin/users', icon: 'M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20a7 7 0 0 1 14 0', label: 'Users', description: 'Staff accounts, roles and permissions', permission: 'Users' },
+      { to: '/admin/parish-settings', icon: 'M4 20h16M6 20V10M18 20V10M12 4l8 6H4zM10 20v-5h4v5', label: 'Parish settings', description: 'Identity, contacts, branding and assets', permission: 'ParishConfig' },
+    ],
+  },
 ];
+
+function Icon({ d, className = 'w-5 h-5' }: { d: string; className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const liturgicalDay = useLiturgicalDay();
   const [user, setUser] = useState(getStoredUser());
   const [stats, setStats] = useState({
     announcements: 0,
@@ -92,177 +119,101 @@ export default function AdminDashboard() {
 
   if (!user) return null;
 
+  const name = user.username || user.email;
+  const statCards = [
+    can(user, 'Announcements') && { to: '/admin/announcements', value: stats.announcements, label: 'Announcements' },
+    can(user, 'Events') && { to: '/admin/events', value: stats.events, label: 'Events' },
+  ].filter(Boolean) as { to: string; value: number; label: string }[];
+  const groups = GROUPS.map((g) => ({ ...g, links: g.links.filter((l) => can(user, l.permission)) })).filter((g) => g.links.length);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-primary-600 to-primary-700 rounded-lg flex items-center justify-center">
-                <span className="text-white text-xl font-bold">A</span>
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-                <p className="text-sm text-gray-500">Parish Management System</p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <div className="hidden md:flex flex-col items-end">
-                <span className="text-sm font-medium text-gray-900">Welcome back</span>
-                <span className="text-sm text-gray-600">{user.username}</span>
-              </div>
-              <Link
-                to="/"
-                className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors duration-200"
-              >
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                </svg>
-                Home
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-red-600 to-red-700 rounded-lg hover:from-red-700 hover:to-red-800 shadow-sm hover:shadow-md transition-all duration-200"
-              >
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-ivory text-ink">
+      <AdminHeader
+        title="Dashboard"
+        back={false}
+        actions={
+          <>
+            <Link to="/" className={`inline-flex items-center gap-2 h-10 px-4 text-sm font-semibold text-ink bg-white border border-line rounded-lg shadow-sm hover:border-primary-600 ${focusRing}`}>
+              <Icon d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z" className="w-4 h-4" />
+              View the site
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className={`inline-flex items-center gap-2 h-10 px-4 text-sm font-semibold text-red-700 bg-white border border-line rounded-lg shadow-sm hover:border-red-300 hover:bg-red-50 ${focusRing}`}
+            >
+              <Icon d="M15 16l4-4-4-4M19 12H9M12 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6" className="w-4 h-4" />
+              Sign out
+            </button>
+          </>
+        }
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Welcome Section */}
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">
-            Welcome back, {user.username || user.email}!
-          </h2>
-          <p className="text-gray-600">
-            Manage your parish content and settings from this dashboard.
-          </p>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+        <div>
+          <p className="text-sm text-ink-soft">Welcome back</p>
+          <h2 className="font-serif text-3xl sm:text-4xl text-ink">{name}</h2>
         </div>
 
-        {/* Stats Cards */}
-        {(can(user, 'Announcements') || can(user, 'Events')) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-8">
-          {can(user, 'Announcements') && (
-          <Link
-            to="/admin/announcements"
-            className="group relative bg-white rounded-xl shadow-sm hover:shadow-xl border border-gray-200 overflow-hidden transition-all duration-300 transform hover:-translate-y-1"
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-blue-600/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <div className="relative p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-lg">
-                  <span className="text-white text-2xl">📢</span>
-                </div>
-                <svg className="w-5 h-5 text-gray-400 group-hover:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-1">Announcements</h3>
-              {loading ? (
-                <div className="h-8 w-20 bg-gray-200 rounded animate-pulse"></div>
-              ) : (
-                <p className="text-4xl font-bold text-blue-600 mb-2">{stats.announcements}</p>
-              )}
-              <p className="text-sm text-gray-500">Total active announcements</p>
-            </div>
-          </Link>
-          )}
-
-          {can(user, 'Events') && (
-          <Link
-            to="/admin/events"
-            className="group relative bg-white rounded-xl shadow-sm hover:shadow-xl border border-gray-200 overflow-hidden transition-all duration-300 transform hover:-translate-y-1"
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-600/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <div className="relative p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
-                  <span className="text-white text-2xl">📅</span>
-                </div>
-                <svg className="w-5 h-5 text-gray-400 group-hover:text-purple-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-1">Events</h3>
-              {loading ? (
-                <div className="h-8 w-20 bg-gray-200 rounded animate-pulse"></div>
-              ) : (
-                <p className="text-4xl font-bold text-purple-600 mb-2">{stats.events}</p>
-              )}
-              <p className="text-sm text-gray-500">Total scheduled events</p>
-            </div>
-          </Link>
-          )}
-        </div>
-        )}
-
-        {/* Quick Links */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900">Quick Access</h2>
-              <p className="text-sm text-gray-500 mt-1">Manage all parish content sections</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {quickLinks.filter((link) => can(user, link.permission)).map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                className="group relative p-5 bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-lg hover:border-transparent hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
-              >
-                <div className={`absolute inset-0 bg-gradient-to-br ${link.color} opacity-0 group-hover:opacity-5 rounded-lg transition-opacity duration-300`}></div>
-                <div className="relative flex items-start space-x-4">
-                  <div className={`flex-shrink-0 w-12 h-12 bg-gradient-to-br ${link.color} rounded-lg flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow duration-300 transform group-hover:scale-110`}>
-                    <span className="text-2xl">{link.icon}</span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-semibold text-gray-900 group-hover:text-primary-600 transition-colors duration-200 mb-1">
-                      {link.label}
-                    </h3>
-                    <p className="text-sm text-gray-500 line-clamp-2">
-                      {link.description}
-                    </p>
-                    <div className="mt-2 flex items-center text-xs font-medium text-primary-600 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      Manage
-                      <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* Additional Info Card */}
-        <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl shadow-lg p-6 text-white">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-xl font-bold mb-2">Need Help?</h3>
-              <p className="text-primary-100 text-sm">
-                If you need assistance managing content or have questions about the admin panel, please contact your system administrator.
+        {/* At a glance: counts, and today's colour (the one the whole site is wearing) */}
+        <section aria-label="At a glance" className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {statCards.map((c) => (
+            <Link key={c.to} to={c.to} className={`bg-white border border-line rounded-2xl shadow-card p-6 hover:border-primary-600 card-lift ${focusRing}`}>
+              <p className="font-serif text-5xl text-ink leading-none tabular-nums">{loading ? '–' : c.value}</p>
+              <p className="mt-3 text-sm font-semibold text-ink-soft">{c.label}</p>
+            </Link>
+          ))}
+          <div className="bg-ink text-ivory rounded-2xl shadow-card p-6 sm:col-span-2 flex items-center gap-5">
+            <span
+              className="w-12 h-12 rounded-full ring-2 ring-white/30 flex-shrink-0"
+              style={{ backgroundColor: 'var(--color-primary-600)' }}
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">Today</p>
+              <p className="mt-1 font-serif text-2xl leading-snug">{liturgicalDay?.label ?? 'The Church\u2019s year'}</p>
+              <p className="mt-1 text-sm text-stone-ivory/80">
+                The site is wearing today&rsquo;s colour.{' '}
+                {can(user, 'LiturgicalColors') && (
+                  <Link to="/admin/liturgical-colors" className="font-semibold text-white underline underline-offset-2">
+                    Change a day&rsquo;s colour
+                  </Link>
+                )}
               </p>
             </div>
-            <div className="hidden md:block">
-              <div className="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center">
-                <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-            </div>
           </div>
-        </div>
-      </div>
+        </section>
+
+        {groups.map((g) => (
+          <section key={g.title} aria-labelledby={`g-${g.title}`}>
+            <h2 id={`g-${g.title}`} className="text-xs font-bold uppercase tracking-[0.18em] text-primary-700 mb-3">
+              {g.title}
+            </h2>
+            <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {g.links.map((l) => (
+                <li key={l.to}>
+                  <Link
+                    to={l.to}
+                    className={`group flex items-start gap-4 h-full bg-white border border-line rounded-2xl shadow-card p-5 hover:border-primary-600 card-lift ${focusRing}`}
+                  >
+                    <span className="flex items-center justify-center w-11 h-11 rounded-xl lit-soft-panel text-primary-700 flex-shrink-0">
+                      <Icon d={l.icon} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-serif text-lg font-semibold text-ink group-hover:text-primary-800">{l.label}</span>
+                      <span className="block mt-0.5 text-sm text-ink-soft">{l.description}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+
+        <p className="text-sm text-ink-soft">
+          Need help with something here? Ask your parish&rsquo;s site administrator.
+        </p>
+      </main>
     </div>
   );
 }
-
