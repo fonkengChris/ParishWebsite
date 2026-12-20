@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
+import PageHeader from '../components/ui/PageHeader';
+import { DEFAULT_PARISH_CONFIG } from '../data/defaultParishConfig';
 import LazyImage from '../components/LazyImage';
 import { useParish } from '../contexts/ParishContext';
 import { useSiteContent } from '../contexts/SiteContentContext';
@@ -18,6 +20,29 @@ export default function AboutUs() {
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
   const [galleryLoading, setGalleryLoading] = useState(true);
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // The photo viewer: Escape closes it, focus moves in and back, the page behind doesn't scroll
+  useEffect(() => {
+    if (!selectedItem) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedItem(null);
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        closeRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+      openerRef.current?.focus();
+    };
+  }, [selectedItem]);
 
   useEffect(() => {
     const fetchItems = async () => {
@@ -42,21 +67,16 @@ export default function AboutUs() {
 
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        {/* Header */}
-        <div className="mb-16 text-center">
-          <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700 mb-3">
-            {parish.diocese}
-          </p>
-          <h1 className="font-serif font-medium text-ink text-5xl md:text-6xl leading-tight">
-            {parish.name}
-          </h1>
-          <p className="text-ink-soft text-lg max-w-2xl mx-auto mt-4">{about.subHero}</p>
-        </div>
-
+      <PageHeader
+        narrow
+        eyebrow={parish.diocese !== DEFAULT_PARISH_CONFIG.diocese ? parish.diocese : 'About the parish'}
+        title={parish.name}
+        intro={about.subHero}
+      />
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         {/* History */}
         <section className="mb-16">
-          <p className="text-xs tracking-[0.2em] uppercase font-bold text-gold mb-2">Our Story</p>
+          <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700 mb-2">Our Story</p>
           <h2 className="font-serif font-medium text-ink text-3xl md:text-4xl mb-6">Our History</h2>
           <div className="bg-white border border-line rounded-3xl p-8 md:p-10 space-y-4">
             {about.historyParagraphs.map((para, i) => (
@@ -69,7 +89,7 @@ export default function AboutUs() {
 
         {/* Mission */}
         <section className="mb-16">
-          <p className="text-xs tracking-[0.2em] uppercase font-bold text-gold mb-2">What Drives Us</p>
+          <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700 mb-2">What Drives Us</p>
           <h2 className="font-serif font-medium text-ink text-3xl md:text-4xl mb-6">Our Mission</h2>
           <div className="lit-soft-panel rounded-3xl p-8 md:p-10">
             <p className="text-ink font-semibold text-lg mb-6">{about.missionIntro}</p>
@@ -88,7 +108,7 @@ export default function AboutUs() {
 
         {/* Pastoral Team — the full introductions live on /clergy */}
         <section className="mb-16">
-          <p className="text-xs tracking-[0.2em] uppercase font-bold text-gold mb-2">Those Who Serve</p>
+          <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700 mb-2">Those Who Serve</p>
           <h2 className="font-serif font-medium text-ink text-3xl md:text-4xl mb-6">Pastoral Team</h2>
           <Link
             to="/clergy"
@@ -111,7 +131,7 @@ export default function AboutUs() {
 
         {/* Gallery */}
         <section id="gallery" className="mb-16 scroll-mt-24">
-          <p className="text-xs tracking-[0.2em] uppercase font-bold text-gold mb-2">In Pictures</p>
+          <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700 mb-2">In Pictures</p>
           <h2 className="font-serif font-medium text-ink text-3xl md:text-4xl mb-6">Parish Gallery</h2>
 
           {galleryLoading ? (
@@ -132,17 +152,20 @@ export default function AboutUs() {
                 <button
                   key={item._id}
                   type="button"
-                  onClick={() => setSelectedItem(item)}
-                  className="group text-left bg-white border border-line rounded-2xl overflow-hidden hover:border-primary-600 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200"
+                  onClick={(e) => {
+                    openerRef.current = e.currentTarget;
+                    setSelectedItem(item);
+                  }}
+                  aria-label={`View the photo: ${item.title}`}
+                  className="group text-left bg-white border border-line rounded-2xl overflow-hidden hover:border-primary-600 motion-safe:transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
                 >
                   <div className="relative overflow-hidden">
                     <LazyImage
                       src={item.imageUrl}
                       alt={item.title}
-                      className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-56 object-cover motion-safe:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-300"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://via.placeholder.com/400x300?text=Image+Not+Available';
+                        (e.currentTarget.closest('li, button') as HTMLElement | null)?.style.setProperty('display', 'none');
                       }}
                     />
                   </div>
@@ -175,7 +198,7 @@ export default function AboutUs() {
       {/* Lightbox modal for full-size gallery image */}
       {selectedItem && (
         <div
-          className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 bg-black/90 flex items-center justify-center z-[80] p-4 backdrop-blur-sm"
           onClick={() => setSelectedItem(null)}
           role="dialog"
           aria-modal="true"
@@ -191,11 +214,13 @@ export default function AboutUs() {
               <h3 className="font-serif text-2xl font-semibold text-ink">{selectedItem.title}</h3>
             </div>
             <button
+              ref={closeRef}
+              type="button"
               onClick={() => setSelectedItem(null)}
-              aria-label="Close"
-              className="absolute top-4 right-4 text-white bg-black/50 rounded-full p-3 hover:bg-black/75 transition-all backdrop-blur-sm"
+              aria-label="Close the photo"
+              className="absolute top-4 right-4 text-white bg-black/60 rounded-full p-3 hover:bg-black/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>

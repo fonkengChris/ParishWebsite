@@ -84,7 +84,7 @@ export default function ParishServices() {
             {services.length > 0 && (
               <section id="formation" className="scroll-mt-24 mb-16">
                 <div className="mb-6">
-                  <p className="text-xs tracking-[0.2em] uppercase font-bold text-gold mb-2">
+                  <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700 mb-2">
                     Growing Together
                   </p>
                   <h2 className="font-serif font-medium text-ink text-3xl md:text-4xl">

@@ -1,9 +1,38 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
+import PageHeader from '../components/ui/PageHeader';
+import { card, focusRing, primaryButton, smallEyebrow, textLink } from '../components/ui/styles';
 import { donationsAPI } from '../services/api';
 import { getStoredUser, isAuthenticated } from '../utils/auth';
 import { authAPI } from '../services/api';
 import { useSiteContent } from '../contexts/SiteContentContext';
+
+/**
+ * Give online: a gift by PayPal (card) or MTN Mobile Money. The payment logic below is
+ * unchanged from before the redesign; only the form's layout and wording are new. MTN
+ * Mobile Money is always in XAF (the backend records it so), so choosing it fixes the
+ * currency; PayPal is charged in USD, converted at the rate the backend uses (600 XAF).
+ */
+const field =
+  'w-full px-4 py-3 rounded-xl border border-line bg-white text-ink placeholder:text-ink-soft focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-200 disabled:bg-ivory-2 disabled:text-ink-soft';
+const label = 'block text-sm font-semibold text-ink mb-1.5';
+const QUICK: Record<string, number[]> = { XAF: [1000, 2000, 5000, 10000], USD: [5, 10, 25, 50], EUR: [5, 10, 25, 50] };
+const XAF_PER_USD = 600;
+
+function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <fieldset className="border-t border-line pt-6 first:border-0 first:pt-0">
+      <legend className="flex items-center gap-3 mb-4">
+        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-ink text-ivory text-sm font-semibold" aria-hidden="true">
+          {n}
+        </span>
+        <span className="font-serif font-semibold text-xl text-ink">{title}</span>
+      </legend>
+      {children}
+    </fieldset>
+  );
+}
 
 export default function Donations() {
   const { content } = useSiteContent();
@@ -295,307 +324,308 @@ export default function Donations() {
     { value: 'other', label: 'Other' }
   ];
 
+  const paypalOk = paymentMethodsStatus?.paypal.available ?? false;
+  const mtnOk = paymentMethodsStatus?.mtnMobileMoney.available ?? false;
+  const noneAvailable = paymentMethodsStatus !== null && !paypalOk && !mtnOk;
+  const isXAF = formData.currency === 'XAF';
+  const amountNumber = parseFloat(formData.amount);
+  const usdEstimate = paymentMethod === 'paypal' && isXAF && amountNumber > 0 ? amountNumber / XAF_PER_USD : null;
+
+  // Choosing MTN Mobile Money fixes the currency to XAF, which is how MTN payments are recorded
+  const chooseMethod = (method: 'paypal' | 'mtn-mobile-money') => {
+    setPaymentMethod(method);
+    if (method === 'mtn-mobile-money' && formData.currency !== 'XAF') {
+      setFormData((prev) => ({ ...prev, currency: 'XAF', amount: '' }));
+    }
+  };
+  const setAmount = (n: number) => setFormData((prev) => ({ ...prev, amount: String(n) }));
+  const money = (n: number, currency: string) =>
+    new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: currency === 'XAF' ? 0 : 2 }).format(n);
+
+  const methodCard = (value: 'paypal' | 'mtn-mobile-money', title: string, body: string, available: boolean, icon: string) => {
+    const on = paymentMethod === value;
+    return (
+      <label
+        className={`relative flex gap-4 rounded-2xl border p-5 ${
+          !available && paymentMethodsStatus !== null ? 'border-line bg-ivory-2 opacity-60 cursor-not-allowed' : !available ? 'border-line bg-white cursor-wait' : on ? 'border-2 border-primary-600 bg-white' : 'border-line bg-white hover:border-primary-600 cursor-pointer'
+        } focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 focus-within:ring-offset-ivory`}
+      >
+        <input
+          type="radio"
+          name="paymentMethod"
+          value={value}
+          checked={on}
+          disabled={!available}
+          onChange={() => chooseMethod(value)}
+          className="sr-only"
+        />
+        <span className="flex items-center justify-center w-11 h-11 rounded-full lit-soft-panel text-primary-700 flex-shrink-0">
+          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d={icon} />
+          </svg>
+        </span>
+        <span className="min-w-0">
+          <span className="block font-semibold text-ink">{title}</span>
+          <span className="block text-sm text-ink-soft">
+            {paymentMethodsStatus === null ? 'Checking…' : available ? body : 'Not available just now'}
+          </span>
+        </span>
+        {on && (
+          <svg className="absolute top-4 right-4 w-5 h-5 text-primary-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+        )}
+      </label>
+    );
+  };
+
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-12 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4 text-gray-900">{intro.heading}</h1>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-            {intro.subhead}
-          </p>
-        </div>
+      <PageHeader eyebrow="Support the parish" title={intro.heading} intro={intro.subhead} />
 
-        {success ? (
-          <div className="bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-2xl p-10 text-center shadow-xl mb-8">
-            <div className="text-6xl mb-4">✅</div>
-            <h2 className="text-2xl font-bold text-green-800 mb-2">Thank You!</h2>
-            <p className="text-green-700 text-lg">
-              Your donation has been received successfully. A receipt has been sent to your email.
-            </p>
-            {donationId && (
-              <p className="text-green-600 text-sm mt-4">
-                Donation ID: {donationId}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 grid lg:grid-cols-[1fr_22rem] gap-10 lg:gap-14 items-start">
+        <div className="min-w-0">
+          {success ? (
+            <div role="status" className={`${card} p-10 text-center`}>
+              <span className="inline-flex items-center justify-center w-14 h-14 rounded-full lit-soft-panel text-primary-700 mb-4">
+                <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+              <h2 className="font-serif text-3xl text-ink">Thank you</h2>
+              <p className="mt-2 text-ink-soft text-lg">Your gift has been received. A receipt will be emailed to you.</p>
+              {donationId && <p className="mt-4 text-sm text-ink-soft">Reference: {donationId}</p>}
+            </div>
+          ) : noneAvailable ? (
+            <div className={`${card} p-8 sm:p-10`}>
+              <h2 className="font-serif text-3xl text-ink">Online giving isn&rsquo;t available just now</h2>
+              <p className="mt-3 text-ink-soft leading-relaxed">
+                You can still give at Mass, or through the parish office.{' '}
+                <Link to="/contact" className={textLink}>
+                  Contact the office
+                </Link>
+                .
               </p>
-            )}
-          </div>
-        ) : (
-          <>
-            {error && (
-              <div className="bg-gradient-to-br from-red-50 to-red-100 border-2 border-red-200 rounded-2xl p-6 mb-6 shadow-lg">
-                <p className="text-red-800 font-semibold">{error}</p>
-              </div>
-            )}
-
-            {paymentMethod === 'mtn-mobile-money' && donationId && !success && (
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 rounded-2xl p-6 mb-6 shadow-lg">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="text-3xl">📱</div>
-                  <h3 className="text-xl font-bold text-blue-800">Payment Request Sent</h3>
+            </div>
+          ) : (
+            <>
+              {error && (
+                <div role="alert" className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-800">
+                  {error}
                 </div>
-                <p className="text-blue-700 mb-2">
-                  Please check your phone and approve the payment request.
-                </p>
-                <p className="text-blue-600 text-sm">
-                  Reference: {mtnReferenceId}
-                </p>
-                <p className="text-blue-600 text-sm mt-2">
-                  We're checking your payment status automatically...
-                </p>
-              </div>
-            )}
+              )}
 
-            <div className="bg-white rounded-2xl shadow-xl p-8 md:p-10 border border-gray-100">
-              <h2 className="text-3xl font-bold mb-6 text-gray-900">Donation Form</h2>
-              
-              <form onSubmit={paymentMethod === 'paypal' ? handlePayPalSubmit : handleMTNSubmit}>
-                <div className="space-y-6">
-                  {/* Donor Information */}
-                  <div className="border-b border-gray-200 pb-6">
-                    <h3 className="text-xl font-semibold mb-4 text-gray-800">Your Information</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="donor.name" className="block text-sm font-semibold text-gray-700 mb-2">
-                          Full Name *
-                        </label>
-                        <input
-                          type="text"
-                          id="donor.name"
-                          name="donor.name"
-                          required
-                          value={formData.donor.name}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="donor.email" className="block text-sm font-semibold text-gray-700 mb-2">
-                          Email *
-                        </label>
-                        <input
-                          type="email"
-                          id="donor.email"
-                          name="donor.email"
-                          required
-                          value={formData.donor.email}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="donor.phone" className="block text-sm font-semibold text-gray-700 mb-2">
-                          Phone Number {paymentMethod === 'mtn-mobile-money' && '*'}
-                        </label>
-                        <input
-                          type="tel"
-                          id="donor.phone"
-                          name="donor.phone"
-                          required={paymentMethod === 'mtn-mobile-money'}
-                          value={formData.donor.phone}
-                          onChange={handleChange}
-                          placeholder="+237 6XX XXX XXX"
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                        />
-                        {paymentMethod === 'mtn-mobile-money' && (
-                          <p className="text-sm text-gray-500 mt-1">MTN Mobile Money number required</p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="mt-4">
-                      <label className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          name="isAnonymous"
-                          checked={formData.isAnonymous}
-                          onChange={handleChange}
-                          className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-                        />
-                        <span className="text-sm text-gray-700">Make this donation anonymous</span>
+              {paymentMethod === 'mtn-mobile-money' && donationId && !success && (
+                <div role="status" className="mb-6 rounded-2xl lit-soft-panel p-6">
+                  <p className="font-serif text-2xl text-primary-900">Check your phone</p>
+                  <p className="mt-1 text-ink">Approve the MTN Mobile Money request to complete your gift.</p>
+                  <p className="mt-2 text-sm text-ink-soft">
+                    Reference: {mtnReferenceId}. This page will update by itself once the payment is confirmed.
+                  </p>
+                </div>
+              )}
+
+              <form onSubmit={paymentMethod === 'paypal' ? handlePayPalSubmit : handleMTNSubmit} className={`${card} p-6 sm:p-8 space-y-8`}>
+                <Step n={1} title="Your gift">
+                  <div className="grid sm:grid-cols-[1fr_12rem] gap-4">
+                    <div>
+                      <label htmlFor="amount" className={label}>
+                        Amount
                       </label>
+                      <input
+                        type="number"
+                        id="amount"
+                        name="amount"
+                        required
+                        inputMode="decimal"
+                        min={isXAF ? 100 : 1}
+                        step={isXAF ? 100 : 0.01}
+                        value={formData.amount}
+                        onChange={handleChange}
+                        aria-describedby="amount-help"
+                        className={field}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="currency" className={label}>
+                        Currency
+                      </label>
+                      <select
+                        id="currency"
+                        name="currency"
+                        required
+                        value={formData.currency}
+                        onChange={handleChange}
+                        disabled={paymentMethod === 'mtn-mobile-money'}
+                        className={field}
+                      >
+                        <option value="XAF">XAF (CFA franc)</option>
+                        <option value="USD">USD (US dollar)</option>
+                        <option value="EUR">EUR (euro)</option>
+                      </select>
                     </div>
                   </div>
-
-                  {/* Donation Details */}
-                  <div className="border-b border-gray-200 pb-6">
-                    <h3 className="text-xl font-semibold mb-4 text-gray-800">Donation Details</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="amount" className="block text-sm font-semibold text-gray-700 mb-2">
-                          Amount *
-                        </label>
-                        <input
-                          type="number"
-                          id="amount"
-                          name="amount"
-                          required
-                          min="100"
-                          step="100"
-                          value={formData.amount}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="currency" className="block text-sm font-semibold text-gray-700 mb-2">
-                          Currency *
-                        </label>
-                        <select
-                          id="currency"
-                          name="currency"
-                          required
-                          value={formData.currency}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all bg-white"
-                        >
-                          <option value="XAF">XAF (Central African CFA franc)</option>
-                          <option value="USD">USD (US Dollar)</option>
-                          <option value="EUR">EUR (Euro)</option>
-                        </select>
-                      </div>
-                      <div className="md:col-span-2">
-                        <label htmlFor="purpose" className="block text-sm font-semibold text-gray-700 mb-2">
-                          Purpose *
-                        </label>
-                        <select
-                          id="purpose"
-                          name="purpose"
-                          required
-                          value={formData.purpose}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all bg-white"
-                        >
-                          {purposeOptions.map(option => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      {(formData.purpose === 'other' || formData.purposeDescription) && (
-                        <div className="md:col-span-2">
-                          <label htmlFor="purposeDescription" className="block text-sm font-semibold text-gray-700 mb-2">
-                            Please specify
-                          </label>
-                          <input
-                            type="text"
-                            id="purposeDescription"
-                            name="purposeDescription"
-                            value={formData.purposeDescription}
-                            onChange={handleChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                          />
-                        </div>
-                      )}
-                      <div className="md:col-span-2">
-                        <label htmlFor="notes" className="block text-sm font-semibold text-gray-700 mb-2">
-                          Notes (Optional)
-                        </label>
-                        <textarea
-                          id="notes"
-                          name="notes"
-                          rows={3}
-                          value={formData.notes}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all resize-none"
-                        />
-                      </div>
-                    </div>
+                  <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Choose an amount">
+                    {(QUICK[formData.currency] ?? []).map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-pressed={amountNumber === n}
+                        onClick={() => setAmount(n)}
+                        className={`px-4 py-2 rounded-full border text-sm font-semibold ${focusRing} ${
+                          amountNumber === n ? 'bg-ink text-ivory border-ink' : 'bg-white text-ink border-line hover:border-primary-600'
+                        }`}
+                      >
+                        {money(n, formData.currency)}
+                      </button>
+                    ))}
                   </div>
+                  <p id="amount-help" className="mt-2 text-sm text-ink-soft">
+                    {paymentMethod === 'mtn-mobile-money'
+                      ? 'MTN Mobile Money is in CFA francs (XAF), from 100 XAF.'
+                      : isXAF
+                        ? 'From 100 XAF.'
+                        : 'Any amount.'}
+                    {usdEstimate !== null && ` PayPal charges in US dollars: about ${money(usdEstimate, 'USD')}.`}
+                  </p>
 
-                  {/* Payment Method Selection */}
-                  <div>
-                    <h3 className="text-xl font-semibold mb-4 text-gray-800">Payment Method</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <button
-                        type="button"
-                        onClick={() => setPaymentMethod('paypal')}
-                        disabled={!!(paymentMethodsStatus && !paymentMethodsStatus.paypal.available)}
-                        className={`p-6 border-2 rounded-xl transition-all ${
-                          paymentMethod === 'paypal'
-                            ? 'border-primary-500 bg-primary-50'
-                            : paymentMethodsStatus && !paymentMethodsStatus.paypal.available
-                            ? 'border-gray-200 bg-gray-100 opacity-50 cursor-not-allowed'
-                            : 'border-gray-200 hover:border-primary-300'
-                        }`}
-                      >
-                        <div className="text-4xl mb-2">💳</div>
-                        <div className="font-semibold text-gray-800">PayPal</div>
-                        <div className="text-sm text-gray-600 mt-1">Credit/Debit Card</div>
-                        {paymentMethodsStatus && !paymentMethodsStatus.paypal.available && (
-                          <div className="text-xs text-red-600 mt-2">Not Available</div>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPaymentMethod('mtn-mobile-money')}
-                        disabled={!!(paymentMethodsStatus && !paymentMethodsStatus.mtnMobileMoney.available)}
-                        className={`p-6 border-2 rounded-xl transition-all ${
-                          paymentMethod === 'mtn-mobile-money'
-                            ? 'border-primary-500 bg-primary-50'
-                            : paymentMethodsStatus && !paymentMethodsStatus.mtnMobileMoney.available
-                            ? 'border-gray-200 bg-gray-100 opacity-50 cursor-not-allowed'
-                            : 'border-gray-200 hover:border-primary-300'
-                        }`}
-                      >
-                        <div className="text-4xl mb-2">📱</div>
-                        <div className="font-semibold text-gray-800">MTN Mobile Money</div>
-                        <div className="text-sm text-gray-600 mt-1">Cameroon</div>
-                        {paymentMethodsStatus && !paymentMethodsStatus.mtnMobileMoney.available && (
-                          <div className="text-xs text-red-600 mt-2">Not Available</div>
-                        )}
-                      </button>
+                  <div className="mt-5 grid sm:grid-cols-2 gap-4">
+                    <div className={formData.purpose === 'other' || formData.purposeDescription ? '' : 'sm:col-span-2'}>
+                      <label htmlFor="purpose" className={label}>
+                        For
+                      </label>
+                      <select id="purpose" name="purpose" required value={formData.purpose} onChange={handleChange} className={field}>
+                        {purposeOptions.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
-                    {paymentMethodsStatus && 
-                     (!paymentMethodsStatus.paypal.available || !paymentMethodsStatus.mtnMobileMoney.available) && (
-                      <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
-                        <p className="text-sm text-yellow-800">
-                          {!paymentMethodsStatus.paypal.available && !paymentMethodsStatus.mtnMobileMoney.available
-                            ? '⚠️ Payment methods are currently being configured. Please contact the administrator.'
-                            : '⚠️ Some payment methods are not available. Please select an available method.'}
-                        </p>
+                    {(formData.purpose === 'other' || formData.purposeDescription) && (
+                      <div>
+                        <label htmlFor="purposeDescription" className={label}>
+                          Please say what it is for
+                        </label>
+                        <input type="text" id="purposeDescription" name="purposeDescription" value={formData.purposeDescription} onChange={handleChange} className={field} />
                       </div>
                     )}
                   </div>
+                  <div className="mt-4">
+                    <label htmlFor="notes" className={label}>
+                      A note to the parish <span className="font-normal text-ink-soft">(optional)</span>
+                    </label>
+                    <textarea
+                      id="notes"
+                      name="notes"
+                      rows={3}
+                      value={formData.notes}
+                      onChange={handleChange}
+                      placeholder={formData.purpose === 'mass' ? 'For example, the intention and a preferred date' : ''}
+                      className={`${field} resize-y`}
+                    />
+                  </div>
+                </Step>
 
-                  {/* Submit Button */}
-                  {paymentMethod && (
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="w-full bg-primary-600 text-white px-6 py-4 rounded-xl font-semibold hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
-                    >
-                      {loading ? 'Processing...' : paymentMethod === 'paypal' ? 'Continue to PayPal' : 'Send Payment Request'}
-                    </button>
+                <Step n={2} title="How to give">
+                  <div role="radiogroup" aria-label="Payment method" className="grid sm:grid-cols-2 gap-3">
+                    {methodCard('paypal', 'PayPal', 'Card or PayPal account', paypalOk, 'M3 7h18v10H3zM3 11h18M7 15h3')}
+                    {methodCard('mtn-mobile-money', 'MTN Mobile Money', 'From a Cameroon MTN number', mtnOk, 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2')}
+                  </div>
+                  {paymentMethodsStatus && (!paypalOk || !mtnOk) && (
+                    <p className="mt-3 text-sm text-ink-soft">One way of giving isn&rsquo;t available just now; please use the other.</p>
                   )}
-                </div>
-              </form>
-            </div>
+                </Step>
 
-            {/* Information Section */}
-            <div className="mt-8 bg-gray-50 rounded-2xl p-6 border border-gray-200">
-              <h3 className="text-xl font-semibold mb-4 text-gray-800">About Your Donation</h3>
-              <ul className="space-y-2 text-gray-700">
-                <li className="flex items-start gap-2">
-                  <span className="text-primary-600">✓</span>
-                  <span>All donations are securely processed</span>
+                <Step n={3} title="Your details">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="donor.name" className={label}>
+                        Full name
+                      </label>
+                      <input type="text" id="donor.name" name="donor.name" required autoComplete="name" value={formData.donor.name} onChange={handleChange} className={field} />
+                    </div>
+                    <div>
+                      <label htmlFor="donor.email" className={label}>
+                        Email <span className="font-normal text-ink-soft">(for your receipt)</span>
+                      </label>
+                      <input type="email" id="donor.email" name="donor.email" required autoComplete="email" value={formData.donor.email} onChange={handleChange} className={field} />
+                    </div>
+                    <div>
+                      <label htmlFor="donor.phone" className={label}>
+                        Phone{' '}
+                        <span className="font-normal text-ink-soft">
+                          {paymentMethod === 'mtn-mobile-money' ? '(your MTN Mobile Money number)' : '(optional)'}
+                        </span>
+                      </label>
+                      <input
+                        type="tel"
+                        id="donor.phone"
+                        name="donor.phone"
+                        required={paymentMethod === 'mtn-mobile-money'}
+                        autoComplete="tel"
+                        value={formData.donor.phone}
+                        onChange={handleChange}
+                        placeholder="+237 6XX XXX XXX"
+                        className={field}
+                      />
+                    </div>
+                  </div>
+                  <label className="mt-4 inline-flex items-center gap-3 text-ink">
+                    <input
+                      type="checkbox"
+                      name="isAnonymous"
+                      checked={formData.isAnonymous}
+                      onChange={handleChange}
+                      className="w-5 h-5 rounded border-line text-primary-600 focus:ring-primary-500"
+                    />
+                    Give anonymously <span className="text-sm text-ink-soft">(your name won&rsquo;t be shown with the gift)</span>
+                  </label>
+                </Step>
+
+                {paymentMethod ? (
+                  <button type="submit" disabled={loading} className={`w-full ${primaryButton} disabled:opacity-60 disabled:cursor-not-allowed`}>
+                    {loading ? 'Processing…' : paymentMethod === 'paypal' ? 'Continue to PayPal' : 'Send the payment request'}
+                  </button>
+                ) : (
+                  <p className="text-center text-sm text-ink-soft">Choose how to give to continue.</p>
+                )}
+              </form>
+            </>
+          )}
+        </div>
+
+        <aside className="lg:sticky lg:top-28 space-y-4">
+          <div className={`${card} p-6`}>
+            <p className={smallEyebrow}>About your gift</p>
+            <ul className="mt-3 space-y-2.5 text-sm text-ink leading-relaxed">
+              {[
+                'Payments are handled securely by PayPal or MTN Mobile Money; the parish never sees your card details.',
+                'A receipt is emailed to you once the payment is confirmed.',
+                'You can give anonymously.',
+                'Your gift supports the liturgy, the care of the sick and the work of the parish.',
+              ].map((t) => (
+                <li key={t} className="flex gap-3">
+                  <span className="text-gold mt-0.5" aria-hidden="true">
+                    ✦
+                  </span>
+                  <span>{t}</span>
                 </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-primary-600">✓</span>
-                  <span>You will receive a receipt via email</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-primary-600">✓</span>
-                  <span>Your donation helps support our parish mission</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-primary-600">✓</span>
-                  <span>You can choose to make your donation anonymous</span>
-                </li>
-              </ul>
-            </div>
-          </>
-        )}
+              ))}
+            </ul>
+          </div>
+          <div className="lit-soft-panel rounded-2xl p-6 text-sm text-ink leading-relaxed">
+            <p className="font-semibold">Other ways to give</p>
+            <p className="mt-1">
+              You can also give at Mass, or through the parish office.{' '}
+              <Link to="/contact" className={textLink}>
+                Contact us
+              </Link>
+              .
+            </p>
+          </div>
+        </aside>
       </div>
     </Layout>
   );
 }
-

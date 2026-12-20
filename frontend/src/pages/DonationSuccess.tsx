@@ -1,6 +1,29 @@
 import { useEffect, useState, useRef } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
+import { card, primaryButton, secondaryButton, textLink } from '../components/ui/styles';
+
+/**
+ * Return from PayPal: the donor confirms, then the order is captured. The flow below is
+ * unchanged from before the redesign; only the screens are new.
+ */
+const PURPOSE: Record<string, string> = { general: 'General donation', charity: 'Charity', mass: 'Mass intention', other: 'Other' };
+
+function Panel({ children, tone = 'plain' }: { children: React.ReactNode; tone?: 'plain' | 'soft' }) {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 lg:pt-20">
+      <div className={`max-w-2xl ${tone === 'soft' ? 'lit-soft-panel rounded-3xl' : card} p-8 sm:p-10`}>{children}</div>
+    </div>
+  );
+}
+
+const Check = () => (
+  <span className="inline-flex items-center justify-center w-14 h-14 rounded-full lit-soft-panel text-primary-700 mb-5">
+    <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+  </span>
+);
 import { donationsAPI } from '../services/api';
 
 export default function DonationSuccess() {
@@ -27,13 +50,13 @@ export default function DonationSuccess() {
         setLoading(false);
         return;
       }
-      setError('Missing payment information. Please contact support.');
+      setError('We couldn’t find the details of this payment. If money has left your account, please contact the parish office.');
       setLoading(false);
       return;
     }
 
     if (!storedDonationId) {
-      setError('Missing donation information. Please contact support.');
+      setError('We couldn’t find the details of this gift. If money has left your account, please contact the parish office.');
       setLoading(false);
       return;
     }
@@ -61,11 +84,11 @@ export default function DonationSuccess() {
         setDonation(result.donation);
         localStorage.removeItem('pendingDonationId');
       } else {
-        setError('Payment processing failed. Please contact support.');
+        setError('The payment could not be completed. Please try again, or contact the parish office.');
         hasProcessedRef.current = false;
       }
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || err.response?.data?.error || 'Failed to process payment. Please contact support.';
+      const errorMessage = err.response?.data?.message || err.response?.data?.error || 'The payment could not be completed. Please try again, or contact the parish office.';
       setError(errorMessage);
       hasProcessedRef.current = false;
     } finally {
@@ -76,12 +99,11 @@ export default function DonationSuccess() {
   if (loading && !orderId) {
     return (
       <Layout>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="bg-white rounded-2xl shadow-xl p-10 text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading payment information...</p>
-          </div>
-        </div>
+        <Panel>
+          <p role="status" className="text-ink-soft">
+            Loading the payment…
+          </p>
+        </Panel>
       </Layout>
     );
   }
@@ -89,103 +111,95 @@ export default function DonationSuccess() {
   if (success) {
     return (
       <Layout>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-2xl p-10 text-center shadow-xl">
-            <div className="text-6xl mb-4">✅</div>
-            <h1 className="text-4xl font-bold text-green-800 mb-4">Thank You!</h1>
-            <p className="text-green-700 text-lg mb-6">
-              Your donation has been processed successfully.
-            </p>
-            {donation && (
-              <div className="bg-white rounded-xl p-6 mb-6 text-left max-w-md mx-auto">
-                <h2 className="text-xl font-semibold mb-4 text-gray-800">Donation Details</h2>
-                <div className="space-y-2 text-gray-700">
-                  <p><strong>Amount:</strong> {donation.amount} {donation.currency}</p>
-                  <p><strong>Purpose:</strong> {donation.purpose}</p>
-                  {donation.paymentDetails?.transactionId && (
-                    <p><strong>Transaction ID:</strong> {donation.paymentDetails.transactionId}</p>
-                  )}
-                  <p><strong>Date:</strong> {new Date(donation.createdAt).toLocaleDateString()}</p>
-                </div>
-              </div>
-            )}
-            <p className="text-green-600 mb-6">
-              A receipt has been sent to your email address.
-            </p>
-            <button
-              onClick={() => navigate('/donations')}
-              className="bg-primary-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-primary-700 transition-all"
-            >
-              Make Another Donation
+        <Panel>
+          <div role="status">
+            <Check />
+            <h1 className="font-serif font-medium text-ink text-4xl sm:text-5xl">Thank you</h1>
+            <p className="mt-3 text-lg text-ink-soft">Your gift has been received. A receipt will be emailed to you.</p>
+          </div>
+          {donation && (
+            <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-ink">
+              <dt className="text-ink-soft">Amount</dt>
+              <dd className="font-semibold">
+                {donation.amount} {donation.currency}
+              </dd>
+              <dt className="text-ink-soft">For</dt>
+              <dd>{PURPOSE[donation.purpose] ?? donation.purpose}</dd>
+              {donation.paymentDetails?.transactionId && (
+                <>
+                  <dt className="text-ink-soft">Transaction</dt>
+                  <dd className="break-all">{donation.paymentDetails.transactionId}</dd>
+                </>
+              )}
+              <dt className="text-ink-soft">Date</dt>
+              <dd>{new Date(donation.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</dd>
+            </dl>
+          )}
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/" className={primaryButton}>
+              Back to the home page
+            </Link>
+            <button type="button" onClick={() => navigate('/donations')} className={secondaryButton}>
+              Give again
             </button>
           </div>
-        </div>
+        </Panel>
       </Layout>
     );
   }
 
   if (error && !orderId) {
+    const cancelled = searchParams.get('cancel') === 'true' || !searchParams.get('token');
     return (
       <Layout>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="bg-gradient-to-br from-red-50 to-red-100 border-2 border-red-200 rounded-2xl p-10 text-center shadow-xl">
-            <div className="text-6xl mb-4">❌</div>
-            <h1 className="text-4xl font-bold text-red-800 mb-4">Payment Failed</h1>
-            <p className="text-red-700 text-lg mb-6">{error}</p>
-            <button
-              onClick={() => navigate('/donations')}
-              className="bg-primary-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-primary-700 transition-all"
-            >
-              Try Again
+        <Panel>
+          <h1 className="font-serif font-medium text-ink text-4xl sm:text-5xl">{cancelled ? 'Payment not completed' : 'Something went wrong'}</h1>
+          <p role="alert" className="mt-3 text-lg text-ink-soft">
+            {cancelled ? 'No money has been taken. You can try again whenever you are ready.' : error}
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button type="button" onClick={() => navigate('/donations')} className={primaryButton}>
+              Try again
             </button>
+            <Link to="/contact" className={secondaryButton}>
+              Contact the parish office
+            </Link>
           </div>
-        </div>
+        </Panel>
       </Layout>
     );
   }
 
-  // Show confirmation screen before processing
+  // Back from PayPal: confirm before the payment is captured
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white rounded-2xl shadow-xl p-10 text-center">
-          <div className="text-6xl mb-4">💳</div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-4">Complete Your Payment</h1>
-          <p className="text-gray-600 text-lg mb-8">
-            You've been redirected back from PayPal. Click the button below to complete and process your donation.
-          </p>
-          
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 text-left max-w-md mx-auto">
-              <p className="text-red-700 text-sm">{error}</p>
-            </div>
-          )}
-
-          <div className="flex gap-4 justify-center">
-            <button
-              onClick={() => navigate('/donations')}
-              className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleConfirmPayment}
-              disabled={loading || hasProcessedRef.current}
-              className="px-6 py-3 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-            >
-              {loading ? (
-                <>
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  Processing...
-                </>
-              ) : (
-                'Complete Payment'
-              )}
-            </button>
+      <Panel>
+        <h1 className="font-serif font-medium text-ink text-4xl sm:text-5xl">Complete your gift</h1>
+        <p className="mt-3 text-lg text-ink-soft">
+          You&rsquo;re back from PayPal. Press <strong className="text-ink">Complete payment</strong> to confirm your gift.
+        </p>
+        {error && (
+          <div role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-800">
+            {error}{' '}
+            <Link to="/contact" className={textLink}>
+              Contact the office
+            </Link>
           </div>
+        )}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={handleConfirmPayment}
+            disabled={loading || hasProcessedRef.current}
+            className={`${primaryButton} disabled:opacity-60 disabled:cursor-not-allowed`}
+          >
+            {loading ? 'Processing…' : 'Complete payment'}
+          </button>
+          <button type="button" onClick={() => navigate('/donations')} className={secondaryButton}>
+            Cancel
+          </button>
         </div>
-      </div>
+      </Panel>
     </Layout>
   );
 }
-
