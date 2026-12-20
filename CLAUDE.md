@@ -180,9 +180,10 @@ app shell only. `/api` is never cached, so parish data stays live.
   Dashboard) and the same tokens; labels are tied to their fields and icon-only buttons are
   named. Migrated: Dashboard (grouped tiles with SVG icons, counts, today's colour card),
   Announcements, Events, Prayers, Sermons, Mass schedule, Mission stations, Apostolates,
-  Sacraments, Formation (Parish services), Gallery, Liturgical colours, plus Users and Parish
-  register. **Not yet migrated:** Parish settings, Site content, Donations, Send message; when
-  touching one, migrate it the same way. Never fall
+  Sacraments, Formation (Parish services), Gallery, Liturgical colours, Parish settings, Site
+  content, Donations, Send message, Users and Parish register — every admin page. Pages with a
+  max-w-5xl column use `<AdminHeader narrow>`. **Still in the old style:** the chat assistant
+  panel (`components/Chatbot.tsx`). Never fall
   back to an outside placeholder-image service: hide an image that fails to load.
 
 ## Accounts vs the parish register

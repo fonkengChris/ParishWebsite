@@ -11,16 +11,19 @@ export default function AdminHeader({
   description,
   actions,
   back = true,
+  narrow = false,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
   back?: boolean;
+  /** Match a page whose content column is max-w-5xl. */
+  narrow?: boolean;
 }) {
   const navigate = useNavigate();
   return (
     <header className="border-b border-line bg-ivory/95 backdrop-blur sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap gap-3 justify-between items-center">
+      <div className={`${narrow ? 'max-w-5xl' : 'max-w-7xl'} mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap gap-3 justify-between items-center`}>
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-700">Administration</p>
           <h1 className="font-serif text-2xl sm:text-3xl text-ink leading-tight">{title}</h1>

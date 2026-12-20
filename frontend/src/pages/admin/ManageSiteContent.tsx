@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { siteContentAPI } from '../../services/api';
 import { getStoredUser } from '../../utils/auth';
@@ -6,21 +6,23 @@ import { useSiteContent } from '../../contexts/SiteContentContext';
 import { DEFAULT_READINGS_URL } from '../../data/defaultSiteContent';
 import ImageUploadField from '../../components/admin/ImageUploadField';
 import type { SiteContent, SiteContentCard } from '../../types';
+import AdminHeader from '../../components/admin/AdminHeader';
 
 const inputClass =
-  'w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors';
-const labelClass = 'block text-sm font-semibold text-gray-700 mb-2';
+  'w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors';
+const labelClass = 'block text-sm font-semibold text-ink mb-2';
 
 function Field({ label, value, onChange, textarea }: {
   label: string; value: string; onChange: (v: string) => void; textarea?: boolean;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className={labelClass}>{label}</label>
+      <label htmlFor={id} className={labelClass}>{label}</label>
       {textarea ? (
-        <textarea rows={3} className={`${inputClass} resize-none`} value={value} onChange={(e) => onChange(e.target.value)} />
+        <textarea id={id} rows={3} className={`${inputClass} resize-none`} value={value} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <input className={inputClass} value={value} onChange={(e) => onChange(e.target.value)} />
+        <input id={id} className={inputClass} value={value} onChange={(e) => onChange(e.target.value)} />
       )}
     </div>
   );
@@ -28,8 +30,8 @@ function Field({ label, value, onChange, textarea }: {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
-      <legend className="text-lg font-bold text-gray-900 px-2">{title}</legend>
+    <fieldset className="bg-white rounded-2xl shadow-card border border-line p-6">
+      <legend className="text-lg font-bold text-ink px-2">{title}</legend>
       <div className="space-y-5 mt-2">{children}</div>
     </fieldset>
   );
@@ -39,8 +41,8 @@ function CardEditor({ label, card, onChange }: {
   label: string; card: SiteContentCard; onChange: (c: SiteContentCard) => void;
 }) {
   return (
-    <div className="border border-gray-200 rounded-lg p-4 bg-gray-50/60 space-y-4">
-      <p className="text-sm font-bold text-gray-800">{label}</p>
+    <div className="border border-line rounded-lg p-4 bg-ivory-2/60/60 space-y-4">
+      <p className="text-sm font-bold text-ink">{label}</p>
       <div className="grid md:grid-cols-2 gap-4">
         <Field label="Eyebrow" value={card.eyebrow} onChange={(v) => onChange({ ...card, eyebrow: v })} />
         <Field label="Title" value={card.title} onChange={(v) => onChange({ ...card, title: v })} />
@@ -63,7 +65,7 @@ function ListEditor({ label, items, onChange, addLabel }: {
       <div className="space-y-2">
         {items.map((item, i) => (
           <div key={i} className="flex gap-2">
-            <input className={inputClass} value={item}
+            <input className={inputClass} value={item} aria-label={`${label} ${i + 1}`}
               onChange={(e) => onChange(items.map((it, idx) => (idx === i ? e.target.value : it)))} />
             <button type="button" onClick={() => onChange(items.filter((_, idx) => idx !== i))}
               className="px-3 text-sm font-medium text-red-600 hover:text-red-800">Remove</button>
@@ -71,7 +73,7 @@ function ListEditor({ label, items, onChange, addLabel }: {
         ))}
       </div>
       <button type="button" onClick={() => onChange([...items, ''])}
-        className="mt-2 text-sm font-medium text-blue-600 hover:text-blue-800">+ {addLabel}</button>
+        className="mt-2 text-sm font-medium text-primary-600 hover:text-primary-800">+ {addLabel}</button>
     </div>
   );
 }
@@ -132,29 +134,11 @@ export default function ManageSiteContent() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
-      <header className="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Site Content</h1>
-              <p className="text-sm text-gray-500">Editorial copy for the Home & About pages</p>
-            </div>
-            <button
-              onClick={() => navigate('/admin/dashboard')}
-              className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              Back to Dashboard
-            </button>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-ivory text-ink">
+      <AdminHeader narrow title="Site content" description="Editorial copy for the Home & About pages" />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 text-sm text-blue-800">
+        <div className="lit-soft-panel border border-primary-200 rounded-lg p-4 mb-6 text-sm text-primary-800">
           Tip: use tokens <code>{'{name}'}</code>, <code>{'{city}'}</code>, <code>{'{diocese}'}</code>,{' '}
           <code>{'{tagline}'}</code>, <code>{'{patronName}'}</code>, <code>{'{patronDescriptor}'}</code> in any
           field — they are replaced with the live Parish Settings values when the page renders.
@@ -199,7 +183,7 @@ export default function ManageSiteContent() {
               <label className={labelClass}>What to expect at Mass</label>
               <div className="space-y-3">
                 {visit.expect.map((item, i) => (
-                  <div key={i} className="flex gap-2 items-start border border-gray-200 rounded-lg p-3 bg-gray-50/60">
+                  <div key={i} className="flex gap-2 items-start border border-line rounded-lg p-3 bg-ivory-2/60/60">
                     <div className="flex-1 space-y-2">
                       <input className={inputClass} placeholder="Title" aria-label={`Point ${i + 1} title`} value={item.title}
                         onChange={(e) => setVisit({ expect: visit.expect.map((it, idx) => idx === i ? { ...it, title: e.target.value } : it) })} />
@@ -212,14 +196,14 @@ export default function ManageSiteContent() {
                   </div>
                 ))}
               </div>
-              <button type="button" className="mt-2 text-sm font-medium text-blue-600 hover:text-blue-800"
+              <button type="button" className="mt-2 text-sm font-medium text-primary-600 hover:text-primary-800"
                 onClick={() => setVisit({ expect: [...visit.expect, { title: '', body: '' }] })}>+ Add a point</button>
             </div>
             <Field label="Joining the parish" textarea value={visit.joining} onChange={(v) => setVisit({ joining: v })} />
           </Section>
 
           <Section title="Safeguarding page (/safeguarding)">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-ink-soft">
               Use your diocese&rsquo;s own safeguarding contacts and policy. Any contact left blank is hidden; the page then
               points people to the parish office.
             </p>
@@ -257,7 +241,7 @@ export default function ManageSiteContent() {
               <label className={labelClass}>Pastoral Team</label>
               <div className="space-y-3">
                 {about.pastoralTeam.map((member, i) => (
-                  <div key={i} className="flex gap-2 items-start border border-gray-200 rounded-lg p-3 bg-gray-50/60">
+                  <div key={i} className="flex gap-2 items-start border border-line rounded-lg p-3 bg-ivory-2/60/60">
                     <div className="flex-1 space-y-3">
                       <div className="grid md:grid-cols-2 gap-3">
                         <input className={inputClass} placeholder="Name (e.g. Fr. John Doe)" value={member.name || ''}
@@ -275,7 +259,7 @@ export default function ManageSiteContent() {
                   </div>
                 ))}
               </div>
-              <button type="button" className="mt-2 text-sm font-medium text-blue-600 hover:text-blue-800"
+              <button type="button" className="mt-2 text-sm font-medium text-primary-600 hover:text-primary-800"
                 onClick={() => setAbout({ pastoralTeam: [...about.pastoralTeam, { name: '', role: '', description: '', image: '' }] })}>+ Add team member</button>
             </div>
             <Field label="Get in Touch" textarea value={about.getInTouch} onChange={(v) => setAbout({ getInTouch: v })} />
@@ -297,12 +281,12 @@ export default function ManageSiteContent() {
             </div>
           </Section>
 
-          <div className="flex items-center justify-end gap-4 sticky bottom-0 bg-gradient-to-t from-gray-50 to-transparent py-4">
-            {saved && <span className="text-sm font-medium text-green-700">Saved ✓</span>}
+          <div className="flex items-center justify-end gap-4 sticky bottom-0 bg-gradient-to-t from-ivory via-ivory/90 to-transparent py-4">
+            <span role="status" className="text-sm font-medium text-primary-700">{saved ? 'Saved ✓' : ''}</span>
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg hover:from-blue-700 hover:to-blue-800 shadow-md hover:shadow-lg transition-all disabled:opacity-50"
+              className="px-6 py-2.5 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 shadow-sm transition-all disabled:opacity-50"
             >
               {saving ? 'Saving…' : 'Save Site Content'}
             </button>

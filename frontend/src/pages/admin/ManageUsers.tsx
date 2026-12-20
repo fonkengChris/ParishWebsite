@@ -14,6 +14,7 @@ import {
 } from '../../utils/permissions';
 import type { UserWithDetails } from '../../services/api';
 import PasswordInput from '../../components/PasswordInput';
+import AdminHeader from '../../components/admin/AdminHeader';
 
 const RESOURCE_LABELS: Record<Resource, string> = {
   Announcements: 'Announcements',
@@ -264,23 +265,7 @@ export default function ManageUsers() {
   return (
     <div className="min-h-screen bg-ivory text-ink">
       {/* Header */}
-      <header className="border-b border-line bg-ivory/95 backdrop-blur sticky top-0 z-50">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap gap-3 justify-between items-center">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-700">Administration</p>
-            <h1 className="font-serif text-2xl sm:text-3xl text-ink">Users &amp; access</h1>
-          </div>
-          <button
-            onClick={() => navigate('/admin/dashboard')}
-            className={`inline-flex items-center px-4 py-2 text-sm font-semibold text-ink-soft border border-line rounded-full hover:text-ink hover:bg-ivory-2 transition-colors ${focusRing}`}
-          >
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Dashboard
-          </button>
-        </div>
-      </header>
+      <AdminHeader narrow title="Users & access" description="Staff accounts, roles and permissions" />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6 flex flex-col sm:flex-row sm:items-start gap-4">
@@ -297,7 +282,7 @@ export default function ManageUsers() {
           {!creating && (
             <button
               onClick={startCreating}
-              className={`shrink-0 self-start px-4 py-2 text-sm font-semibold rounded-full bg-primary-600 text-white hover:bg-primary-700 transition-colors ${focusRing}`}
+              className={`shrink-0 self-start px-4 py-2 text-sm font-semibold rounded-lg bg-primary-600 text-white hover:bg-primary-700 transition-colors ${focusRing}`}
             >
               New account
             </button>
@@ -389,13 +374,13 @@ export default function ManageUsers() {
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-5">
-              <button type="button" onClick={() => setCreating(false)} className={`px-3.5 py-1.5 text-sm font-semibold rounded-full text-ink-soft hover:text-ink ${focusRing}`}>
+              <button type="button" onClick={() => setCreating(false)} className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg text-ink-soft hover:text-ink ${focusRing}`}>
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving || (!newAccount.username.trim() && !newAccount.email.trim())}
-                className={`px-3.5 py-1.5 text-sm font-semibold rounded-full bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 ${focusRing}`}
+                className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 ${focusRing}`}
               >
                 Create account
               </button>
@@ -487,7 +472,7 @@ export default function ManageUsers() {
                         onClick={() => startEditingRole(u)}
                         disabled={locked}
                         title={locked ? lockedReason : 'Change role'}
-                        className={`px-3.5 py-1.5 text-sm font-semibold rounded-full border border-line text-ink hover:bg-ivory-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${focusRing}`}
+                        className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg border border-line text-ink hover:bg-ivory-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${focusRing}`}
                       >
                         Change role
                       </button>
@@ -495,7 +480,7 @@ export default function ManageUsers() {
                         onClick={() => startEditingAccess(u)}
                         disabled={locked || fullAccess}
                         title={locked ? lockedReason : fullAccess ? 'Admins and parish priests always have full access' : 'Grant or revoke individual areas'}
-                        className={`px-3.5 py-1.5 text-sm font-semibold rounded-full bg-primary-600 text-white hover:bg-primary-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
+                        className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg bg-primary-600 text-white hover:bg-primary-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
                       >
                         Edit access
                       </button>
@@ -503,7 +488,7 @@ export default function ManageUsers() {
                         onClick={() => startResetting(u)}
                         disabled={locked}
                         title={locked ? (isCurrentUser ? 'Use Change Password in your menu' : lockedReason) : 'Set a new temporary password'}
-                        className={`px-3.5 py-1.5 text-sm font-semibold rounded-full border border-line text-ink hover:bg-ivory-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${focusRing}`}
+                        className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg border border-line text-ink hover:bg-ivory-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${focusRing}`}
                       >
                         Reset password
                       </button>
@@ -511,7 +496,7 @@ export default function ManageUsers() {
                         onClick={() => handleDelete(u, name)}
                         disabled={locked || saving}
                         title={locked ? lockedReason : 'Delete this account'}
-                        className={`px-3.5 py-1.5 text-sm font-semibold rounded-full border border-red-200 text-red-700 hover:bg-red-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${focusRing}`}
+                        className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg border border-red-200 text-red-700 hover:bg-red-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${focusRing}`}
                       >
                         Delete
                       </button>
@@ -544,13 +529,13 @@ export default function ManageUsers() {
                       </div>
                       <div className="flex flex-wrap items-center gap-2 mt-3">
                         <p className="text-xs text-ink-soft mr-auto">They will be signed out everywhere.</p>
-                        <button onClick={closeEditors} className={`px-3.5 py-1.5 text-sm font-semibold rounded-full text-ink-soft hover:text-ink ${focusRing}`}>
+                        <button onClick={closeEditors} className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg text-ink-soft hover:text-ink ${focusRing}`}>
                           Cancel
                         </button>
                         <button
                           onClick={() => handleReset(u, name)}
                           disabled={saving || !resetPassword}
-                          className={`px-3.5 py-1.5 text-sm font-semibold rounded-full bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 ${focusRing}`}
+                          className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 ${focusRing}`}
                         >
                           Reset password
                         </button>
@@ -579,14 +564,14 @@ export default function ManageUsers() {
                       <div className="flex gap-2 ml-auto">
                         <button
                           onClick={closeEditors}
-                          className={`px-3.5 py-1.5 text-sm font-semibold rounded-full text-ink-soft hover:text-ink ${focusRing}`}
+                          className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg text-ink-soft hover:text-ink ${focusRing}`}
                         >
                           Cancel
                         </button>
                         <button
                           onClick={() => handleRoleChange(u._id)}
                           disabled={saving || editingRole === u.role}
-                          className={`px-3.5 py-1.5 text-sm font-semibold rounded-full bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 ${focusRing}`}
+                          className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 ${focusRing}`}
                         >
                           Save role
                         </button>
@@ -643,14 +628,14 @@ export default function ManageUsers() {
                         </p>
                         <button
                           onClick={closeEditors}
-                          className={`px-3.5 py-1.5 text-sm font-semibold rounded-full text-ink-soft hover:text-ink ${focusRing}`}
+                          className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg text-ink-soft hover:text-ink ${focusRing}`}
                         >
                           Cancel
                         </button>
                         <button
                           onClick={() => handleAccessSave(u)}
                           disabled={saving}
-                          className={`px-3.5 py-1.5 text-sm font-semibold rounded-full bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 ${focusRing}`}
+                          className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 ${focusRing}`}
                         >
                           Save access
                         </button>

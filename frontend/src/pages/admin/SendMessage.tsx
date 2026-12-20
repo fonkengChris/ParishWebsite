@@ -9,6 +9,7 @@ import type {
   NotificationServiceStatus,
 } from '../../services/api';
 import type { Parishioner } from '../../types';
+import AdminHeader from '../../components/admin/AdminHeader';
 
 interface ParishionerRecipient {
   id: string;
@@ -214,48 +215,25 @@ export default function SendMessage() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+    <div className="min-h-screen bg-ivory text-ink">
       {/* Header */}
-      <header className="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-lg flex items-center justify-center">
-                <span className="text-white text-xl">✉️</span>
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Send Message</h1>
-                <p className="text-sm text-gray-500">Email or WhatsApp your parishioners</p>
-              </div>
-            </div>
-            <button
-              onClick={() => navigate('/admin/dashboard')}
-              className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors duration-200"
-            >
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              Back to Dashboard
-            </button>
-          </div>
-        </div>
-      </header>
+      <AdminHeader title="Send message" description="Email or WhatsApp your parishioners" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Service status badges */}
         {status && (
           <div className="flex flex-wrap items-center gap-3 mb-6">
-            <span className="text-sm font-medium text-gray-600">Channels:</span>
+            <span className="text-sm font-medium text-ink-soft">Channels:</span>
             <span
               className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${
-                status.available.email ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'
+                status.available.email ? 'bg-primary-100 text-primary-800' : 'bg-ivory-2 text-ink-soft'
               }`}
             >
               Email {status.available.email ? 'ready' : 'not configured'}
             </span>
             <span
               className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${
-                status.available.sms ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'
+                status.available.sms ? 'bg-primary-100 text-primary-800' : 'bg-ivory-2 text-ink-soft'
               }`}
             >
               WhatsApp {status.available.sms ? 'ready' : 'not configured'}
@@ -264,21 +242,21 @@ export default function SendMessage() {
         )}
 
         {loading ? (
-          <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-12 text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-600"></div>
-            <p className="mt-4 text-gray-600 font-medium">Loading…</p>
+          <div className="bg-white rounded-2xl shadow-card border border-line p-12 text-center">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+            <p className="mt-4 text-ink-soft font-medium">Loading…</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Compose form */}
             <form onSubmit={handleSend} className="lg:col-span-2 space-y-6">
-              <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6 space-y-6">
-                <h2 className="text-xl font-bold text-gray-900">Compose</h2>
+              <div className="bg-white rounded-2xl shadow-card border border-line p-6 space-y-6">
+                <h2 className="font-serif text-xl font-semibold text-ink">Compose</h2>
 
                 {/* Channel */}
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Channel</label>
-                  <div className="inline-flex rounded-lg border border-gray-300 overflow-hidden">
+                  <label htmlFor="sendmessage-channel-classname-subjectrequired-subjec" className="block text-sm font-semibold text-ink mb-2">Channel</label>
+                  <div className="inline-flex rounded-lg border border-line overflow-hidden">
                     {(['email', 'sms', 'both'] as NotificationChannel[]).map((opt) => (
                       <button
                         key={opt}
@@ -286,8 +264,8 @@ export default function SendMessage() {
                         onClick={() => setType(opt)}
                         className={`px-4 py-2 text-sm font-medium transition-colors ${
                           type === opt
-                            ? 'bg-gradient-to-r from-cyan-600 to-cyan-700 text-white'
-                            : 'bg-white text-gray-700 hover:bg-gray-50'
+                            ? 'bg-primary-600 text-white'
+                            : 'bg-white text-ink hover:bg-ivory-2/60'
                         }`}
                       >
                         {opt === 'email' ? 'Email' : opt === 'sms' ? 'WhatsApp' : 'Both'}
@@ -299,14 +277,15 @@ export default function SendMessage() {
                 {/* Subject (email only) */}
                 {subjectRequired && (
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label className="block text-sm font-semibold text-ink mb-2">
                       Subject <span className="text-red-500">*</span>
                     </label>
                     <input
+                  id="sendmessage-channel-classname-subjectrequired-subjec"
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-colors"
+                      className="w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors"
                       placeholder="Email subject line"
                     />
                     {missingSubject && (
@@ -317,28 +296,29 @@ export default function SendMessage() {
 
                 {/* Message */}
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label htmlFor="sendmessage-message" className="block text-sm font-semibold text-ink mb-2">
                     Message <span className="text-red-500">*</span>
                   </label>
                   <textarea
+                  id="sendmessage-message"
                     required
                     rows={7}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-colors resize-none"
+                    className="w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors resize-none"
                     placeholder="Write your message to parishioners…"
                   />
                 </div>
               </div>
 
               {/* Recipients */}
-              <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6 space-y-5">
+              <div className="bg-white rounded-2xl shadow-card border border-line p-6 space-y-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-bold text-gray-900">Recipients</h2>
-                  <span className="text-sm text-gray-500">
+                  <h2 className="font-serif text-xl font-semibold text-ink">Recipients</h2>
+                  <span className="text-sm text-ink-soft">
                     {validRecipients.length} valid
                     {skippedCount > 0 && (
-                      <span className="text-amber-600">
+                      <span className="text-primary-600">
                         {' '}· {skippedCount} skipped ({channelNeedsPhone(type) && channelNeedsEmail(type)
                           ? 'no email/phone'
                           : channelNeedsPhone(type)
@@ -355,12 +335,12 @@ export default function SendMessage() {
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-colors mb-3"
+                    className="w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors mb-3"
                     placeholder="Search parishioners by name, email, or phone"
                   />
-                  <div className="max-h-64 overflow-y-auto border border-gray-200 rounded-lg divide-y divide-gray-100">
+                  <div className="max-h-64 overflow-y-auto border border-line rounded-lg divide-y divide-line">
                     {filteredParishioners.length === 0 ? (
-                      <p className="p-4 text-sm text-gray-500 text-center">No parishioners found.</p>
+                      <p className="p-4 text-sm text-ink-soft text-center">No parishioners found.</p>
                     ) : (
                       filteredParishioners.map((p) => {
                         const missingForChannel =
@@ -369,24 +349,24 @@ export default function SendMessage() {
                         return (
                           <label
                             key={p.id}
-                            className="flex items-center px-4 py-2.5 hover:bg-gray-50 cursor-pointer"
+                            className="flex items-center px-4 py-2.5 hover:bg-ivory-2/60 cursor-pointer"
                           >
                             <input
                               type="checkbox"
                               checked={selectedIds.has(p.id)}
                               onChange={() => toggleSelected(p.id)}
-                              className="w-4 h-4 text-cyan-600 border-gray-300 rounded focus:ring-cyan-500"
+                              className="w-4 h-4 text-primary-600 border-line rounded focus:ring-primary-500"
                             />
                             <span className="ml-3 flex-1 min-w-0">
-                              <span className="block text-sm font-medium text-gray-900 truncate">
+                              <span className="block text-sm font-medium text-ink truncate">
                                 {p.name}
                               </span>
-                              <span className="block text-xs text-gray-500 truncate">
+                              <span className="block text-xs text-ink-soft truncate">
                                 {p.email || 'no email'} · {p.phone || 'no phone'}
                               </span>
                             </span>
                             {missingForChannel && selectedIds.has(p.id) && (
-                              <span className="ml-2 inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+                              <span className="ml-2 inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-primary-100 text-primary-800">
                                 skipped
                               </span>
                             )}
@@ -399,7 +379,7 @@ export default function SendMessage() {
 
                 {/* Manual recipients */}
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-semibold text-ink mb-2">
                     Add a recipient manually
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
@@ -407,27 +387,27 @@ export default function SendMessage() {
                       type="text"
                       value={manualDraft.name}
                       onChange={(e) => setManualDraft({ ...manualDraft, name: e.target.value })}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-colors text-sm"
+                      className="px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors text-sm"
                       placeholder="Name (optional)"
                     />
                     <input
                       type="email"
                       value={manualDraft.email}
                       onChange={(e) => setManualDraft({ ...manualDraft, email: e.target.value })}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-colors text-sm"
+                      className="px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors text-sm"
                       placeholder="Email"
                     />
                     <input
                       type="tel"
                       value={manualDraft.phone}
                       onChange={(e) => setManualDraft({ ...manualDraft, phone: e.target.value })}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-colors text-sm"
+                      className="px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors text-sm"
                       placeholder="Phone (e.g. +237…)"
                     />
                     <button
                       type="button"
                       onClick={addManualRecipient}
-                      className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-cyan-600 to-cyan-700 rounded-lg hover:from-cyan-700 hover:to-cyan-800 transition-colors"
+                      className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 transition-colors"
                     >
                       Add
                     </button>
@@ -438,7 +418,7 @@ export default function SendMessage() {
                       {manualRecipients.map((r) => (
                         <li
                           key={r.id}
-                          className="flex items-center justify-between px-3 py-2 bg-gray-50 rounded-lg text-sm"
+                          className="flex items-center justify-between px-3 py-2 bg-ivory-2/60 rounded-lg text-sm"
                         >
                           <span className="min-w-0 truncate">
                             {r.name ? `${r.name} · ` : ''}
@@ -461,14 +441,14 @@ export default function SendMessage() {
               {/* Send bar */}
               <div className="flex items-center justify-end gap-3">
                 {validRecipients.length === 0 && chosenRecipients.length > 0 && (
-                  <p className="text-sm text-amber-600">
+                  <p className="text-sm text-primary-600">
                     No recipients have the contact info this channel needs.
                   </p>
                 )}
                 <button
                   type="submit"
                   disabled={!canSend}
-                  className="px-6 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-cyan-600 to-cyan-700 rounded-lg hover:from-cyan-700 hover:to-cyan-800 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-6 py-2.5 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {sending ? 'Sending…' : `Send to ${validRecipients.length}`}
                 </button>
@@ -477,39 +457,39 @@ export default function SendMessage() {
 
             {/* History */}
             <div className="lg:col-span-1">
-              <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">Recent sends</h2>
+              <div className="bg-white rounded-2xl shadow-card border border-line p-6">
+                <h2 className="font-serif text-xl font-semibold text-ink mb-4">Recent sends</h2>
                 {history.length === 0 ? (
-                  <p className="text-sm text-gray-500">No messages sent yet.</p>
+                  <p className="text-sm text-ink-soft">No messages sent yet.</p>
                 ) : (
                   <ul className="space-y-3">
                     {history.map((n) => (
-                      <li key={n._id} className="border border-gray-100 rounded-lg p-3">
+                      <li key={n._id} className="border border-line rounded-lg p-3">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                          <span className="text-xs font-medium text-ink-soft uppercase tracking-wide">
                             {n.type === 'sms' ? 'WhatsApp' : n.type === 'both' ? 'Email + WhatsApp' : 'Email'}
                           </span>
                           <span
                             className={`inline-flex px-2 py-0.5 text-xs font-semibold rounded-full ${
                               n.status === 'sent'
-                                ? 'bg-green-100 text-green-800'
+                                ? 'bg-primary-100 text-primary-800'
                                 : n.status === 'partially_sent'
-                                ? 'bg-amber-100 text-amber-800'
+                                ? 'bg-primary-100 text-primary-800'
                                 : n.status === 'failed'
                                 ? 'bg-red-100 text-red-800'
-                                : 'bg-gray-100 text-gray-700'
+                                : 'bg-ivory-2 text-ink-soft ring-1 ring-inset ring-line'
                             }`}
                           >
                             {n.status.replace('_', ' ')}
                           </span>
                         </div>
                         {n.subject && (
-                          <p className="text-sm font-semibold text-gray-900 truncate">{n.subject}</p>
+                          <p className="text-sm font-semibold text-ink truncate">{n.subject}</p>
                         )}
-                        <p className="text-xs text-gray-500 truncate">
+                        <p className="text-xs text-ink-soft truncate">
                           {n.recipient?.name || n.recipient?.email || n.recipient?.phone || 'Unknown'}
                         </p>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-xs text-ink-soft mt-1">
                           {new Date(n.createdAt).toLocaleString()}
                         </p>
                       </li>

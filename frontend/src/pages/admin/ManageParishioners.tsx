@@ -4,6 +4,7 @@ import { missionStationsAPI, parishionersAPI } from '../../services/api';
 import { getStoredUser } from '../../utils/auth';
 import { can } from '../../utils/permissions';
 import type { MissionStation, Parishioner } from '../../types';
+import AdminHeader from '../../components/admin/AdminHeader';
 
 // The parish register: records the office keeps. Most parishioners never have an account.
 
@@ -96,8 +97,8 @@ const focusRing =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory';
 const fieldClass = `w-full text-sm bg-white border border-line rounded-lg px-3 py-2 ${focusRing}`;
 const labelClass = 'block text-sm font-semibold text-ink mb-1';
-const primaryBtn = `px-4 py-2 text-sm font-semibold rounded-full bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 transition-colors ${focusRing}`;
-const quietBtn = `px-3.5 py-1.5 text-sm font-semibold rounded-full border border-line text-ink hover:bg-ivory-2 transition-colors ${focusRing}`;
+const primaryBtn = `px-4 py-2 text-sm font-semibold rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 transition-colors ${focusRing}`;
+const quietBtn = `px-3.5 py-1.5 text-sm font-semibold rounded-lg border border-line text-ink hover:bg-ivory-2 transition-colors ${focusRing}`;
 
 export default function ManageParishioners() {
   const navigate = useNavigate();
@@ -213,23 +214,7 @@ export default function ManageParishioners() {
 
   return (
     <div className="min-h-screen bg-ivory text-ink">
-      <header className="border-b border-line bg-ivory/95 backdrop-blur sticky top-0 z-50">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap gap-3 justify-between items-center">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-700">Administration</p>
-            <h1 className="font-serif text-2xl sm:text-3xl text-ink">Parish register</h1>
-          </div>
-          <button
-            onClick={() => navigate('/admin/dashboard')}
-            className={`inline-flex items-center px-4 py-2 text-sm font-semibold text-ink-soft border border-line rounded-full hover:text-ink hover:bg-ivory-2 transition-colors ${focusRing}`}
-          >
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Dashboard
-          </button>
-        </div>
-      </header>
+      <AdminHeader narrow title="Parish register" description="Parishioner records, contacts and sacraments" />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6 flex flex-col sm:flex-row sm:items-start gap-4">
@@ -332,7 +317,7 @@ export default function ManageParishioners() {
             </label>
 
             <div className="flex justify-end gap-2 mt-6">
-              <button type="button" onClick={() => setEditing(null)} className={`px-3.5 py-1.5 text-sm font-semibold rounded-full text-ink-soft hover:text-ink ${focusRing}`}>
+              <button type="button" onClick={() => setEditing(null)} className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg text-ink-soft hover:text-ink ${focusRing}`}>
                 Cancel
               </button>
               <button type="submit" disabled={saving} className={primaryBtn}>
@@ -406,7 +391,7 @@ export default function ManageParishioners() {
                     <button onClick={() => startEdit(p)} className={quietBtn}>Edit</button>
                     <button
                       onClick={() => handleDelete(p)}
-                      className={`px-3.5 py-1.5 text-sm font-semibold rounded-full border border-red-200 text-red-700 hover:bg-red-50 transition-colors ${focusRing}`}
+                      className={`px-3.5 py-1.5 text-sm font-semibold rounded-lg border border-red-200 text-red-700 hover:bg-red-50 transition-colors ${focusRing}`}
                     >
                       Remove
                     </button>
