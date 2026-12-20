@@ -182,8 +182,8 @@ app shell only. `/api` is never cached, so parish data stays live.
   Announcements, Events, Prayers, Sermons, Mass schedule, Mission stations, Apostolates,
   Sacraments, Formation (Parish services), Gallery, Liturgical colours, Parish settings, Site
   content, Donations, Send message, Users and Parish register — every admin page. Pages with a
-  max-w-5xl column use `<AdminHeader narrow>`. **Still in the old style:** the chat assistant
-  panel (`components/Chatbot.tsx`). Never fall
+  max-w-5xl column use `<AdminHeader narrow>`. The chat assistant panel
+  (`components/Chatbot.tsx`) is in the new style too, so nothing is left in the old one. Never fall
   back to an outside placeholder-image service: hide an image that fails to load.
 
 ## Accounts vs the parish register
