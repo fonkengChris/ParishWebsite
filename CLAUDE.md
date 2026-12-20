@@ -169,9 +169,11 @@ app shell only. `/api` is never cached, so parish data stays live.
 - **Inner pages** build on `components/ui/` (`PageHeader`, `Disclosure`, `LiturgyText` for
   English/Latin texts, `FilterChips`, `Loading`/`EmptyState`, class strings in `styles.ts`).
   Migrated: the Worship pages (Mass schedule, Confession, Benediction, Order of the Mass —
-  structure in `data/orderOfMass.ts` — Prayers, Sermons). **Not yet migrated:** Announcements,
-  Events, Contact, Privacy, Donations, the account pages and `pages/admin/*`; when touching one,
-  migrate it to the tokens/fonts above and these components.
+  structure in `data/orderOfMass.ts` — Prayers, Sermons) and Parish Life (Announcements and
+  their detail page, Events — with "Add to calendar" via `utils/ics.ts` — and Apostolates).
+  **Not yet migrated:** Contact, Privacy, Donations, the account pages and `pages/admin/*`;
+  when touching one, migrate it to the tokens/fonts above and these components. Never fall
+  back to an outside placeholder-image service: hide an image that fails to load.
 
 ## Accounts vs the parish register
 

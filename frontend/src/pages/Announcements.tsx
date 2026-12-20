@@ -1,106 +1,86 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
-import LazyImage from '../components/LazyImage';
+import PageHeader from '../components/ui/PageHeader';
+import { EmptyState, Loading } from '../components/ui/States';
+import { card, focusRing, smallEyebrow } from '../components/ui/styles';
 import { announcementsAPI } from '../services/api';
 import { cache, CACHE_KEYS } from '../utils/cache';
 import type { Announcement } from '../types';
 
+/** Notices (Admin → Announcements), newest first; each opens to its own page. */
+const noticeDate = (d: string) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+function Thumb({ src }: { src: string }) {
+  const [ok, setOk] = useState(true);
+  if (!ok) return null;
+  return <img src={src} alt="" loading="lazy" onError={() => setOk(false)} className="w-full sm:w-44 h-40 sm:h-auto object-cover flex-shrink-0" />;
+}
+
 export default function Announcements() {
-  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [notices, setNotices] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchAnnouncements = async () => {
-      try {
-        // Check cache first
-        const cachedData = cache.get<Announcement[]>(CACHE_KEYS.ANNOUNCEMENTS);
-        if (cachedData) {
-          setAnnouncements(cachedData);
-          setLoading(false);
-          return;
-        }
-
-        // Fetch from API
-        const data = await announcementsAPI.getAll();
-        setAnnouncements(data);
-        
-        // Cache the result (5 minutes)
+    const cached = cache.get<Announcement[]>(CACHE_KEYS.ANNOUNCEMENTS);
+    if (cached) {
+      setNotices(cached);
+      setLoading(false);
+      return;
+    }
+    announcementsAPI
+      .getAll()
+      .then((data) => {
+        setNotices(data);
         cache.set(CACHE_KEYS.ANNOUNCEMENTS, data, 5 * 60 * 1000);
-      } catch (error) {
-        console.error('Error fetching announcements:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchAnnouncements();
+      })
+      .catch((error) => console.error('Error fetching announcements:', error))
+      .finally(() => setLoading(false));
   }, []);
+
+  const sorted = useMemo(() => [...notices].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [notices]);
 
   return (
     <Layout>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-12 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4 text-gray-900">News & Announcements</h1>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">Stay informed about parish news and events</p>
-        </div>
+      <PageHeader eyebrow="Parish life" title="Announcements" intro="Notices and news from the parish." />
 
-        {loading ? (
-          <div className="text-center py-20">
-            <div className="inline-flex flex-col items-center">
-              <div className="animate-spin rounded-full h-14 w-14 border-4 border-primary-200 border-t-primary-600 mb-4"></div>
-              <p className="text-gray-500 text-lg font-medium">Loading announcements...</p>
-            </div>
-          </div>
-        ) : announcements.length === 0 ? (
-          <div className="text-center py-20 bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl border-2 border-gray-200">
-            <div className="text-6xl mb-4">📭</div>
-            <p className="text-gray-600 text-lg font-medium">No announcements at this time.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {announcements.map((announcement) => (
-              <Link
-                key={announcement._id}
-                to={`/announcements/${announcement._id}`}
-                className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 group"
-              >
-                {announcement.image && (
-                  <div className="relative overflow-hidden h-56">
-                    <LazyImage
-                      src={announcement.image}
-                      alt={announcement.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400x300?text=Image+Not+Available';
-                      }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent"></div>
-                  </div>
-                )}
-                <div className="p-6">
-                  <h2 className="text-xl font-bold mb-3 text-gray-900 group-hover:text-primary-600 transition-colors line-clamp-2">{announcement.title}</h2>
-                  <p className="text-gray-600 text-sm mb-4 line-clamp-4 leading-relaxed">
-                    {announcement.content}
-                  </p>
-                  <div className="flex justify-between items-center pt-4 border-t border-gray-100">
-                    <p className="text-primary-600 text-xs font-semibold">
-                      {new Date(announcement.date).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric'
-                      })}
-                    </p>
-                    <span className="text-primary-600 text-sm font-semibold group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
-                      Read More <span>→</span>
-                    </span>
-                  </div>
-                </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <div className="max-w-4xl">
+          {loading ? (
+            <Loading label="Loading announcements…" />
+          ) : sorted.length === 0 ? (
+            <EmptyState title="No notices this week">
+              Please check back soon, or see{' '}
+              <Link to="/events" className="font-semibold text-primary-800 hover:underline underline-offset-2">
+                what&rsquo;s coming up
               </Link>
-            ))}
-          </div>
-        )}
+              .
+            </EmptyState>
+          ) : (
+            <ul className="space-y-4">
+              {sorted.map((n) => (
+                <li key={n._id}>
+                  <Link to={`/announcements/${n._id}`} className={`group flex flex-col sm:flex-row overflow-hidden ${card} hover:border-primary-600 ${focusRing}`}>
+                    {n.image && <Thumb src={n.image} />}
+                    <span className="block p-5 sm:p-6 min-w-0">
+                      <span className={`block ${smallEyebrow}`}>
+                        <time dateTime={n.date}>{noticeDate(n.date)}</time>
+                      </span>
+                      <span className="mt-1.5 block font-serif font-semibold text-xl sm:text-2xl text-ink leading-snug group-hover:text-primary-800">
+                        {n.title}
+                      </span>
+                      <span className="mt-2 block text-ink-soft leading-relaxed line-clamp-2">{n.content}</span>
+                      <span className="mt-3 block text-sm font-semibold text-primary-800">
+                        Read the notice <span aria-hidden="true">→</span>
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </Layout>
   );
 }
-

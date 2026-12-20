@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
+import PageHeader from '../components/ui/PageHeader';
+import { EmptyState, Loading } from '../components/ui/States';
 import { apostolatesAPI } from '../services/api';
 import { useParish } from '../contexts/ParishContext';
 import type { Apostolate, MeetingSchedule } from '../types';
@@ -29,35 +31,19 @@ export default function ParishLife() {
 
   return (
     <Layout>
-      {/* Header */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 text-center">
-        <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700 mb-3">
-          Parish Life
-        </p>
-        <h1 className="font-serif font-medium text-ink leading-[1.05] tracking-tight text-[2.5rem] sm:text-6xl mb-5">
-          Our Apostolates
-        </h1>
-        <p className="text-ink-soft text-lg max-w-2xl mx-auto leading-relaxed">
-          {parish.name} is kept alive by its groups and apostolates — communities of prayer,
-          service, and fellowship. Find one that speaks to you, and see when they gather.
-        </p>
-      </section>
+      <PageHeader
+        eyebrow="Parish life"
+        title="Apostolates"
+        intro={`${parish.name} is kept alive by its groups and apostolates: communities of prayer, service and fellowship. Find one that speaks to you, and see when they gather.`}
+      />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         {loading ? (
-          <div className="text-center py-20">
-            <div className="inline-flex flex-col items-center">
-              <div className="animate-spin rounded-full h-14 w-14 border-4 border-primary-200 border-t-primary-600 mb-4"></div>
-              <p className="text-ink-soft text-lg font-medium">Loading apostolates…</p>
-            </div>
-          </div>
+          <Loading label="Loading apostolates…" />
         ) : apostolates.length === 0 ? (
-          <div className="text-center py-20 bg-ivory-2 rounded-3xl border border-line">
-            <p className="text-4xl text-gold mb-4" aria-hidden="true">✝</p>
-            <p className="text-ink-soft text-lg font-medium">
-              No apostolates are listed at this time. Please check back soon.
-            </p>
-          </div>
+          <EmptyState title="Apostolates will be listed here soon">
+            In the meantime, ask at the parish office about the groups that meet in the parish.
+          </EmptyState>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {apostolates.map((apostolate) => (

@@ -1,220 +1,237 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
-import LazyImage from '../components/LazyImage';
+import PageHeader from '../components/ui/PageHeader';
+import { EmptyState, Loading } from '../components/ui/States';
+import { card, focusRing, h2, smallEyebrow, textLink } from '../components/ui/styles';
+import { useParish } from '../contexts/ParishContext';
 import { eventsAPI } from '../services/api';
 import { cache, CACHE_KEYS } from '../utils/cache';
+import { downloadEvent } from '../utils/ics';
 import { useResourceHashScroll } from '../utils/resourceHashScroll';
 import type { Event } from '../types';
 
+/**
+ * Events (Admin → Events): what's coming up, by month, and what has happened. An event is
+ * "coming up" until its end (or start) date has passed. Each can open to its full description
+ * and be added to the visitor's own calendar.
+ */
+const startOfToday = () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+const time = (d: Date) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+/** "Thursday, December 24 · 5:00 PM – 7:00 PM", or "December 26 – December 28" for several days. */
+function when(e: Event) {
+  const start = new Date(e.startDate);
+  const end = e.endDate ? new Date(e.endDate) : null;
+  if (end && !sameDay(start, end)) {
+    const opts: Intl.DateTimeFormatOptions = { month: 'long', day: 'numeric' };
+    return `${start.toLocaleDateString('en-US', opts)} – ${end.toLocaleDateString('en-US', { ...opts, year: start.getFullYear() !== end.getFullYear() ? 'numeric' : undefined })}`;
+  }
+  const day = start.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  return `${day} · ${time(start)}${end && end.getTime() !== start.getTime() ? ` – ${time(end)}` : ''}`;
+}
+
+function EventItem({ event, past, parishName, place }: { event: Event; past?: boolean; parishName: string; place: string }) {
+  const [open, setOpen] = useState(() => window.location.hash === `#resource-${event._id}`);
+  const [imageOk, setImageOk] = useState(true);
+  const start = new Date(event.startDate);
+  const long = (event.description ?? '').length > 220;
+  const action = `inline-flex items-center gap-2 text-sm font-semibold text-primary-800 hover:underline underline-offset-2 rounded ${focusRing}`;
+
+  return (
+    <li id={`resource-${event._id}`} className={`${card} overflow-hidden scroll-mt-28 ${past ? 'opacity-90' : ''}`}>
+      <article aria-labelledby={`event-${event._id}`} className="flex flex-col sm:flex-row">
+        <div className={`flex sm:flex-col items-center sm:items-start gap-3 sm:gap-0 sm:w-28 flex-shrink-0 px-5 py-4 sm:py-5 ${past ? 'bg-ivory-2' : 'lit-soft-panel !rounded-none !border-0'} text-primary-900`}>
+          <span className="font-serif font-semibold text-3xl sm:text-4xl leading-none">{start.getDate()}</span>
+          <span className="text-[0.62rem] tracking-[0.16em] uppercase font-bold">
+            {start.toLocaleDateString('en-US', { month: 'short' })}
+            <span className="sm:block"> {start.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+          </span>
+        </div>
+        <div className="flex-1 min-w-0 p-5 sm:p-6">
+          {event.isSeasonalService && <p className={smallEyebrow}>Special service</p>}
+          <h3 id={`event-${event._id}`} className="font-serif font-semibold text-xl sm:text-2xl text-ink leading-snug">
+            {event.title}
+          </h3>
+          <p className="mt-1.5 text-sm text-ink-soft">
+            {when(event)}
+            {event.location && ` · ${event.location}`}
+          </p>
+          {event.description && (
+            <p id={`event-text-${event._id}`} className={`mt-3 text-ink leading-relaxed whitespace-pre-line max-w-[64ch] ${long && !open ? 'line-clamp-3' : ''}`}>
+              {event.description}
+            </p>
+          )}
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+            {long && (
+              <button type="button" aria-expanded={open} aria-controls={`event-text-${event._id}`} onClick={() => setOpen(!open)} className={action}>
+                {open ? 'Show less' : 'Read more'}
+              </button>
+            )}
+            {!past && (
+              <button
+                type="button"
+                aria-label={`Add ${event.title} to your calendar`}
+                onClick={() => downloadEvent(event, parishName, place)}
+                className={action}
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <rect x="4" y="5.5" width="16" height="15" rx="2" />
+                  <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M12 13v5M9.5 15.5h5" />
+                </svg>
+                Add to calendar
+              </button>
+            )}
+          </div>
+        </div>
+        {event.image && imageOk && (
+          <img
+            src={event.image}
+            alt=""
+            loading="lazy"
+            onError={() => setImageOk(false)}
+            className="sm:w-48 h-44 sm:h-auto object-cover flex-shrink-0 order-first sm:order-none"
+          />
+        )}
+      </article>
+    </li>
+  );
+}
+
 export default function Events() {
+  const { parish } = useParish();
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const [pastShown, setPastShown] = useState(6);
 
   useEffect(() => {
-    const fetchEvents = async () => {
-      try {
-        // Check cache first
-        const cachedData = cache.get<Event[]>(CACHE_KEYS.EVENTS);
-        if (cachedData) {
-          setEvents(cachedData);
-          setLoading(false);
-          return;
-        }
-
-        // Fetch from API
-        const data = await eventsAPI.getAll();
+    const cached = cache.get<Event[]>(CACHE_KEYS.EVENTS);
+    if (cached) {
+      setEvents(cached);
+      setLoading(false);
+      return;
+    }
+    eventsAPI
+      .getAll()
+      .then((data) => {
         setEvents(data);
-        
-        // Cache the result (5 minutes)
         cache.set(CACHE_KEYS.EVENTS, data, 5 * 60 * 1000);
-      } catch (error) {
-        console.error('Error fetching events:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchEvents();
+      })
+      .catch((error) => console.error('Error fetching events:', error))
+      .finally(() => setLoading(false));
   }, []);
 
   useResourceHashScroll(loading);
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit'
+  const { upcoming, past } = useMemo(() => {
+    const today = startOfToday().getTime();
+    const ends = (e: Event) => new Date(e.endDate || e.startDate).getTime();
+    const byStart = (a: Event, b: Event) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+    return {
+      upcoming: events.filter((e) => ends(e) >= today).sort(byStart),
+      past: events.filter((e) => ends(e) < today).sort((a, b) => byStart(b, a)),
+    };
+  }, [events]);
+
+  // Upcoming events under month headings
+  const months = useMemo(() => {
+    const groups = new Map<string, Event[]>();
+    upcoming.forEach((e) => {
+      const key = new Date(e.startDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      groups.set(key, [...(groups.get(key) ?? []), e]);
     });
-  };
+    return [...groups.entries()];
+  }, [upcoming]);
 
-  const formatDateRange = (startDate: string, endDate?: string) => {
-    const start = new Date(startDate);
-    const end = endDate ? new Date(endDate) : null;
-    
-    if (end && start.toDateString() !== end.toDateString()) {
-      return `${start.toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric'
-      })} - ${end.toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric'
-      })}`;
-    }
-    
-    return formatDate(startDate);
-  };
+  // A link to a past event further down the list should still find it
+  useEffect(() => {
+    const id = window.location.hash.replace('#resource-', '');
+    const i = past.findIndex((e) => e._id === id);
+    if (i >= pastShown) setPastShown(i + 1);
+  }, [past, pastShown]);
 
-  // Filter upcoming events (events with startDate >= today)
-  const upcomingEvents = events.filter(event => {
-    const eventDate = new Date(event.startDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return eventDate >= today;
-  });
-
-  // Filter past events
-  const pastEvents = events.filter(event => {
-    const eventDate = new Date(event.startDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return eventDate < today;
-  });
+  const place = [parish.name, parish.city].filter(Boolean).join(', ');
 
   return (
     <Layout>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-12 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4 text-gray-900">Upcoming Events</h1>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-            Join us for special celebrations, gatherings, and community events
-          </p>
+      <PageHeader eyebrow="Parish life" title="Events" intro="Celebrations, gatherings and special services in the parish." />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 grid lg:grid-cols-[1fr_18rem] gap-10 lg:gap-14 items-start">
+        <div className="min-w-0 space-y-14">
+          {loading ? (
+            <Loading label="Loading events…" />
+          ) : upcoming.length === 0 ? (
+            <EmptyState title="No events are planned just now">Please check back soon, or see the latest notices.</EmptyState>
+          ) : (
+            months.map(([month, list]) => (
+              <section key={month} aria-labelledby={`m-${month.replace(/\s/g, '-')}`}>
+                <h2 id={`m-${month.replace(/\s/g, '-')}`} className={h2}>
+                  {month}
+                </h2>
+                <ul className="mt-5 space-y-4">
+                  {list.map((e) => (
+                    <EventItem key={e._id} event={e} parishName={parish.name} place={place} />
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+
+          {!loading && past.length > 0 && (
+            <section aria-labelledby="past-heading">
+              <h2 id="past-heading" className="font-serif font-medium text-ink text-2xl md:text-3xl">
+                Past events
+              </h2>
+              <ul className="mt-5 space-y-4">
+                {past.slice(0, pastShown).map((e) => (
+                  <EventItem key={e._id} event={e} past parishName={parish.name} place={place} />
+                ))}
+              </ul>
+              {past.length > pastShown && (
+                <button
+                  type="button"
+                  onClick={() => setPastShown((n) => n + 6)}
+                  className={`mt-5 px-5 py-2.5 rounded-full border border-line bg-white text-sm font-semibold text-ink hover:border-primary-600 ${focusRing}`}
+                >
+                  Show more past events
+                </button>
+              )}
+            </section>
+          )}
         </div>
 
-        {loading ? (
-          <div className="text-center py-20">
-            <div className="inline-flex flex-col items-center">
-              <div className="animate-spin rounded-full h-14 w-14 border-4 border-primary-200 border-t-primary-600 mb-4"></div>
-              <p className="text-gray-500 text-lg font-medium">Loading events...</p>
-            </div>
+        <aside className="lg:sticky lg:top-28 space-y-4">
+          <div className={`${card} p-6`}>
+            <p className={smallEyebrow}>Also</p>
+            <ul className="mt-3 divide-y divide-line">
+              {[
+                { to: '/announcements', label: 'Notices' },
+                { to: '/mass-schedule', label: 'Mass schedule' },
+                { to: '/calendar', label: 'Feasts & seasons' },
+                { to: '/parish-life', label: 'Apostolates & groups' },
+              ].map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className={`block py-2.5 font-serif text-lg text-ink hover:text-primary-800 rounded ${focusRing}`}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        ) : events.length === 0 ? (
-          <div className="text-center py-20 bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl border-2 border-gray-200">
-            <div className="text-6xl mb-4">📅</div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">No Events Scheduled</h2>
-            <p className="text-gray-600 text-lg">Check back soon for upcoming parish events.</p>
-          </div>
-        ) : (
-          <>
-            {/* Upcoming Events */}
-            {upcomingEvents.length > 0 && (
-              <div className="mb-12">
-                <h2 className="text-3xl font-bold mb-6 text-gray-900">Upcoming Events</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {upcomingEvents.map((event) => (
-                    <div
-                      key={event._id}
-                      id={`resource-${event._id}`}
-                      className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 group scroll-mt-24"
-                    >
-                      {event.image && (
-                        <div className="relative overflow-hidden h-56">
-                          <LazyImage
-                            src={event.image}
-                            alt={event.title}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400x300?text=Event+Image';
-                            }}
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent"></div>
-                        </div>
-                      )}
-                      <div className="p-6">
-                        <h2 className="text-xl font-bold mb-3 text-gray-900 group-hover:text-primary-600 transition-colors line-clamp-2">
-                          {event.title}
-                        </h2>
-                        <p className="text-gray-600 text-sm mb-4 line-clamp-3 leading-relaxed">
-                          {event.description}
-                        </p>
-                        <div className="space-y-2 pt-4 border-t border-gray-100">
-                          <div className="flex items-start gap-2">
-                            <span className="text-primary-600 text-sm font-semibold">📅</span>
-                            <p className="text-primary-600 text-xs font-semibold flex-1">
-                              {formatDateRange(event.startDate, event.endDate)}
-                            </p>
-                          </div>
-                          {event.location && (
-                            <div className="flex items-start gap-2">
-                              <span className="text-primary-600 text-sm font-semibold">📍</span>
-                              <p className="text-gray-600 text-xs flex-1">{event.location}</p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Past Events */}
-            {pastEvents.length > 0 && (
-              <div>
-                <h2 className="text-3xl font-bold mb-6 text-gray-900">Past Events</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {pastEvents.map((event) => (
-                    <div
-                      key={event._id}
-                      id={`resource-${event._id}`}
-                      className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 group opacity-75 scroll-mt-24"
-                    >
-                      {event.image && (
-                        <div className="relative overflow-hidden h-56">
-                          <LazyImage
-                            src={event.image}
-                            alt={event.title}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400x300?text=Event+Image';
-                            }}
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent"></div>
-                        </div>
-                      )}
-                      <div className="p-6">
-                        <h2 className="text-xl font-bold mb-3 text-gray-900 group-hover:text-primary-600 transition-colors line-clamp-2">
-                          {event.title}
-                        </h2>
-                        <p className="text-gray-600 text-sm mb-4 line-clamp-3 leading-relaxed">
-                          {event.description}
-                        </p>
-                        <div className="space-y-2 pt-4 border-t border-gray-100">
-                          <div className="flex items-start gap-2">
-                            <span className="text-primary-600 text-sm font-semibold">📅</span>
-                            <p className="text-primary-600 text-xs font-semibold flex-1">
-                              {formatDateRange(event.startDate, event.endDate)}
-                            </p>
-                          </div>
-                          {event.location && (
-                            <div className="flex items-start gap-2">
-                              <span className="text-primary-600 text-sm font-semibold">📍</span>
-                              <p className="text-gray-600 text-xs flex-1">{event.location}</p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </>
-        )}
+          <p className="text-sm text-ink-soft px-1">
+            Organising something for the parish?{' '}
+            <Link to="/contact" className={textLink}>
+              Tell the office
+            </Link>
+            .
+          </p>
+        </aside>
       </div>
     </Layout>
   );
 }
-
