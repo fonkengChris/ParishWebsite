@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { sacramentsAPI } from '../../services/api';
 import { getStoredUser } from '../../utils/auth';
 import type { Sacrament } from '../../types';
+import AdminHeader from '../../components/admin/AdminHeader';
 
 const emptyForm = {
   name: '',
@@ -102,41 +103,18 @@ export default function ManageSacraments() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+    <div className="min-h-screen bg-ivory text-ink">
       {/* Header */}
-      <header className="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-600 rounded-lg flex items-center justify-center">
-                <span className="text-white text-xl">✝</span>
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Manage Sacraments</h1>
-                <p className="text-sm text-gray-500">Set how each sacrament is offered at your parish</p>
-              </div>
-            </div>
-            <button
-              onClick={() => navigate('/admin/dashboard')}
-              className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors duration-200"
-            >
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              Back to Dashboard
-            </button>
-          </div>
-        </div>
-      </header>
+      <AdminHeader title="Sacraments" description="Set how each sacrament is offered at your parish" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Action Bar */}
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">
+            <h2 className="font-serif text-xl font-semibold text-ink">
               {showForm ? (editing ? 'Edit Sacrament' : 'Create New Sacrament') : 'All Sacraments'}
             </h2>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-ink-soft mt-1">
               {sacraments.length} {sacraments.length === 1 ? 'sacrament' : 'sacraments'} total
             </p>
           </div>
@@ -147,7 +125,7 @@ export default function ManageSacraments() {
                 setEditing(null);
                 setFormData(emptyForm);
               }}
-              className="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-amber-600 to-amber-700 rounded-lg hover:from-amber-700 hover:to-amber-800 shadow-md hover:shadow-lg transition-all duration-200"
+              className="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 shadow-sm transition-all duration-200"
             >
               <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -159,17 +137,17 @@ export default function ManageSacraments() {
 
         {/* Form */}
         {showForm && (
-          <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6 mb-6">
+          <div className="bg-white rounded-2xl shadow-card border border-line p-6 mb-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="font-serif text-xl font-semibold text-ink">
                 {editing ? 'Edit Sacrament' : 'Create New Sacrament'}
               </h2>
-              <button
+              <button aria-label="Close the form"
                 onClick={() => {
                   setShowForm(false);
                   setEditing(null);
                 }}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
+                className="text-ink-soft hover:text-ink-soft transition-colors"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -180,93 +158,98 @@ export default function ManageSacraments() {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <div className="md:col-span-3">
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label htmlFor="sacraments-name" className="block text-sm font-semibold text-ink mb-2">
                     Name <span className="text-red-500">*</span>
                   </label>
                   <input
+                  id="sacraments-name"
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors"
                     placeholder="e.g. Baptism"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Order</label>
+                  <label htmlFor="sacraments-order" className="block text-sm font-semibold text-ink mb-2">Order</label>
                   <input
+                  id="sacraments-order"
                     type="number"
                     value={formData.order}
                     onChange={(e) => setFormData({ ...formData, order: Number(e.target.value) })}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors"
                     placeholder="0"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
+                <label htmlFor="sacraments-description" className="block text-sm font-semibold text-ink mb-2">Description</label>
                 <textarea
+                  id="sacraments-description"
                   rows={2}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors resize-none"
+                  className="w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors resize-none"
                   placeholder="A short description of the sacrament"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Availability</label>
+                <label htmlFor="sacraments-availability" className="block text-sm font-semibold text-ink mb-2">Availability</label>
                 <textarea
+                  id="sacraments-availability"
                   rows={3}
                   value={formData.availability}
                   onChange={(e) => setFormData({ ...formData, availability: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors resize-none"
+                  className="w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors resize-none"
                   placeholder="When and how this sacrament is offered at your parish"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Procedure / How to prepare</label>
+                <label htmlFor="sacraments-procedure-how-to-prepare" className="block text-sm font-semibold text-ink mb-2">Procedure / How to prepare</label>
                 <textarea
+                  id="sacraments-procedure-how-to-prepare"
                   rows={6}
                   value={formData.procedure}
                   onChange={(e) => setFormData({ ...formData, procedure: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors resize-none"
+                  className="w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors resize-none"
                   placeholder="One step per line — each line is shown as a separate bullet on the public page."
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-ink-soft mt-1">
                   Put each requirement or step on its own line.
                 </p>
               </div>
 
-              <div className="flex items-center p-4 bg-gray-50 rounded-lg">
+              <div className="flex items-center p-4 bg-ivory-2/60 rounded-lg">
                 <input
                   type="checkbox"
                   id="isActive"
                   checked={formData.isActive}
                   onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                  className="w-4 h-4 text-amber-600 border-gray-300 rounded focus:ring-amber-500"
+                  className="w-4 h-4 text-primary-600 border-line rounded focus:ring-primary-500"
                 />
-                <label htmlFor="isActive" className="ml-3 text-sm font-medium text-gray-700">
+                <label htmlFor="isActive" className="ml-3 text-sm font-medium text-ink">
                   Active (visible to visitors)
                 </label>
               </div>
 
-              <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+              <div className="flex justify-end space-x-3 pt-4 border-t border-line">
                 <button
                   type="button"
                   onClick={() => {
                     setShowForm(false);
                     setEditing(null);
                   }}
-                  className="px-6 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors duration-200"
+                  className="px-6 py-2.5 text-sm font-medium text-ink bg-white border border-line rounded-lg hover:bg-ivory-2/60 transition-colors duration-200"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-amber-600 to-amber-700 rounded-lg hover:from-amber-700 hover:to-amber-800 shadow-md hover:shadow-lg transition-all duration-200"
+                  className="px-6 py-2.5 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 shadow-sm transition-all duration-200"
                 >
                   {editing ? 'Update Sacrament' : 'Create Sacrament'}
                 </button>
@@ -277,16 +260,16 @@ export default function ManageSacraments() {
 
         {/* Content */}
         {loading ? (
-          <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-12 text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600"></div>
-            <p className="mt-4 text-gray-600 font-medium">Loading sacraments...</p>
+          <div className="bg-white rounded-2xl shadow-card border border-line p-12 text-center">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+            <p className="mt-4 text-ink-soft font-medium">Loading sacraments...</p>
           </div>
         ) : sacraments.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-12 text-center">
-            <div className="mx-auto h-12 w-12 flex items-center justify-center text-4xl text-amber-500">✝</div>
-            <h3 className="mt-4 text-lg font-medium text-gray-900">No sacraments found</h3>
-            <p className="mt-2 text-sm text-gray-500">
-              Add sacraments here, or run <code className="px-1 bg-gray-100 rounded">npm run seed-sacraments</code> to load a starter set.
+          <div className="bg-white rounded-2xl shadow-card border border-line p-12 text-center">
+            <div className="mx-auto h-12 w-12 flex items-center justify-center text-4xl text-gold" aria-hidden="true">✝</div>
+            <h3 className="mt-4 text-lg font-medium text-ink">No sacraments found</h3>
+            <p className="mt-2 text-sm text-ink-soft">
+              Add sacraments here, or run <code className="px-1 bg-ivory-2 rounded">npm run seed-sacraments</code> to load a starter set.
             </p>
             <button
               onClick={() => {
@@ -294,7 +277,7 @@ export default function ManageSacraments() {
                 setEditing(null);
                 setFormData(emptyForm);
               }}
-              className="mt-6 inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-amber-600 to-amber-700 rounded-lg hover:from-amber-700 hover:to-amber-800 shadow-md hover:shadow-lg transition-all duration-200"
+              className="mt-6 inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 shadow-sm transition-all duration-200"
             >
               <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -303,39 +286,39 @@ export default function ManageSacraments() {
             </button>
           </div>
         ) : (
-          <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-card border border-line overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
+              <table className="min-w-full divide-y divide-line">
+                <thead className="bg-ivory-2/60">
                   <tr>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-ink uppercase tracking-wider">
                       Order
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-ink uppercase tracking-wider">
                       Name
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-ink uppercase tracking-wider">
                       Availability
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-ink uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-6 py-4 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-right text-xs font-semibold text-ink uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-white divide-y divide-line">
                   {sacraments.map((sacrament) => (
-                    <tr key={sacrament._id} className="hover:bg-gray-50 transition-colors">
+                    <tr key={sacrament._id} className="hover:bg-ivory-2/60 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-600">{sacrament.order ?? 0}</div>
+                        <div className="text-sm text-ink-soft">{sacrament.order ?? 0}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-semibold text-gray-900">{sacrament.name}</div>
+                        <div className="text-sm font-semibold text-ink">{sacrament.name}</div>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="text-sm text-gray-600 max-w-md truncate">
+                        <div className="text-sm text-ink-soft max-w-md truncate">
                           {sacrament.availability || '-'}
                         </div>
                       </td>
@@ -343,8 +326,8 @@ export default function ManageSacraments() {
                         <span
                           className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${
                             sacrament.isActive
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-gray-100 text-gray-800'
+                              ? 'bg-primary-100 text-primary-800'
+                              : 'bg-ivory-2 text-ink-soft ring-1 ring-inset ring-line'
                           }`}
                         >
                           {sacrament.isActive ? 'Active' : 'Inactive'}
@@ -354,7 +337,7 @@ export default function ManageSacraments() {
                         <div className="flex justify-end space-x-3">
                           <button
                             onClick={() => handleEdit(sacrament)}
-                            className="text-amber-600 hover:text-amber-900 transition-colors font-medium"
+                            className="text-primary-600 hover:text-primary-900 transition-colors font-medium"
                           >
                             Edit
                           </button>

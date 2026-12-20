@@ -179,8 +179,10 @@ app shell only. `/api` is never cached, so parish data stays live.
 - **Admin pages** use `components/admin/AdminHeader.tsx` ("Administration" + title, back to the
   Dashboard) and the same tokens; labels are tied to their fields and icon-only buttons are
   named. Migrated: Dashboard (grouped tiles with SVG icons, counts, today's colour card),
-  Announcements, Events, Prayers, Sermons, plus Users and Parish register. **Not yet
-  migrated:** the other `pages/admin/*`; when touching one, migrate it the same way. Never fall
+  Announcements, Events, Prayers, Sermons, Mass schedule, Mission stations, Apostolates,
+  Sacraments, Formation (Parish services), Gallery, Liturgical colours, plus Users and Parish
+  register. **Not yet migrated:** Parish settings, Site content, Donations, Send message; when
+  touching one, migrate it the same way. Never fall
   back to an outside placeholder-image service: hide an image that fails to load.
 
 ## Accounts vs the parish register

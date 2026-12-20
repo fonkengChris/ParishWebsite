@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { apostolatesAPI } from '../../services/api';
 import { getStoredUser } from '../../utils/auth';
 import type { Apostolate, MeetingSchedule } from '../../types';
+import AdminHeader from '../../components/admin/AdminHeader';
 
 interface ApostolateForm {
   name: string;
@@ -145,41 +146,18 @@ export default function ManageApostolates() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+    <div className="min-h-screen bg-ivory text-ink">
       {/* Header */}
-      <header className="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center">
-                <span className="text-white text-xl">👥</span>
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Manage Apostolates</h1>
-                <p className="text-sm text-gray-500">Organize parish apostolates and their meeting schedules</p>
-              </div>
-            </div>
-            <button
-              onClick={() => navigate('/admin/dashboard')}
-              className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors duration-200"
-            >
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              Back to Dashboard
-            </button>
-          </div>
-        </div>
-      </header>
+      <AdminHeader title="Apostolates" description="Organize parish apostolates and their meeting schedules" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Action Bar */}
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">
+            <h2 className="font-serif text-xl font-semibold text-ink">
               {showForm ? (editing ? 'Edit Apostolate' : 'Create New Apostolate') : 'All Apostolates'}
             </h2>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-ink-soft mt-1">
               {apostolates.length} {apostolates.length === 1 ? 'apostolate' : 'apostolates'} total
             </p>
           </div>
@@ -190,7 +168,7 @@ export default function ManageApostolates() {
                 setEditing(null);
                 setFormData(emptyForm);
               }}
-              className="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-green-600 to-green-700 rounded-lg hover:from-green-700 hover:to-green-800 shadow-md hover:shadow-lg transition-all duration-200"
+              className="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 shadow-sm transition-all duration-200"
             >
               <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -202,17 +180,17 @@ export default function ManageApostolates() {
 
         {/* Form */}
         {showForm && (
-          <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6 mb-6">
+          <div className="bg-white rounded-2xl shadow-card border border-line p-6 mb-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="font-serif text-xl font-semibold text-ink">
                 {editing ? 'Edit Apostolate' : 'Create New Apostolate'}
               </h2>
-              <button
+              <button aria-label="Close the form"
                 onClick={() => {
                   setShowForm(false);
                   setEditing(null);
                 }}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
+                className="text-ink-soft hover:text-ink-soft transition-colors"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -222,29 +200,31 @@ export default function ManageApostolates() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label htmlFor="apostolates-name" className="block text-sm font-semibold text-ink mb-2">
                   Name <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="apostolates-name"
                   type="text"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors"
+                  className="w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors"
                   placeholder="Apostolate name"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label htmlFor="apostolates-description" className="block text-sm font-semibold text-ink mb-2">
                   Description <span className="text-red-500">*</span>
                 </label>
                 <textarea
+                  id="apostolates-description"
                   required
                   rows={5}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors resize-none"
+                  className="w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors resize-none"
                   placeholder="Describe the apostolate — you can include the leader and contact details here."
                 />
               </div>
@@ -252,11 +232,11 @@ export default function ManageApostolates() {
               {/* Meeting schedules */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-semibold text-gray-700">Meeting Schedules</label>
+                  <label htmlFor="apostolates-meeting-schedules-add-schedule-add-one-r" className="block text-sm font-semibold text-ink">Meeting Schedules</label>
                   <button
                     type="button"
                     onClick={addSchedule}
-                    className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-colors"
+                    className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-primary-700 lit-soft-panel border border-primary-200 rounded-lg hover:bg-primary-100 transition-colors"
                   >
                     <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -264,39 +244,42 @@ export default function ManageApostolates() {
                     Add schedule
                   </button>
                 </div>
-                <p className="text-xs text-gray-500 mb-3">
+                <p className="text-xs text-ink-soft mb-3">
                   Add one row per meeting time. Leave all fields blank to skip.
                 </p>
                 <div className="space-y-3">
                   {formData.meetingSchedules.map((schedule, index) => (
-                    <div key={index} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end p-3 bg-gray-50 rounded-lg">
+                    <div key={index} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end p-3 bg-ivory-2/60 rounded-lg">
                       <div className="md:col-span-4">
-                        <label className="block text-xs font-medium text-gray-600 mb-1">Day</label>
+                        <label className="block text-xs font-medium text-ink-soft mb-1">Day</label>
                         <input
+                  id="apostolates-meeting-schedules-add-schedule-add-one-r"
                           type="text"
                           value={schedule.day || ''}
                           onChange={(e) => handleScheduleChange(index, 'day', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors"
+                          className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors"
                           placeholder="e.g. Every Thursday"
                         />
                       </div>
                       <div className="md:col-span-3">
-                        <label className="block text-xs font-medium text-gray-600 mb-1">Time</label>
+                        <label htmlFor="apostolates-time" className="block text-xs font-medium text-ink-soft mb-1">Time</label>
                         <input
+                  id="apostolates-time"
                           type="text"
                           value={schedule.time || ''}
                           onChange={(e) => handleScheduleChange(index, 'time', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors"
+                          className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors"
                           placeholder="e.g. 5:00 PM"
                         />
                       </div>
                       <div className="md:col-span-4">
-                        <label className="block text-xs font-medium text-gray-600 mb-1">Location</label>
+                        <label htmlFor="apostolates-location" className="block text-xs font-medium text-ink-soft mb-1">Location</label>
                         <input
+                  id="apostolates-location"
                           type="text"
                           value={schedule.location || ''}
                           onChange={(e) => handleScheduleChange(index, 'location', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors"
+                          className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors"
                           placeholder="e.g. Parish Hall"
                         />
                       </div>
@@ -317,43 +300,44 @@ export default function ManageApostolates() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Photo URL</label>
+                <label htmlFor="apostolates-photo-url" className="block text-sm font-semibold text-ink mb-2">Photo URL</label>
                 <input
+                  id="apostolates-photo-url"
                   type="url"
                   value={formData.photo}
                   onChange={(e) => setFormData({ ...formData, photo: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors"
+                  className="w-full px-4 py-2.5 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-600 transition-colors"
                   placeholder="https://example.com/photo.jpg"
                 />
               </div>
 
-              <div className="flex items-center p-4 bg-gray-50 rounded-lg">
+              <div className="flex items-center p-4 bg-ivory-2/60 rounded-lg">
                 <input
                   type="checkbox"
                   id="isActive"
                   checked={formData.isActive}
                   onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                  className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                  className="w-4 h-4 text-primary-600 border-line rounded focus:ring-primary-500"
                 />
-                <label htmlFor="isActive" className="ml-3 text-sm font-medium text-gray-700">
+                <label htmlFor="isActive" className="ml-3 text-sm font-medium text-ink">
                   Active (visible to visitors)
                 </label>
               </div>
 
-              <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+              <div className="flex justify-end space-x-3 pt-4 border-t border-line">
                 <button
                   type="button"
                   onClick={() => {
                     setShowForm(false);
                     setEditing(null);
                   }}
-                  className="px-6 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors duration-200"
+                  className="px-6 py-2.5 text-sm font-medium text-ink bg-white border border-line rounded-lg hover:bg-ivory-2/60 transition-colors duration-200"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-green-600 to-green-700 rounded-lg hover:from-green-700 hover:to-green-800 shadow-md hover:shadow-lg transition-all duration-200"
+                  className="px-6 py-2.5 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 shadow-sm transition-all duration-200"
                 >
                   {editing ? 'Update Apostolate' : 'Create Apostolate'}
                 </button>
@@ -364,24 +348,24 @@ export default function ManageApostolates() {
 
         {/* Content */}
         {loading ? (
-          <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-12 text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
-            <p className="mt-4 text-gray-600 font-medium">Loading apostolates...</p>
+          <div className="bg-white rounded-2xl shadow-card border border-line p-12 text-center">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+            <p className="mt-4 text-ink-soft font-medium">Loading apostolates...</p>
           </div>
         ) : apostolates.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-12 text-center">
-            <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="bg-white rounded-2xl shadow-card border border-line p-12 text-center">
+            <svg className="mx-auto h-12 w-12 text-ink-soft" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
-            <h3 className="mt-4 text-lg font-medium text-gray-900">No apostolates found</h3>
-            <p className="mt-2 text-sm text-gray-500">Get started by creating a new apostolate.</p>
+            <h3 className="mt-4 text-lg font-medium text-ink">No apostolates found</h3>
+            <p className="mt-2 text-sm text-ink-soft">Get started by creating a new apostolate.</p>
             <button
               onClick={() => {
                 setShowForm(true);
                 setEditing(null);
                 setFormData(emptyForm);
               }}
-              className="mt-6 inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-green-600 to-green-700 rounded-lg hover:from-green-700 hover:to-green-800 shadow-md hover:shadow-lg transition-all duration-200"
+              className="mt-6 inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 shadow-sm transition-all duration-200"
             >
               <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -390,33 +374,33 @@ export default function ManageApostolates() {
             </button>
           </div>
         ) : (
-          <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-card border border-line overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
+              <table className="min-w-full divide-y divide-line">
+                <thead className="bg-ivory-2/60">
                   <tr>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-ink uppercase tracking-wider">
                       Name
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-ink uppercase tracking-wider">
                       Meeting Schedule
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-ink uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-6 py-4 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-right text-xs font-semibold text-ink uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-white divide-y divide-line">
                   {apostolates.map((apostolate) => (
-                    <tr key={apostolate._id} className="hover:bg-gray-50 transition-colors">
+                    <tr key={apostolate._id} className="hover:bg-ivory-2/60 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-semibold text-gray-900">{apostolate.name}</div>
+                        <div className="text-sm font-semibold text-ink">{apostolate.name}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-600">
+                        <div className="text-sm text-ink-soft">
                           {summariseSchedules(apostolate.meetingSchedules)}
                         </div>
                       </td>
@@ -424,8 +408,8 @@ export default function ManageApostolates() {
                         <span
                           className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${
                             apostolate.isActive
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-gray-100 text-gray-800'
+                              ? 'bg-primary-100 text-primary-800'
+                              : 'bg-ivory-2 text-ink-soft ring-1 ring-inset ring-line'
                           }`}
                         >
                           {apostolate.isActive ? 'Active' : 'Inactive'}
@@ -435,7 +419,7 @@ export default function ManageApostolates() {
                         <div className="flex justify-end space-x-3">
                           <button
                             onClick={() => handleEdit(apostolate)}
-                            className="text-green-600 hover:text-green-900 transition-colors font-medium"
+                            className="text-primary-600 hover:text-primary-900 transition-colors font-medium"
                           >
                             Edit
                           </button>
