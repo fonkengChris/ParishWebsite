@@ -83,3 +83,110 @@ export const confessionPrayers: Record<string, ConfessionPrayer> = {
   }
 };
 
+/** Questions for an examination of conscience, by commandment. */
+export interface ExaminationItem {
+  ordinal: string;
+  commandment: string;
+  questions: string[];
+}
+
+export const examinationOfConscience: ExaminationItem[] = [
+  {
+    ordinal: 'First',
+    commandment: 'I am the Lord your God; you shall not have strange gods before me.',
+    questions: [
+      'Have I put God first in my life?',
+      'Have I made idols of money, success, or other things?',
+      'Have I practiced superstition or consulted fortune tellers?',
+    ],
+  },
+  {
+    ordinal: 'Second',
+    commandment: 'You shall not take the name of the Lord your God in vain.',
+    questions: [
+      'Have I used God\'s name in vain or cursed?',
+      'Have I broken promises or vows made to God?',
+    ],
+  },
+  {
+    ordinal: 'Third',
+    commandment: 'Remember to keep holy the Lord\'s Day.',
+    questions: [
+      'Have I missed Mass on Sundays or Holy Days of Obligation without a serious reason?',
+      'Have I done unnecessary work on Sunday?',
+      'Have I set aside time for prayer and rest?',
+    ],
+  },
+  {
+    ordinal: 'Fourth',
+    commandment: 'Honor your father and your mother.',
+    questions: [
+      'Have I honored and respected my parents and those in authority?',
+      'Have I been disobedient or disrespectful?',
+      'Have I neglected my duties to my family?',
+    ],
+  },
+  {
+    ordinal: 'Fifth',
+    commandment: 'You shall not kill.',
+    questions: [
+      'Have I harmed others physically or emotionally?',
+      'Have I been angry, hateful, or held grudges?',
+      'Have I abused drugs or alcohol?',
+      'Have I had an abortion or encouraged someone to have one?',
+    ],
+  },
+  {
+    ordinal: 'Sixth',
+    commandment: 'You shall not commit adultery.',
+    questions: [
+      'Have I been faithful to my spouse in thought, word, and deed?',
+      'Have I engaged in sexual activity outside of marriage?',
+      'Have I viewed pornography or engaged in impure thoughts?',
+      'Have I respected the dignity of others and their bodies?',
+    ],
+  },
+  {
+    ordinal: 'Seventh',
+    commandment: 'You shall not steal.',
+    questions: [
+      'Have I stolen or damaged the property of others?',
+      'Have I cheated or been dishonest in business?',
+      'Have I paid my debts and fulfilled my obligations?',
+    ],
+  },
+  {
+    ordinal: 'Eighth',
+    commandment: 'You shall not bear false witness against your neighbor.',
+    questions: [
+      'Have I lied or deceived others?',
+      'Have I gossiped or spread rumors?',
+      'Have I damaged the reputation of others?',
+    ],
+  },
+  {
+    ordinal: 'Ninth',
+    commandment: 'You shall not covet your neighbor\'s wife.',
+    questions: [
+      'Have I had impure thoughts or desires?',
+      'Have I been envious of others\' relationships?',
+    ],
+  },
+  {
+    ordinal: 'Tenth',
+    commandment: 'You shall not covet your neighbor\'s goods.',
+    questions: [
+      'Have I been envious or jealous of what others have?',
+      'Have I been greedy or materialistic?',
+      'Have I been content with what God has given me?',
+    ],
+  },
+];
+
+/** Things worth knowing before you go. */
+export const confessionReminders: string[] = [
+  'You must confess all mortal sins in kind and number. If you are unsure whether a sin is mortal or venial, it is better to confess it.',
+  'The seal of confession is absolute. The priest is bound by the strictest secrecy and cannot reveal anything you confess, even under threat of death.',
+  'If you have been away from the sacrament for a long time, do not be afraid. The priest is there to help you, not to judge you.',
+  'It is recommended to go to confession at least once a year, but many Catholics go monthly or even weekly for spiritual growth.',
+];

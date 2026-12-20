@@ -1,0 +1,14 @@
+/**
+ * Shared class strings for the Communion × Sanctuary look, so inner pages match the
+ * rebuilt Home, header and footer without copying long class lists around.
+ */
+export const focusRing =
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory';
+
+export const eyebrow = 'text-xs tracking-[0.2em] uppercase font-bold text-primary-700';
+export const smallEyebrow = 'text-[0.66rem] tracking-[0.16em] uppercase font-bold text-primary-700';
+export const h2 = 'font-serif font-medium text-ink text-3xl md:text-[2.4rem] leading-tight';
+export const card = 'bg-white border border-line rounded-2xl';
+export const textLink = `font-semibold text-primary-800 hover:underline underline-offset-2 rounded ${focusRing}`;
+export const primaryButton = `inline-flex items-center justify-center px-6 py-3.5 rounded-full font-semibold text-white bg-primary-600 hover:bg-primary-700 ${focusRing}`;
+export const secondaryButton = `inline-flex items-center justify-center px-6 py-3.5 rounded-full font-semibold text-ink bg-white border border-line hover:border-primary-600 ${focusRing}`;

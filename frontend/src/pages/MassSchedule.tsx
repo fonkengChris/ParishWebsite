@@ -1,242 +1,194 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
-import { massScheduleAPI, missionStationsAPI } from '../services/api';
+import PageHeader from '../components/ui/PageHeader';
+import FilterChips from '../components/ui/FilterChips';
+import { EmptyState, Loading } from '../components/ui/States';
+import { card, focusRing, h2, smallEyebrow, textLink } from '../components/ui/styles';
+import { massScheduleAPI } from '../services/api';
+import { useParishSchedule, useUpcomingEvents } from '../hooks/useParishData';
+import { WEEK_DAYS, entryLabel, formatTime, parseTime, type WeekDay } from '../utils/schedule';
 import type { MassSchedule, MissionStation } from '../types';
-import { DAYS_OF_WEEK } from '../data/constants';
+
+/**
+ * Mass schedule (/mass-schedule?station=…): every active station's week, the parish church
+ * first, with Mass, Confession and Adoration in time order. The season's special services
+ * (Events marked "seasonal service") are listed below.
+ */
+const DAY: Record<WeekDay, string> = {
+  sunday: 'Sunday', monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday',
+  thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday',
+};
+// Sunday first: it's the day most people are looking for
+const ORDER: WeekDay[] = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+/** A description that only restates the type ("Confessions", "Vigil Mass") adds nothing. */
+const repeats = (description: string, what: string) => {
+  const norm = (s: string) => s.trim().toLowerCase().replace(/s$/, '').replace(/ mass$/, '');
+  return norm(description) === norm(what) || norm(description) === 'mass';
+};
+
+const stationOf = (s: MassSchedule) =>
+  typeof s.missionStation === 'object' && s.missionStation !== null ? s.missionStation._id : s.missionStation;
+
+function StationWeek({ station, entries, isChurch }: { station: MissionStation; entries: MassSchedule[]; isChurch: boolean }) {
+  const today = WEEK_DAYS[new Date().getDay()];
+  const days = ORDER.map((day) => ({
+    day,
+    items: entries
+      .filter((e) => e.dayOfWeek === day)
+      .sort((a, b) => (parseTime(a.time) ?? 0) - (parseTime(b.time) ?? 0)),
+  })).filter((d) => d.items.length > 0);
+
+  return (
+    <article aria-labelledby={`station-${station._id}`} className={`${card} overflow-hidden`}>
+      <header className={`px-6 py-5 ${isChurch ? 'bg-ink text-ivory' : 'bg-ivory-2 border-b border-line'}`}>
+        {isChurch && <p className="text-[0.62rem] tracking-[0.18em] uppercase font-bold text-gold">The parish church</p>}
+        <h2 id={`station-${station._id}`} className={`font-serif font-semibold text-2xl leading-snug ${isChurch ? 'mt-1' : 'text-ink'}`}>
+          {station.name}
+        </h2>
+        {station.location && <p className={`mt-1 text-sm ${isChurch ? 'text-stone-ivory/80' : 'text-ink-soft'}`}>{station.location}</p>}
+      </header>
+      <dl className="divide-y divide-line">
+        {days.map(({ day, items }) => (
+          <div key={day} className={`flex gap-4 px-6 py-4 ${day === today ? 'lit-soft-panel !rounded-none !border-0' : ''}`}>
+            <dt className="w-28 flex-shrink-0 font-semibold text-ink">
+              {DAY[day]}
+              {day === today && <span className="block text-[0.6rem] tracking-[0.14em] uppercase font-bold text-primary-700">Today</span>}
+            </dt>
+            <dd className="flex-1 min-w-0">
+              <ul className="space-y-1.5">
+                {items.map((e) => {
+                  const what = entryLabel(e);
+                  return (
+                    <li key={e._id} className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-serif text-lg text-ink">{formatTime(e.time)}</span>
+                      {what !== 'Mass' && (
+                        <span className={`text-sm font-semibold ${e.type === 'Mass' ? 'text-ink-soft' : 'text-primary-800'}`}>{what}</span>
+                      )}
+                      {e.description && !repeats(e.description, what) && (
+                        <span className="text-sm text-ink-soft">{e.description}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+  );
+}
 
 export default function MassSchedulePage() {
-  const [schedules, setSchedules] = useState<MassSchedule[]>([]);
-  const [missionStations, setMissionStations] = useState<MissionStation[]>([]);
-  const [selectedStation, setSelectedStation] = useState<string>('');
-  const [loading, setLoading] = useState(true);
+  const [params, setParams] = useSearchParams();
+  const { stations, church, loaded } = useParishSchedule();
+  const events = useUpcomingEvents();
+  const [schedules, setSchedules] = useState<MassSchedule[] | null>(null);
 
+  // Every station's entries (the shared hook only keeps the parish church's)
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [stationsData, schedulesData] = await Promise.all([
-          missionStationsAPI.getAll(),
-          massScheduleAPI.getAll(selectedStation || undefined),
-        ]);
-        setMissionStations(stationsData);
-        setSchedules(schedulesData);
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, [selectedStation]);
+    massScheduleAPI
+      .getAll()
+      .then(setSchedules)
+      .catch((error) => {
+        console.error('Error fetching the schedule:', error);
+        setSchedules([]);
+      });
+  }, []);
 
-  // Helper to get mission station info from schedule
-  const getStationInfo = (schedule: MassSchedule): { id: string; name: string } | null => {
-    if (typeof schedule.missionStation === 'object' && schedule.missionStation !== null) {
-      return {
-        id: schedule.missionStation._id,
-        name: schedule.missionStation.name,
-      };
-    }
-    return null;
-  };
+  const ordered = useMemo(() => {
+    const active = stations.filter((s) => s.isActive !== false);
+    return [...active].sort((a, b) =>
+      a._id === church?._id ? -1 : b._id === church?._id ? 1 : a.name.localeCompare(b.name)
+    );
+  }, [stations, church]);
 
-  // Group schedules by mission station
-  const stationMap = new Map<string, { name: string; schedules: MassSchedule[] }>();
-
-  schedules.forEach((schedule) => {
-    const stationInfo = getStationInfo(schedule);
-    if (stationInfo) {
-      if (!stationMap.has(stationInfo.id)) {
-        stationMap.set(stationInfo.id, { name: stationInfo.name, schedules: [] });
-      }
-      stationMap.get(stationInfo.id)!.schedules.push(schedule);
-    }
-  });
-
-  // Build cards data - one card per station
-  type StationCard = {
-    stationId: string;
-    stationName: string;
-    schedulesByDay: Array<{ day: typeof DAYS_OF_WEEK[number]; schedules: MassSchedule[] }>;
-  };
-
-  const stationCards = Array.from(stationMap.entries())
-    .map(([stationId, { name: stationName, schedules: stationSchedules }]): StationCard | null => {
-      // Filter by selected station if needed
-      if (selectedStation && stationId !== selectedStation) {
-        return null;
-      }
-
-      // Group schedules by day
-      const schedulesByDay = DAYS_OF_WEEK.map(day => ({
-        day: day as typeof DAYS_OF_WEEK[number],
-        schedules: stationSchedules.filter(s => s.dayOfWeek === day),
-      }));
-
-      return {
-        stationId,
-        stationName,
-        schedulesByDay,
-      };
-    })
-    .filter((item): item is StationCard =>
-      item !== null && item.schedulesByDay.some(d => d.schedules.length > 0)
-    )
-    .sort((a, b) => a.stationName.localeCompare(b.stationName));
+  const byStation = (id: string) => (schedules ?? []).filter((s) => s.isActive !== false && stationOf(s) === id);
+  const withTimes = ordered.filter((s) => byStation(s._id).length > 0);
+  const selected = params.get('station') ?? 'all';
+  const shown = selected === 'all' ? withTimes : withTimes.filter((s) => s._id === selected);
+  const seasonal = events.filter((e) => e.isSeasonalService).slice(0, 6);
 
   return (
     <Layout>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-10 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4 text-gray-900">Mass & Service Schedule</h1>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-            Mass times for all mission stations in our parish.
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Worship"
+        title="Mass schedule"
+        intro={
+          withTimes.length > 1
+            ? 'Mass, Confession and Adoration at the parish church and each of our mission stations.'
+            : 'Mass, Confession and Adoration through the week.'
+        }
+      >
+        {withTimes.length > 1 && (
+          <div className="mt-8">
+            <FilterChips
+              label="Show the schedule for"
+              value={selected}
+              onChange={(v) => setParams(v === 'all' ? {} : { station: v }, { replace: true })}
+              options={[{ value: 'all', label: 'All' }, ...withTimes.map((s) => ({ value: s._id, label: s.name }))]}
+            />
+          </div>
+        )}
+      </PageHeader>
 
-        {/* Filter by Mission Station */}
-        <div className="mb-10 max-w-md mx-auto">
-          <label htmlFor="station-filter" className="block text-sm font-semibold text-gray-700 mb-3">
-            Filter by Mission Station
-          </label>
-          <select
-            id="station-filter"
-            value={selectedStation}
-            onChange={(e) => setSelectedStation(e.target.value)}
-            className="w-full px-6 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-white shadow-md hover:shadow-lg transition-all font-medium"
-          >
-            <option value="">All Mission Stations</option>
-            {missionStations.map((station) => (
-              <option key={station._id} value={station._id}>
-                {station.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {loading ? (
-          <div className="text-center py-20">
-            <div className="inline-flex flex-col items-center">
-              <div className="animate-spin rounded-full h-14 w-14 border-4 border-primary-200 border-t-primary-600 mb-4"></div>
-              <p className="text-gray-500 text-lg font-medium">Loading schedule...</p>
-            </div>
-          </div>
-        ) : schedules.length === 0 ? (
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-2 border-yellow-200 rounded-2xl p-10 text-center shadow-xl">
-            <div className="text-6xl mb-4">⏰</div>
-            <p className="text-yellow-800 text-lg font-semibold">
-              Schedule information will be posted here soon.
-            </p>
-          </div>
-        ) : stationCards.length === 0 ? (
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-2 border-yellow-200 rounded-2xl p-10 shadow-xl">
-            <div className="text-6xl mb-4 text-center">📍</div>
-            <p className="text-yellow-800 mb-3 text-lg font-semibold text-center">
-              No mission stations found. Please run the seed script to create mission stations and schedules.
-            </p>
-            <p className="text-sm text-yellow-700 text-center">
-              Run: <code className="bg-yellow-200 px-3 py-1 rounded-lg font-mono">cd backend && npm run seed-schedules:clear</code>
-            </p>
-          </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-16">
+        {!loaded || schedules === null ? (
+          <Loading label="Loading the schedule…" />
+        ) : shown.length === 0 ? (
+          <EmptyState title="The schedule will be posted here soon">
+            In the meantime, please{' '}
+            <Link to="/contact" className={textLink}>
+              contact the parish office
+            </Link>{' '}
+            for Mass times.
+          </EmptyState>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {stationCards.map(({ stationId, stationName, schedulesByDay }) => (
-              <div
-                key={stationId}
-                className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
-              >
-                {/* Card Header */}
-                <div className="bg-gradient-to-br from-primary-700 to-primary-800 text-white px-6 py-5">
-                  <h2 className="text-xl font-bold text-center">{stationName}</h2>
-                  {missionStations.find(s => s._id === stationId)?.location && (
-                    <p className="text-sm text-primary-100 text-center mt-2">
-                      {missionStations.find(s => s._id === stationId)?.location}
-                    </p>
-                  )}
-                </div>
-
-                {/* Card Body - Schedules by Day */}
-                <div className="p-6">
-                  <div className="space-y-6">
-                    {schedulesByDay.map(({ day, schedules: daySchedules }: { day: typeof DAYS_OF_WEEK[number]; schedules: MassSchedule[] }) => {
-                      if (daySchedules.length === 0) return null;
-                      
-                      return (
-                        <div key={day} className="border-b-2 border-gray-100 last:border-0 pb-5 last:pb-0">
-                          <h3 className="text-base font-bold mb-4 text-primary-700 uppercase tracking-wider">
-                            {day}
-                          </h3>
-                          <div className="space-y-3">
-                            {daySchedules.map((schedule: MassSchedule) => (
-                              <div
-                                key={schedule._id}
-                                className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 hover:shadow-md transition-all duration-200 border border-gray-100"
-                              >
-                                <div className="flex items-start justify-between gap-3">
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-3 mb-2">
-                                      <span className="text-xl font-bold text-gray-900">
-                                        {schedule.time}
-                                      </span>
-                                      <span className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                                        schedule.type === 'Mass'
-                                          ? 'bg-blue-100 text-blue-700 border border-blue-200'
-                                          : schedule.type === 'Confession'
-                                          ? 'bg-purple-100 text-purple-700 border border-purple-200'
-                                          : schedule.type === 'Adoration'
-                                          ? 'bg-green-100 text-green-700 border border-green-200'
-                                          : 'bg-gray-100 text-gray-700 border border-gray-200'
-                                      }`}>
-                                        {schedule.type}
-                                      </span>
-                                    </div>
-                                    {schedule.description && (
-                                      <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-                                        {schedule.description}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5 items-start">
+            {shown.map((s) => (
+              <StationWeek key={s._id} station={s} entries={byStation(s._id)} isChurch={s._id === church?._id} />
             ))}
           </div>
         )}
 
-        {/* Additional Information */}
-        <section className="mt-16 bg-gradient-to-br from-primary-50 via-primary-100 to-primary-50 p-8 md:p-10 rounded-2xl border-2 border-primary-200 shadow-xl">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-600 to-primary-700 flex items-center justify-center text-white text-2xl shadow-lg">
-              📅
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900">Additional Services</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-gray-700">
-            <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-              <h3 className="font-bold mb-3 text-primary-700 text-lg">Confession</h3>
-              <p className="text-gray-600 leading-relaxed">Please contact the parish office for confession schedule.</p>
-            </div>
-            <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-              <h3 className="font-bold mb-3 text-primary-700 text-lg">Adoration</h3>
-              <p className="text-gray-600 leading-relaxed">Please contact the parish office for adoration schedule.</p>
-            </div>
-            <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-              <h3 className="font-bold mb-3 text-primary-700 text-lg">Special Services</h3>
-              <p className="text-gray-600 leading-relaxed">
-                For information about special services and events, please check our{' '}
-                <a href="/announcements" className="text-primary-600 hover:text-primary-700 font-semibold underline decoration-2 underline-offset-2 transition-colors">
-                  announcements page
-                </a>
-                .
-              </p>
-            </div>
-          </div>
+        {seasonal.length > 0 && (
+          <section aria-labelledby="seasonal-heading">
+            <p className={smallEyebrow}>This season</p>
+            <h2 id="seasonal-heading" className={`${h2} mt-2`}>
+              Special services
+            </h2>
+            <ul className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {seasonal.map((e) => (
+                <li key={e._id}>
+                  <Link to={`/events#resource-${e._id}`} className={`group block ${card} p-5 hover:border-primary-600 ${focusRing}`}>
+                    <span className="block font-serif font-semibold text-lg text-ink group-hover:text-primary-800">{e.title}</span>
+                    <span className="block mt-1 text-sm text-ink-soft">
+                      {new Date(e.startDate).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                      {e.location && ` · ${e.location}`}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section aria-label="Related pages" className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { to: '/confession', title: 'Confession', body: 'How to go, and the prayers to say.' },
+            { to: '/benediction', title: 'Adoration & Benediction', body: 'Time before the Blessed Sacrament.' },
+            { to: '/calendar', title: 'Liturgical calendar', body: 'The feasts and seasons of the month.' },
+            { to: '/visit', title: 'Plan your visit', body: 'Finding us and what to expect.' },
+          ].map((l) => (
+            <Link key={l.to} to={l.to} className={`group ${card} p-5 hover:border-primary-600 ${focusRing}`}>
+              <span className="block font-serif font-semibold text-lg text-ink group-hover:text-primary-800">
+                {l.title} <span aria-hidden="true">→</span>
+              </span>
+              <span className="block mt-1 text-sm text-ink-soft">{l.body}</span>
+            </Link>
+          ))}
         </section>
       </div>
     </Layout>

@@ -166,8 +166,12 @@ app shell only. `/api` is never cached, so parish data stays live.
   Opened from the header's search button and the phone menu's search box.
 - Data the chrome shares with pages (schedule, liturgical day, sacraments, events,
   announcements) goes through `hooks/useParishData.ts`, which fetches each once per visit.
-- **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older
-  gradient/rounded-2xl/emoji styling. When touching one, migrate it to the tokens/fonts above.
+- **Inner pages** build on `components/ui/` (`PageHeader`, `Disclosure`, `LiturgyText` for
+  English/Latin texts, `FilterChips`, `Loading`/`EmptyState`, class strings in `styles.ts`).
+  Migrated: the Worship pages (Mass schedule, Confession, Benediction, Order of the Mass —
+  structure in `data/orderOfMass.ts` — Prayers, Sermons). **Not yet migrated:** Announcements,
+  Events, Contact, Privacy, Donations, the account pages and `pages/admin/*`; when touching one,
+  migrate it to the tokens/fonts above and these components.
 
 ## Accounts vs the parish register
 
