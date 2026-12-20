@@ -102,7 +102,7 @@ export default function Clergy() {
           Our pastoral team
         </h2>
         {team.length === 0 ? (
-          <p className="mt-8 bg-white border border-line rounded-2xl p-8 text-center text-ink-soft">
+          <p className="mt-8 bg-white border border-line rounded-2xl shadow-card p-8 text-center text-ink-soft">
             The parish team will be introduced here soon.
           </p>
         ) : (
@@ -110,7 +110,7 @@ export default function Clergy() {
             {team.map((member, i) => {
               const label = member.name || member.role;
               return (
-                <li key={i} className="bg-white border border-line rounded-2xl overflow-hidden flex sm:flex-col">
+                <li key={i} className="bg-white border border-line rounded-2xl shadow-card overflow-hidden flex sm:flex-col">
                   {/* Phones: a small square beside the text; larger screens: a 4:3 portrait on top */}
                   <div className="flex-shrink-0 w-24 h-24 m-4 mr-0 rounded-xl overflow-hidden sm:m-0 sm:w-auto sm:h-auto sm:aspect-[4/3] sm:rounded-none bg-ivory-2 flex items-center justify-center">
                     {member.image ? (

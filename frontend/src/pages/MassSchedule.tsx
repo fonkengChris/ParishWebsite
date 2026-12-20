@@ -162,7 +162,7 @@ export default function MassSchedulePage() {
             <ul className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {seasonal.map((e) => (
                 <li key={e._id}>
-                  <Link to={`/events#resource-${e._id}`} className={`group block ${card} p-5 hover:border-primary-600 ${focusRing}`}>
+                  <Link to={`/events#resource-${e._id}`} className={`group block ${card} p-5 hover:border-primary-600 card-lift ${focusRing}`}>
                     <span className="block font-serif font-semibold text-lg text-ink group-hover:text-primary-800">{e.title}</span>
                     <span className="block mt-1 text-sm text-ink-soft">
                       {new Date(e.startDate).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
@@ -182,7 +182,7 @@ export default function MassSchedulePage() {
             { to: '/calendar', title: 'Liturgical calendar', body: 'The feasts and seasons of the month.' },
             { to: '/visit', title: 'Plan your visit', body: 'Finding us and what to expect.' },
           ].map((l) => (
-            <Link key={l.to} to={l.to} className={`group ${card} p-5 hover:border-primary-600 ${focusRing}`}>
+            <Link key={l.to} to={l.to} className={`group ${card} p-5 hover:border-primary-600 card-lift ${focusRing}`}>
               <span className="block font-serif font-semibold text-lg text-ink group-hover:text-primary-800">
                 {l.title} <span aria-hidden="true">→</span>
               </span>

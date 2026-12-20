@@ -207,6 +207,48 @@ body {
     transition: box-shadow 0.5s ease;
   }
 
+  /* Clickable cards: lift a little and show a season-coloured bar along the top on hover/focus */
+  .card-lift {
+    position: relative;
+    transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+  }
+  .card-lift::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 1.25rem;
+    right: 1.25rem;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--color-primary-600);
+    opacity: 0;
+    transform: scaleX(0.4);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .card-lift:hover,
+  .card-lift:focus-visible {
+    box-shadow: 0 2px 4px rgba(42, 36, 28, 0.05), 0 14px 32px -14px rgba(42, 36, 28, 0.24);
+    transform: translateY(-2px);
+  }
+  .card-lift:hover::before,
+  .card-lift:focus-visible::before,
+  .card-lift:focus-within::before {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-lift,
+    .card-lift::before {
+      transition: none;
+    }
+    .card-lift:hover,
+    .card-lift:focus-visible {
+      transform: none;
+    }
+  }
+
   /* Soft season-tinted panel */
   .lit-soft-panel {
     background: color-mix(in srgb, var(--color-primary-500) 12%, var(--ivory));

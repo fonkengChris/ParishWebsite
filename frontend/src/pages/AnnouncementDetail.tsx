@@ -104,7 +104,7 @@ export default function AnnouncementDetail() {
             <ul className="mt-6 grid md:grid-cols-3 gap-4">
               {more.map((n) => (
                 <li key={n._id}>
-                  <Link to={`/announcements/${n._id}`} className={`group block h-full ${card} p-5 hover:border-primary-600 ${focusRing}`}>
+                  <Link to={`/announcements/${n._id}`} className={`group block h-full ${card} p-5 hover:border-primary-600 card-lift ${focusRing}`}>
                     <span className={`block ${smallEyebrow}`}>{longDate(n.date)}</span>
                     <span className="mt-1.5 block font-serif font-semibold text-lg text-ink leading-snug group-hover:text-primary-800">{n.title}</span>
                     <span className="mt-1.5 block text-sm text-ink-soft line-clamp-2">{n.content}</span>

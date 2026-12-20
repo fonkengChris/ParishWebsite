@@ -50,7 +50,7 @@ export default function ParishLife() {
               <article
                 key={apostolate._id}
                 id={`resource-${apostolate._id}`}
-                className="scroll-mt-28 flex flex-col bg-white border border-line rounded-2xl overflow-hidden hover:border-primary-600 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200"
+                className="scroll-mt-28 flex flex-col bg-white border border-line rounded-2xl overflow-hidden hover:border-primary-600 card-lift"
               >
                 {apostolate.photo && (
                   <div className="h-48 overflow-hidden">

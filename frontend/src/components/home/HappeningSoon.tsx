@@ -33,7 +33,7 @@ export default function HappeningSoon({ events, notices }: { events: Event[]; no
             </Link>
           </div>
           {next.length === 0 ? (
-            <p className="bg-white border border-line rounded-2xl p-8 text-center text-ink-soft">
+            <p className="bg-white border border-line rounded-2xl shadow-card p-8 text-center text-ink-soft">
               No events are planned just now. Please check back soon.
             </p>
           ) : (
@@ -42,7 +42,7 @@ export default function HappeningSoon({ events, notices }: { events: Event[]; no
                 <li key={event._id} className="flex">
                   <Link
                     to="/events"
-                    className={`group w-full flex sm:flex-col bg-white border border-line rounded-2xl overflow-hidden hover:border-primary-600 motion-safe:transition-colors ${cardFocus}`}
+                    className={`group w-full flex sm:flex-col bg-white border border-line rounded-2xl shadow-card overflow-hidden hover:border-primary-600 card-lift ${cardFocus}`}
                   >
                     <span className="lit-soft-panel !border-0 flex-shrink-0 flex flex-col justify-center sm:justify-start w-20 sm:w-auto px-4 py-4 text-primary-900 text-center sm:text-left">
                       <span className="block font-serif font-semibold text-3xl leading-none">{day(event.startDate)}</span>
@@ -76,9 +76,9 @@ export default function HappeningSoon({ events, notices }: { events: Event[]; no
             </Link>
           </div>
           {latest.length === 0 ? (
-            <p className="bg-white border border-line rounded-2xl p-8 text-center text-ink-soft">No notices this week.</p>
+            <p className="bg-white border border-line rounded-2xl shadow-card p-8 text-center text-ink-soft">No notices this week.</p>
           ) : (
-            <ul className="bg-white border border-line rounded-2xl divide-y divide-line overflow-hidden">
+            <ul className="bg-white border border-line rounded-2xl shadow-card divide-y divide-line overflow-hidden">
               {latest.map((notice) => (
                 <li key={notice._id}>
                   <Link

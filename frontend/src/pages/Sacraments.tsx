@@ -22,7 +22,7 @@ export default function Sacraments() {
   const intro = content.pageIntros.sacraments;
   const heading = t(intro.heading) || defaultSiteContent.pageIntros.sacraments.heading;
   const phone = parish.contact.phone?.trim();
-  const card = `group flex h-full flex-col bg-white border border-line rounded-2xl p-6 hover:border-primary-600 motion-safe:transition-colors ${focus}`;
+  const card = `group flex h-full flex-col bg-white border border-line rounded-2xl shadow-card p-6 hover:border-primary-600 card-lift ${focus}`;
 
   return (
     <Layout>

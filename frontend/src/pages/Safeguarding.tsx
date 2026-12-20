@@ -60,7 +60,7 @@ export default function Safeguarding() {
 
           <ul className="mt-7 grid md:grid-cols-2 gap-4">
             {hasOfficer && (
-              <li className="bg-white border border-line rounded-2xl p-6">
+              <li className="bg-white border border-line rounded-2xl shadow-card p-6">
                 <p className="text-[0.66rem] tracking-[0.16em] uppercase font-bold text-primary-700">Parish safeguarding contact</p>
                 {officer.name && <p className="mt-2 font-serif text-xl text-ink">{officer.name}</p>}
                 <ul className="mt-2 space-y-1 text-sm">
@@ -83,7 +83,7 @@ export default function Safeguarding() {
             )}
 
             {hasDiocese && (
-              <li className="bg-white border border-line rounded-2xl p-6">
+              <li className="bg-white border border-line rounded-2xl shadow-card p-6">
                 <p className="text-[0.66rem] tracking-[0.16em] uppercase font-bold text-primary-700">Diocesan safeguarding office</p>
                 {sg.dioceseContact && <p className="mt-2 text-ink leading-relaxed whitespace-pre-line">{t(sg.dioceseContact)}</p>}
                 {sg.dioceseUrl && (
@@ -128,7 +128,7 @@ export default function Safeguarding() {
           </ul>
         </section>
 
-        <section aria-labelledby="next-heading" className="bg-white border border-line rounded-2xl p-6 sm:p-8">
+        <section aria-labelledby="next-heading" className="bg-white border border-line rounded-2xl shadow-card p-6 sm:p-8">
           <h2 id="next-heading" className="font-serif font-medium text-ink text-2xl md:text-3xl">
             What happens next
           </h2>

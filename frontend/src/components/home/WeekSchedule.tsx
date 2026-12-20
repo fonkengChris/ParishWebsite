@@ -48,7 +48,7 @@ export default function WeekSchedule({ schedule, hasStations }: { schedule: Mass
       </div>
 
       {schedule.length === 0 ? (
-        <div className="bg-white border border-line rounded-2xl p-8 text-center text-ink-soft">
+        <div className="bg-white border border-line rounded-2xl shadow-card p-8 text-center text-ink-soft">
           The weekly schedule will appear here.{' '}
           <Link to="/mass-schedule" className="font-semibold text-primary-800 hover:underline">
             See the Mass schedule
@@ -105,7 +105,7 @@ export default function WeekSchedule({ schedule, hasStations }: { schedule: Mass
           </ol>
 
           {/* Phone: one row per day that has something on, today highlighted */}
-          <ol className="sm:hidden bg-white border border-line rounded-2xl overflow-hidden divide-y divide-line">
+          <ol className="sm:hidden bg-white border border-line rounded-2xl shadow-card overflow-hidden divide-y divide-line">
             {['sunday', ...ORDER.filter((d) => d !== 'sunday')]
               .map((d) => d as WeekDay)
               .filter((day) => byDay(day).length > 0)

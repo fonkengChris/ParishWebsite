@@ -117,7 +117,7 @@ export default function Search() {
   const total = pages.length + results.length;
   const searching = words.length > 0;
 
-  const resultLink = `group block bg-white border border-line rounded-2xl px-5 py-4 hover:border-primary-600 ${focus}`;
+  const resultLink = `group block bg-white border border-line rounded-2xl shadow-card px-5 py-4 hover:border-primary-600 card-lift ${focus}`;
 
   return (
     <Layout>
@@ -242,7 +242,7 @@ export default function Search() {
         ))}
 
         {searching && state === 'done' && total === 0 && (
-          <div className="bg-white border border-line rounded-2xl p-8 text-center">
+          <div className="bg-white border border-line rounded-2xl shadow-card p-8 text-center">
             <p className="text-ink">Try a different word, or check the spelling.</p>
             <p className="mt-2 text-sm text-ink-soft">
               You can also{' '}

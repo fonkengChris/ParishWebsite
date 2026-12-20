@@ -65,7 +65,7 @@ export default function Accessibility() {
           </h2>
           <ul className="mt-7 grid sm:grid-cols-2 gap-4">
             {FEATURES.map((f) => (
-              <li key={f.title} className="bg-white border border-line rounded-2xl p-6">
+              <li key={f.title} className="bg-white border border-line rounded-2xl shadow-card p-6">
                 <h3 className="font-serif font-semibold text-xl text-ink">{f.title}</h3>
                 <p className="mt-1.5 text-ink-soft leading-relaxed">{f.body}</p>
               </li>

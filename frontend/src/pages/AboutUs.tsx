@@ -78,7 +78,7 @@ export default function AboutUs() {
         <section className="mb-16">
           <p className="text-xs tracking-[0.2em] uppercase font-bold text-primary-700 mb-2">Our Story</p>
           <h2 className="font-serif font-medium text-ink text-3xl md:text-4xl mb-6">Our History</h2>
-          <div className="bg-white border border-line rounded-3xl p-8 md:p-10 space-y-4">
+          <div className="bg-white border border-line rounded-3xl shadow-card p-8 md:p-10 space-y-4">
             {about.historyParagraphs.map((para, i) => (
               <p key={i} className="text-ink-soft leading-relaxed text-lg">
                 {t(para)}
@@ -112,7 +112,7 @@ export default function AboutUs() {
           <h2 className="font-serif font-medium text-ink text-3xl md:text-4xl mb-6">Pastoral Team</h2>
           <Link
             to="/clergy"
-            className="group flex flex-col sm:flex-row sm:items-center justify-between gap-5 bg-white border border-line rounded-2xl p-7 hover:border-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+            className="group flex flex-col sm:flex-row sm:items-center justify-between gap-5 bg-white border border-line rounded-2xl shadow-card p-7 hover:border-primary-600 card-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
           >
             <span>
               <span className="block font-serif font-semibold text-xl text-ink group-hover:text-primary-800">
@@ -157,7 +157,7 @@ export default function AboutUs() {
                     setSelectedItem(item);
                   }}
                   aria-label={`View the photo: ${item.title}`}
-                  className="group text-left bg-white border border-line rounded-2xl overflow-hidden hover:border-primary-600 motion-safe:transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+                  className="group text-left bg-white border border-line rounded-2xl shadow-card overflow-hidden hover:border-primary-600 card-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
                 >
                   <div className="relative overflow-hidden">
                     <LazyImage

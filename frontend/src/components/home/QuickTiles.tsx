@@ -86,12 +86,12 @@ export default function QuickTiles({ schedule, directions }: { schedule: MassSch
   }
 
   const toneClass = {
-    dark: 'bg-ink text-ivory border-ink hover:bg-stone',
-    plain: 'bg-white text-ink border-line hover:border-primary-600',
-    soft: 'lit-soft-panel text-primary-900 hover:border-primary-600',
+    dark: 'bg-ink text-ivory border-ink hover:bg-stone shadow-card card-lift',
+    plain: 'bg-white text-ink border-line hover:border-primary-600 shadow-card card-lift',
+    soft: 'lit-soft-panel text-primary-900 hover:border-primary-600 shadow-card card-lift',
   };
   const base =
-    'flex flex-col justify-between min-h-[8.5rem] md:min-h-[13rem] rounded-2xl border p-5 md:p-7 motion-safe:transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory';
+    'flex flex-col justify-between min-h-[8.5rem] md:min-h-[13rem] rounded-2xl border p-5 md:p-7 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory';
 
   return (
     <section aria-label="Quick links" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-16">

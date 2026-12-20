@@ -6,6 +6,11 @@ export default {
   ],
   theme: {
     extend: {
+      boxShadow: {
+        // Cards: a soft, warm two-layer shadow (rest) and a slightly deeper one (hover)
+        card: '0 1px 2px rgba(42, 36, 28, 0.04), 0 6px 20px -10px rgba(42, 36, 28, 0.14)',
+        'card-hover': '0 2px 4px rgba(42, 36, 28, 0.05), 0 14px 32px -14px rgba(42, 36, 28, 0.24)',
+      },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'Avenir', 'Helvetica', 'Arial', 'sans-serif'],
         serif: ['Fraunces', 'Georgia', 'Cambria', 'serif'],

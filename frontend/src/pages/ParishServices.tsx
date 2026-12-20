@@ -77,7 +77,7 @@ export default function ParishServices() {
           <>
             {/* Formation & Community */}
             {services.length === 0 && (
-              <p className="mb-16 bg-white border border-line rounded-2xl p-8 text-center text-ink-soft">
+              <p className="mb-16 bg-white border border-line rounded-2xl shadow-card p-8 text-center text-ink-soft">
                 Details of parish formation and groups are being prepared. Please contact the parish office in the meantime.
               </p>
             )}
@@ -99,7 +99,7 @@ export default function ParishServices() {
                       <article
                         key={service._id}
                         id={`resource-${service._id}`}
-                        className="scroll-mt-28 flex flex-col bg-white border border-line rounded-2xl p-7"
+                        className="scroll-mt-28 flex flex-col bg-white border border-line rounded-2xl shadow-card p-7"
                       >
                         <h3 className="font-serif text-xl md:text-2xl font-semibold text-ink mb-2">
                           {service.name}

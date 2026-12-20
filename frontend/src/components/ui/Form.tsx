@@ -4,7 +4,7 @@ import { fieldLabel } from './styles';
 /** A titled group of fields inside a form, as a card. */
 export function FormSection({ title, description, action, children }: { title: string; description?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
-    <fieldset className="bg-white border border-line rounded-2xl p-6 sm:p-8">
+    <fieldset className="bg-white border border-line rounded-2xl shadow-card p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
         <div>
           <legend className="font-serif font-semibold text-2xl text-ink">{title}</legend>

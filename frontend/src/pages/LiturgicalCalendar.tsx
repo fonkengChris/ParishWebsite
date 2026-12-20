@@ -154,7 +154,7 @@ export default function LiturgicalCalendar() {
         </div>
 
         {error ? (
-          <p className="mt-8 bg-white border border-line rounded-2xl p-8 text-center text-ink-soft">
+          <p className="mt-8 bg-white border border-line rounded-2xl shadow-card p-8 text-center text-ink-soft">
             The calendar couldn&rsquo;t be loaded just now. Please try again in a moment.
           </p>
         ) : !days ? (
@@ -213,7 +213,7 @@ export default function LiturgicalCalendar() {
             </table>
 
             {/* ---- Phones: one row per day ---- */}
-            <ol className="md:hidden mt-6 bg-white border border-line rounded-2xl divide-y divide-line overflow-hidden">
+            <ol className="md:hidden mt-6 bg-white border border-line rounded-2xl shadow-card divide-y divide-line overflow-hidden">
               {days.map((day) => {
                 const { title, kind, optional } = describe(day);
                 const isToday = day.date === today;

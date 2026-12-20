@@ -146,7 +146,7 @@ export default function SacramentDetail() {
               </h2>
               <ol className="mt-5 space-y-3">
                 {steps.map((step, i) => (
-                  <li key={i} className="flex gap-4 bg-white border border-line rounded-2xl p-5">
+                  <li key={i} className="flex gap-4 bg-white border border-line rounded-2xl shadow-card p-5">
                     <span className="font-serif text-2xl leading-none text-primary-700 w-7 flex-shrink-0" aria-hidden="true">
                       {i + 1}
                     </span>
@@ -165,7 +165,7 @@ export default function SacramentDetail() {
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-28">
-          <section aria-labelledby="speak-heading" className="bg-white border border-line rounded-2xl p-6">
+          <section aria-labelledby="speak-heading" className="bg-white border border-line rounded-2xl shadow-card p-6">
             <h2 id="speak-heading" className={eyebrow}>
               Who to speak to
             </h2>

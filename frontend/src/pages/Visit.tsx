@@ -102,7 +102,7 @@ export default function Visit() {
         </div>
 
         {entries.length === 0 ? (
-          <p className="bg-white border border-line rounded-2xl p-8 text-center text-ink-soft">
+          <p className="bg-white border border-line rounded-2xl shadow-card p-8 text-center text-ink-soft">
             Mass times will appear here.{' '}
             <Link to="/mass-schedule" className="font-semibold text-primary-800 hover:underline">
               See the Mass schedule
@@ -125,13 +125,13 @@ export default function Visit() {
               </div>
             )}
             {saturday.length > 0 && (
-              <div className="bg-white border border-line rounded-2xl p-6">
+              <div className="bg-white border border-line rounded-2xl shadow-card p-6">
                 <p className="text-[0.66rem] tracking-[0.16em] uppercase font-bold text-primary-700">Saturday</p>
                 <TimeList entries={saturday} />
               </div>
             )}
             {weekday && (
-              <div className="bg-white border border-line rounded-2xl p-6">
+              <div className="bg-white border border-line rounded-2xl shadow-card p-6">
                 <p className="text-[0.66rem] tracking-[0.16em] uppercase font-bold text-primary-700">{weekday.label}</p>
                 <p className="mt-3 font-serif font-semibold text-xl text-ink">{weekday.time}</p>
               </div>
@@ -205,7 +205,7 @@ export default function Visit() {
           </div>
           <ol className="mt-8 grid md:grid-cols-2 gap-4">
             {expect.map((item, i) => (
-              <li key={i} className="flex gap-5 bg-white border border-line rounded-2xl p-6">
+              <li key={i} className="flex gap-5 bg-white border border-line rounded-2xl shadow-card p-6">
                 <span className="font-serif text-3xl leading-none text-primary-700 w-7 flex-shrink-0" aria-hidden="true">
                   {i + 1}
                 </span>
@@ -255,7 +255,7 @@ export default function Visit() {
               <li key={item.to}>
                 <Link
                   to={item.to}
-                  className={`group block bg-white border border-line rounded-2xl px-5 py-4 hover:border-primary-600 ${focus}`}
+                  className={`group block bg-white border border-line rounded-2xl shadow-card px-5 py-4 hover:border-primary-600 card-lift ${focus}`}
                 >
                   <span className="block font-serif font-semibold text-lg text-ink group-hover:text-primary-800">
                     {item.title} <span aria-hidden="true">→</span>

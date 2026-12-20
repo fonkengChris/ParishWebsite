@@ -60,7 +60,7 @@ export default function Announcements() {
             <ul className="space-y-4">
               {sorted.map((n) => (
                 <li key={n._id}>
-                  <Link to={`/announcements/${n._id}`} className={`group flex flex-col sm:flex-row overflow-hidden ${card} hover:border-primary-600 ${focusRing}`}>
+                  <Link to={`/announcements/${n._id}`} className={`group flex flex-col sm:flex-row overflow-hidden ${card} hover:border-primary-600 card-lift ${focusRing}`}>
                     {n.image && <Thumb src={n.image} />}
                     <span className="block p-5 sm:p-6 min-w-0">
                       <span className={`block ${smallEyebrow}`}>

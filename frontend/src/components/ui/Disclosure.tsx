@@ -29,7 +29,7 @@ export default function Disclosure({
   };
 
   return (
-    <div className={`rounded-2xl border ${open ? 'border-primary-200 bg-white' : 'border-line bg-white'}`}>
+    <div className={`rounded-2xl border shadow-card motion-safe:transition-shadow ${open ? 'border-primary-200 bg-white shadow-card-hover' : 'border-line bg-white'}`}>
       <h3>
         <button
           type="button"

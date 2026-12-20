@@ -45,11 +45,11 @@ export default function ChurchYear({ feasts, colors, heading, subhead, links }: 
             </Link>
           </div>
           {feasts.length === 0 ? (
-            <p className="bg-white border border-line rounded-2xl p-8 text-center text-ink-soft">
+            <p className="bg-white border border-line rounded-2xl shadow-card p-8 text-center text-ink-soft">
               The calendar of feasts will appear here.
             </p>
           ) : (
-            <ol className="bg-white border border-line rounded-2xl divide-y divide-line overflow-hidden">
+            <ol className="bg-white border border-line rounded-2xl shadow-card divide-y divide-line overflow-hidden">
               {feasts.map((feast) => {
                 const color = colors[feast.date];
                 const first = feast.saints[0];
@@ -92,7 +92,7 @@ export default function ChurchYear({ feasts, colors, heading, subhead, links }: 
           {subhead && <p className="mt-2 mb-6 text-ink-soft">{subhead}</p>}
           <ul className="grid sm:grid-cols-2 gap-3">
             {links.map((link) => {
-              const cls = `group flex h-full flex-col bg-white border border-line rounded-2xl p-5 hover:border-primary-600 motion-safe:transition-colors ${focus}`;
+              const cls = `group flex h-full flex-col bg-white border border-line rounded-2xl shadow-card p-5 hover:border-primary-600 card-lift ${focus}`;
               const inner = (
                 <>
                   <span className="font-serif font-semibold text-lg text-ink group-hover:text-primary-800">
