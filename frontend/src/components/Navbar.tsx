@@ -235,10 +235,10 @@ export default function Navbar() {
   const current = groups.find((g) => g.id === openGroup);
 
   // Shared classes
-  const navItem = `relative whitespace-nowrap px-3 xl:px-4 py-2.5 rounded-full text-[0.9rem] font-semibold motion-safe:transition-colors motion-safe:duration-200 ${focusRing}`;
-  const navIdle = "text-ink-soft hover:text-ink hover:bg-white hover:shadow-sm";
-  const iconBtn = `inline-flex items-center justify-center w-11 h-11 rounded-full border border-line bg-white text-ink shadow-sm hover:border-primary-600 hover:text-primary-800 motion-safe:transition-colors ${focusRing}`;
-  const giveBtn = `group inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary-600 text-white text-sm font-semibold shadow-md shadow-primary-600/25 ring-1 ring-inset ring-white/15 hover:bg-primary-700 hover:shadow-lg motion-safe:transition motion-safe:hover:-translate-y-px ${focusRing}`;
+  const navItem = `relative whitespace-nowrap px-3 xl:px-4 py-2.5 rounded-lg text-[0.9rem] font-semibold motion-safe:transition-colors motion-safe:duration-200 ${focusRing}`;
+  const navIdle = "text-ink-soft hover:text-ink hover:bg-ivory-2";
+  const iconBtn = `inline-flex items-center justify-center w-11 h-11 rounded-lg border border-line bg-white text-ink shadow-sm hover:border-primary-600 hover:text-primary-800 motion-safe:transition-colors ${focusRing}`;
+  const giveBtn = `group inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-primary-600 text-white text-sm font-semibold shadow-md shadow-primary-600/25 ring-1 ring-inset ring-white/15 hover:bg-primary-700 hover:shadow-lg motion-safe:transition motion-safe:hover:-translate-y-px ${focusRing}`;
   const heart = (
     <svg className="w-4 h-4 motion-safe:transition-transform motion-safe:group-hover:scale-110" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3z" />
@@ -334,16 +334,16 @@ export default function Navbar() {
                     onClick={() => setOpenGroup(open ? null : group.id)}
                     className={`${navItem} flex items-center gap-1.5 ${
                       open
-                        ? "bg-white text-primary-800 shadow-sm ring-1 ring-line"
+                        ? "bg-ivory-2 text-ink"
                         : active
-                          ? "text-primary-800 hover:bg-white hover:shadow-sm"
+                          ? "bg-ivory-2 text-ink"
                           : navIdle
                     }`}
                   >
                     {group.label}
                     <Chevron open={open} />
                     {(open || active) && (
-                      <span className="absolute left-4 right-4 -bottom-0.5 h-0.5 rounded-full bg-primary-600" aria-hidden="true" />
+                      <span className="absolute left-2.5 right-2.5 bottom-0 h-[3px] rounded-t-full bg-primary-600" aria-hidden="true" />
                     )}
                     {active && <span className="sr-only">(current section)</span>}
                   </button>
@@ -447,7 +447,7 @@ export default function Navbar() {
                 onClick={() => setIsOpen(true)}
                 aria-haspopup="dialog"
                 aria-expanded={isOpen}
-                className={`hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-ink text-ivory text-sm font-semibold shadow-md hover:bg-stone motion-safe:transition motion-safe:hover:-translate-y-px ${focusRing}`}
+                className={`hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-ink text-ivory text-sm font-semibold shadow-md hover:bg-stone motion-safe:transition motion-safe:hover:-translate-y-px ${focusRing}`}
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
                   <path d="M4 7h16M4 12h16M4 17h16" />

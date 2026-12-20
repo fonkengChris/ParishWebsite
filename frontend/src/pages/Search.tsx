@@ -150,7 +150,7 @@ export default function Search() {
               autoComplete="off"
               enterKeyHint="search"
               maxLength={100}
-              className="w-full h-14 pl-12 pr-4 rounded-full border border-line bg-white text-lg text-ink placeholder:text-ink-soft focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-200"
+              className="w-full h-14 pl-12 pr-4 rounded-lg border border-line bg-white text-lg text-ink placeholder:text-ink-soft focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-200"
             />
           </div>
         </form>
@@ -178,7 +178,7 @@ export default function Search() {
                   <button
                     type="button"
                     onClick={() => setParams({ q: s }, { replace: true })}
-                    className={`px-4 py-2 rounded-full border border-line bg-white text-sm font-semibold text-ink hover:border-primary-600 ${focus}`}
+                    className={`px-4 py-2 rounded-lg border border-line bg-white text-sm font-semibold text-ink hover:border-primary-600 ${focus}`}
                   >
                     {s}
                   </button>

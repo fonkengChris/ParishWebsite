@@ -1,6 +1,9 @@
 import { focusRing } from './styles';
 
-/** A row of toggle buttons for filtering a list; the chosen one is marked for screen readers. */
+/**
+ * A row of toggle buttons for filtering a list; the chosen one is filled dark and marked
+ * for screen readers. Counts show as small badges.
+ */
 export default function FilterChips<T extends string>({
   label,
   options,
@@ -22,12 +25,20 @@ export default function FilterChips<T extends string>({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.value)}
-            className={`px-4 py-2 rounded-full text-sm font-semibold border ${focusRing} ${
-              on ? 'bg-ink text-ivory border-ink' : 'bg-white text-ink border-line hover:border-primary-600'
+            className={`inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-semibold border shadow-sm motion-safe:transition-colors ${focusRing} ${
+              on ? 'bg-ink text-ivory border-ink' : 'bg-white text-ink border-line hover:border-primary-600 hover:bg-ivory-2/60'
             }`}
           >
             {o.label}
-            {o.count !== undefined && <span className={on ? 'text-stone-ivory/80' : 'text-ink-soft'}> · {o.count}</span>}
+            {o.count !== undefined && (
+              <span
+                className={`min-w-[1.5rem] px-1.5 py-0.5 rounded-full text-[0.7rem] leading-none font-bold text-center ${
+                  on ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-900'
+                }`}
+              >
+                {o.count}
+              </span>
+            )}
           </button>
         );
       })}

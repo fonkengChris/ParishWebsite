@@ -40,7 +40,7 @@ export default function Confession() {
           <ul className="flex flex-wrap gap-2">
             {SECTIONS.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className={`inline-block px-4 py-2 rounded-full border border-line bg-white text-sm font-semibold text-ink hover:border-primary-600 ${focusRing}`}>
+                <a href={`#${s.id}`} className={`inline-block px-4 py-2 rounded-lg border border-line bg-white text-sm font-semibold text-ink hover:border-primary-600 ${focusRing}`}>
                   {s.label}
                 </a>
               </li>

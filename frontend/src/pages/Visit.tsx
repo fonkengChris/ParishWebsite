@@ -19,8 +19,8 @@ const eyebrow = 'text-xs tracking-[0.2em] uppercase font-bold text-primary-700';
 const h2 = 'font-serif font-medium text-ink text-3xl md:text-[2.4rem] leading-tight mt-2';
 const focus =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory';
-const primaryBtn = `inline-flex items-center px-6 py-3.5 rounded-full font-semibold text-white bg-primary-600 hover:bg-primary-700 ${focus}`;
-const secondaryBtn = `inline-flex items-center px-6 py-3.5 rounded-full font-semibold text-ink bg-white border border-line hover:border-primary-600 ${focus}`;
+const primaryBtn = `inline-flex items-center px-6 py-3.5 rounded-lg font-semibold text-white bg-primary-600 hover:bg-primary-700 ${focus}`;
+const secondaryBtn = `inline-flex items-center px-6 py-3.5 rounded-lg font-semibold text-ink bg-white border border-line hover:border-primary-600 ${focus}`;
 
 function TimeList({ entries }: { entries: MassSchedule[] }) {
   return (

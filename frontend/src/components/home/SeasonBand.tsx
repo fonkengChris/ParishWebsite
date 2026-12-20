@@ -76,7 +76,7 @@ export default function SeasonBand({ day, events, schedule }: SeasonBandProps) {
           {chips.length > 0 && (
             <ul className="hidden sm:flex flex-wrap lg:justify-end gap-2.5" aria-label="Services">
               {chips.map((chip) => (
-                <li key={chip} className="px-4 py-2 rounded-full bg-white/15 text-sm font-semibold">
+                <li key={chip} className="px-4 py-2 rounded-lg bg-white/15 text-sm font-semibold">
                   {chip}
                 </li>
               ))}
@@ -84,7 +84,7 @@ export default function SeasonBand({ day, events, schedule }: SeasonBandProps) {
           )}
           <Link
             to={action.to}
-            className="w-full sm:w-auto flex-shrink-0 whitespace-nowrap text-center px-5 py-2.5 rounded-full bg-white text-primary-800 text-sm font-semibold hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-600"
+            className="w-full sm:w-auto flex-shrink-0 whitespace-nowrap text-center px-5 py-2.5 rounded-lg bg-white text-primary-800 text-sm font-semibold hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-600"
           >
             {action.label} <span aria-hidden="true">→</span>
           </Link>

@@ -8,7 +8,7 @@ import { authAPI } from '../services/api';
 import { setStoredUser } from '../utils/auth';
 
 const primaryButton =
-  'inline-flex justify-center px-8 py-3.5 rounded-full font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-600/20 ' +
+  'inline-flex justify-center px-8 py-3.5 rounded-lg font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-600/20 ' +
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
 
 // Shown when the parish hasn't opened online accounts (the default)
@@ -164,7 +164,7 @@ export default function Register() {
                   </div>
 
                   <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-6 border-t border-line">
-                    <Link to="/" className="inline-flex justify-center px-6 py-3.5 rounded-full font-semibold text-ink bg-white border border-line hover:border-primary-600 transition-colors">
+                    <Link to="/" className="inline-flex justify-center px-6 py-3.5 rounded-lg font-semibold text-ink bg-white border border-line hover:border-primary-600 transition-colors">
                       Cancel
                     </Link>
                     <button type="submit" disabled={loading} className={primaryButton}>

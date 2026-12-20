@@ -52,7 +52,7 @@ export default function SacramentDetail() {
           <p className="mt-4 text-ink-soft">The sacrament you were looking for may have moved.</p>
           <Link
             to="/sacraments"
-            className={`mt-8 inline-flex px-6 py-3.5 rounded-full font-semibold text-white bg-primary-600 hover:bg-primary-700 ${focus}`}
+            className={`mt-8 inline-flex px-6 py-3.5 rounded-lg font-semibold text-white bg-primary-600 hover:bg-primary-700 ${focus}`}
           >
             See all the sacraments
           </Link>
@@ -99,7 +99,7 @@ export default function SacramentDetail() {
               {phone && (
                 <a
                   href={telHref(phone)}
-                  className="mt-5 inline-flex px-6 py-3 rounded-full font-semibold bg-ivory text-ink hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+                  className="mt-5 inline-flex px-6 py-3 rounded-lg font-semibold bg-ivory text-ink hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
                 >
                   Call {phone}
                 </a>
@@ -189,7 +189,7 @@ export default function SacramentDetail() {
             </ul>
             <Link
               to="/contact"
-              className={`mt-5 flex justify-center px-5 py-3 rounded-full font-semibold text-white bg-primary-600 hover:bg-primary-700 ${focus}`}
+              className={`mt-5 flex justify-center px-5 py-3 rounded-lg font-semibold text-white bg-primary-600 hover:bg-primary-700 ${focus}`}
             >
               Contact the office
             </Link>

@@ -145,7 +145,7 @@ export default function ParishServices() {
           </p>
           <Link
             to="/contact"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-600/20 transition-all duration-200"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-600/20 transition-all duration-200"
           >
             Contact the Parish Office
             <span aria-hidden="true">→</span>

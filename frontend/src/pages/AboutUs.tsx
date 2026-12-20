@@ -188,7 +188,7 @@ export default function AboutUs() {
           </p>
           <Link
             to="/contact"
-            className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-stone bg-primary-400 hover:brightness-110 transition-all duration-200"
+            className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-stone bg-primary-400 hover:brightness-110 transition-all duration-200"
           >
             Contact the Office <span aria-hidden="true">→</span>
           </Link>

@@ -83,14 +83,14 @@ export default function Sacraments() {
             {phone && (
               <a
                 href={telHref(phone)}
-                className="inline-flex items-center px-6 py-3.5 rounded-full font-semibold bg-ivory text-ink hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+                className="inline-flex items-center px-6 py-3.5 rounded-lg font-semibold bg-ivory text-ink hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
               >
                 Call {phone}
               </a>
             )}
             <Link
               to="/contact"
-              className="inline-flex items-center px-6 py-3.5 rounded-full font-semibold border border-white/30 text-white hover:border-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+              className="inline-flex items-center px-6 py-3.5 rounded-lg font-semibold border border-white/30 text-white hover:border-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
             >
               Contact the office
             </Link>

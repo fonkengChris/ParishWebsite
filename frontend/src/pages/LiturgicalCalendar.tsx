@@ -96,7 +96,7 @@ export default function LiturgicalCalendar() {
     ? [...LEGEND, { name: 'gold', hex: '#b8860b', label: 'Great solemnities, in place of white' }]
     : LEGEND;
 
-  const navBtn = `inline-flex items-center justify-center w-11 h-11 rounded-full border border-line bg-white text-ink hover:border-primary-600 ${focus}`;
+  const segBtn = `inline-flex items-center gap-1.5 h-11 px-4 text-sm font-semibold motion-safe:transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500`;
 
   return (
     <Layout>
@@ -128,19 +128,25 @@ export default function LiturgicalCalendar() {
             </h2>
             {seasons.length > 0 && <p className="mt-1 text-sm text-ink-soft">{seasons.join(' · ')}</p>}
           </div>
-          <div className="flex items-center gap-2">
-            {month !== thisMonth() && (
-              <button type="button" onClick={() => go(thisMonth())} className={`px-4 h-11 rounded-full text-sm font-semibold text-primary-800 hover:bg-ivory-2 ${focus}`}>
-                This month
-              </button>
-            )}
-            <button type="button" onClick={() => go(shiftMonth(month, -1))} className={navBtn} aria-label={`Previous month, ${monthTitle(shiftMonth(month, -1))}`}>
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          {/* Joined Previous | This month | Next control; "This month" is filled while it's showing */}
+          <div role="group" aria-label="Change month" className="inline-flex items-stretch rounded-lg border border-line bg-white shadow-sm overflow-hidden">
+            <button type="button" onClick={() => go(shiftMonth(month, -1))} className={`${segBtn} text-ink hover:bg-ivory-2`} aria-label={`Previous month, ${monthTitle(shiftMonth(month, -1))}`}>
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
                 <path d="M15 6l-6 6 6 6" />
               </svg>
+              <span className="hidden sm:inline">Previous</span>
             </button>
-            <button type="button" onClick={() => go(shiftMonth(month, 1))} className={navBtn} aria-label={`Next month, ${monthTitle(shiftMonth(month, 1))}`}>
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <button
+              type="button"
+              onClick={() => go(thisMonth())}
+              aria-pressed={month === thisMonth()}
+              className={`${segBtn} border-x border-line ${month === thisMonth() ? 'bg-ink text-ivory border-ink' : 'text-ink hover:bg-ivory-2'}`}
+            >
+              This month
+            </button>
+            <button type="button" onClick={() => go(shiftMonth(month, 1))} className={`${segBtn} text-ink hover:bg-ivory-2`} aria-label={`Next month, ${monthTitle(shiftMonth(month, 1))}`}>
+              <span className="hidden sm:inline">Next</span>
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
                 <path d="M9 6l6 6-6 6" />
               </svg>
             </button>

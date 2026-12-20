@@ -97,7 +97,7 @@ export default function SiteMenu({
           type="button"
           onClick={onClose}
           aria-label="Close menu"
-          className={`w-11 h-11 rounded-full border border-line bg-white flex items-center justify-center text-ink hover:border-ink-soft ${focusRing}`}
+          className={`w-11 h-11 rounded-lg border border-line bg-white flex items-center justify-center text-ink hover:border-ink-soft ${focusRing}`}
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" />
@@ -129,7 +129,7 @@ export default function SiteMenu({
             autoComplete="off"
             enterKeyHint="search"
             maxLength={100}
-            className="w-full h-12 px-5 rounded-full border border-line bg-white text-base text-ink placeholder:text-ink-soft focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-200"
+            className="w-full h-12 px-5 rounded-lg border border-line bg-white text-base text-ink placeholder:text-ink-soft focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-200"
           />
         </form>
         <div className="max-w-2xl mx-auto sm:grid sm:grid-cols-2 sm:gap-x-10">

@@ -35,7 +35,7 @@ const Icon = ({ d }: { d: string }) => (
 function SermonCard({ item, startOpen }: { item: Sermon; startOpen: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const long = (item.content ?? '').length > 420;
-  const media = `inline-flex items-center gap-2 px-4 py-2 rounded-full border border-line text-sm font-semibold text-ink hover:border-primary-600 ${focusRing}`;
+  const media = `inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-line text-sm font-semibold text-ink hover:border-primary-600 ${focusRing}`;
 
   return (
     <li id={`resource-${item._id}`} className={`${card} overflow-hidden scroll-mt-28`}>

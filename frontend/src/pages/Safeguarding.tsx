@@ -141,7 +141,7 @@ export default function Safeguarding() {
               href={sg.policyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`mt-5 inline-flex px-6 py-3 rounded-full font-semibold text-white bg-primary-600 hover:bg-primary-700 ${focus}`}
+              className={`mt-5 inline-flex px-6 py-3 rounded-lg font-semibold text-white bg-primary-600 hover:bg-primary-700 ${focus}`}
             >
               Read the safeguarding policy<span className="sr-only"> (opens in a new tab)</span>
             </a>

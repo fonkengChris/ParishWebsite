@@ -178,7 +178,7 @@ export default function Chatbot() {
                             href={source.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs rounded-full border border-primary-200 bg-primary-50 text-primary-700 px-2.5 py-1 hover:bg-primary-100 transition-colors"
+                            className="text-xs rounded-lg border border-primary-200 bg-primary-50 text-primary-700 px-2.5 py-1 hover:bg-primary-100 transition-colors"
                           >
                             {source.label || source.type}
                           </a>
@@ -218,7 +218,7 @@ export default function Chatbot() {
                   type="button"
                   onClick={() => void sendMessage(prompt)}
                   disabled={loading}
-                  className="text-xs rounded-full border border-primary-200 bg-primary-50 text-primary-700 px-3 py-1 hover:bg-primary-100 transition-colors disabled:opacity-50"
+                  className="text-xs rounded-lg border border-primary-200 bg-primary-50 text-primary-700 px-3 py-1 hover:bg-primary-100 transition-colors disabled:opacity-50"
                 >
                   {prompt}
                 </button>

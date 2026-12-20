@@ -59,7 +59,7 @@ export default function OrderOfTheMass() {
         <div
           role="tablist"
           aria-label="Form of the Mass"
-          className="mt-8 inline-flex flex-wrap gap-1 p-1 rounded-full bg-ivory-2 border border-line"
+          className="mt-8 inline-flex items-stretch rounded-lg border border-line bg-white shadow-sm overflow-hidden divide-x divide-line"
         >
           {MASS_FORMS.map((f, i) => {
             const selected = f.id === formId;
@@ -77,7 +77,7 @@ export default function OrderOfTheMass() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => choose(f.id)}
                 onKeyDown={(e) => onTabKey(e, i)}
-                className={`px-5 py-2.5 rounded-full text-sm font-semibold ${focusRing} ${selected ? 'bg-ink text-ivory' : 'text-ink hover:bg-white'}`}
+                className={`h-11 px-5 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 ${selected ? 'bg-ink text-ivory' : 'text-ink hover:bg-ivory-2'}`}
               >
                 {f.label}
               </button>
@@ -99,7 +99,7 @@ export default function OrderOfTheMass() {
               type="button"
               aria-pressed={allOpen}
               onClick={() => setOpen(allOpen ? new Set() : new Set(withText))}
-              className={`flex-shrink-0 px-5 py-2.5 rounded-full border border-line bg-white text-sm font-semibold text-ink hover:border-primary-600 ${focusRing}`}
+              className={`flex-shrink-0 px-5 py-2.5 rounded-lg border border-line bg-white text-sm font-semibold text-ink hover:border-primary-600 ${focusRing}`}
             >
               {allOpen ? 'Hide all texts' : 'Show all texts'}
             </button>

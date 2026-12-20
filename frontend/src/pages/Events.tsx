@@ -196,7 +196,7 @@ export default function Events() {
                 <button
                   type="button"
                   onClick={() => setPastShown((n) => n + 6)}
-                  className={`mt-5 px-5 py-2.5 rounded-full border border-line bg-white text-sm font-semibold text-ink hover:border-primary-600 ${focusRing}`}
+                  className={`mt-5 px-5 py-2.5 rounded-lg border border-line bg-white text-sm font-semibold text-ink hover:border-primary-600 ${focusRing}`}
                 >
                   Show more past events
                 </button>

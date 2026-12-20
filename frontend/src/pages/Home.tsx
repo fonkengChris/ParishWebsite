@@ -168,13 +168,13 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap gap-3.5">
               <Link
                 to="/mass-schedule"
-                className="inline-flex items-center px-6 py-3.5 rounded-full font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-600/20 hover:-translate-y-0.5 transition-all duration-200"
+                className="inline-flex items-center px-6 py-3.5 rounded-lg font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-600/20 hover:-translate-y-0.5 transition-all duration-200"
               >
                 View Mass Times
               </Link>
               <Link
                 to="/visit"
-                className="inline-flex items-center px-6 py-3.5 rounded-full font-semibold text-ink bg-white border border-line hover:border-primary-600 transition-all duration-200"
+                className="inline-flex items-center px-6 py-3.5 rounded-lg font-semibold text-ink bg-white border border-line hover:border-primary-600 transition-all duration-200"
               >
                 New here? Start here
               </Link>

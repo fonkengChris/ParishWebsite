@@ -472,7 +472,7 @@ export default function Donations() {
                         type="button"
                         aria-pressed={amountNumber === n}
                         onClick={() => setAmount(n)}
-                        className={`px-4 py-2 rounded-full border text-sm font-semibold ${focusRing} ${
+                        className={`px-4 py-2 rounded-lg border text-sm font-semibold ${focusRing} ${
                           amountNumber === n ? 'bg-ink text-ivory border-ink' : 'bg-white text-ink border-line hover:border-primary-600'
                         }`}
                       >

@@ -146,7 +146,7 @@ export default function Footer() {
                 href={directions}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/25 text-sm font-semibold text-white hover:border-white/60 ${darkFocus}`}
+                className={`mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-white/25 text-sm font-semibold text-white hover:border-white/60 ${darkFocus}`}
               >
                 Get directions
                 <span className="sr-only"> (opens a map in a new tab)</span>
