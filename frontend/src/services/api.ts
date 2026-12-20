@@ -22,6 +22,7 @@ import type {
   SiteContent,
   LiturgicalDay,
   LiturgicalCalendarMonth,
+  SearchResult,
 } from '../types';
 
 // Normalize baseURL - trim spaces and ensure proper format
@@ -703,6 +704,14 @@ export const liturgicalDayAPI = {
   get: async (date?: string): Promise<LiturgicalDay> => {
     const { data } = await api.get<LiturgicalDay>('/liturgical-day', { params: date ? { date } : {} });
     return data;
+  },
+};
+
+// Site search API — the parish's content matching every word of the query
+export const searchAPI = {
+  search: async (q: string, signal?: AbortSignal): Promise<SearchResult[]> => {
+    const { data } = await api.get<{ query: string; results: SearchResult[] }>('/search', { params: { q }, signal });
+    return data.results;
   },
 };
 

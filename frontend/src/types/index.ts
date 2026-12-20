@@ -394,3 +394,18 @@ export interface LiturgicalCalendarMonth {
   month: string; // YYYY-MM
   days: LiturgicalCalendarDay[];
 }
+
+// Site search — GET /api/search?q=…
+export type SearchResultType =
+  | 'announcement' | 'event' | 'sermon' | 'prayer' | 'sacrament' | 'service' | 'apostolate' | 'station';
+
+export interface SearchResult {
+  type: SearchResultType;
+  id: string;
+  title: string;
+  snippet: string;
+  date: string | null;
+  /** Sermons only: 'sermon' or 'catechisis'. */
+  kind?: string;
+  score: number;
+}

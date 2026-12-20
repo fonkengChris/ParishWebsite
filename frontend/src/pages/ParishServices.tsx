@@ -98,7 +98,8 @@ export default function ParishServices() {
                     return (
                       <article
                         key={service._id}
-                        className="flex flex-col bg-white border border-line rounded-2xl p-7"
+                        id={`resource-${service._id}`}
+                        className="scroll-mt-28 flex flex-col bg-white border border-line rounded-2xl p-7"
                       >
                         <h3 className="font-serif text-xl md:text-2xl font-semibold text-ink mb-2">
                           {service.name}

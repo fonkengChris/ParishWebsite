@@ -342,6 +342,17 @@ export default function Navbar() {
               })}
 
               <Link
+                to="/search"
+                aria-label="Search the site"
+                className={`ml-1 inline-flex items-center justify-center w-10 h-10 rounded-full border border-line bg-white text-ink hover:border-primary-600 ${focusRing}`}
+              >
+                <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="M20 20l-4.2-4.2" />
+                </svg>
+              </Link>
+
+              <Link
                 to="/mass-schedule"
                 aria-current={isActive("/mass-schedule") ? "page" : undefined}
                 className={`${navItem} ${isActive("/mass-schedule") ? "text-primary-800" : "text-ink hover:bg-ivory-2"}`}
@@ -412,6 +423,16 @@ export default function Navbar() {
 
             {/* Tablet: Mass Times, Give and the full menu. Phone: Give (the menu is in the tab bar). */}
             <div className="lg:hidden flex items-center gap-2 flex-shrink-0">
+              <Link
+                to="/search"
+                aria-label="Search the site"
+                className={`hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full border border-line bg-white text-ink hover:border-primary-600 ${focusRing}`}
+              >
+                <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="M20 20l-4.2-4.2" />
+                </svg>
+              </Link>
               <Link
                 to="/mass-schedule"
                 className={`hidden md:inline-flex ${navItem} text-ink hover:bg-ivory-2`}

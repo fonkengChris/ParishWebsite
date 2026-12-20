@@ -63,7 +63,8 @@ export default function ParishLife() {
             {apostolates.map((apostolate) => (
               <article
                 key={apostolate._id}
-                className="flex flex-col bg-white border border-line rounded-2xl overflow-hidden hover:border-primary-600 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200"
+                id={`resource-${apostolate._id}`}
+                className="scroll-mt-28 flex flex-col bg-white border border-line rounded-2xl overflow-hidden hover:border-primary-600 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200"
               >
                 {apostolate.photo && (
                   <div className="h-48 overflow-hidden">

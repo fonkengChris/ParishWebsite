@@ -159,6 +159,11 @@ app shell only. `/api` is never cached, so parish data stays live.
   accessibility page's "What this website does" list is in code — keep it true (it was checked
   with axe-core, WCAG 2.1 AA, on the rebuilt pages at desktop and phone widths). Both are linked
   in the footer's bottom bar.
+- **Search** (`/search?q=`, `pages/Search.tsx`): fixed pages from `data/siteIndex.ts` (add new
+  pages there, with the words people would use) plus `GET /api/search` (`routes/search.js`,
+  `utils/search.js`): every word must match, literal (escaped) patterns, active items only,
+  title matches first. Results link with `#resource-<id>` anchors, which the content pages scroll to.
+  Opened from the header's search button and the phone menu's search box.
 - Data the chrome shares with pages (schedule, liturgical day, sacraments, events,
   announcements) goes through `hooks/useParishData.ts`, which fetches each once per visit.
 - **Not yet migrated:** the ~40 inner pages (`pages/*`, `pages/admin/*`) still use the older

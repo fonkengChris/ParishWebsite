@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import type { NavGroup } from '../data/navigation';
 import type { User } from '../types';
 import MenuLink, { focusRing } from './MenuLink';
@@ -35,6 +35,8 @@ export default function SiteMenu({
 }: SiteMenuProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -104,6 +106,32 @@ export default function SiteMenu({
       </div>
 
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-5">
+        <form
+          role="search"
+          className="max-w-2xl mx-auto mb-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const q = query.trim();
+            onClose();
+            setQuery('');
+            navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
+          }}
+        >
+          <label htmlFor="menu-search" className="block text-xs font-semibold text-ink-soft mb-1.5">
+            Search the site
+          </label>
+          <input
+            id="menu-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Baptism, Confession, parking…"
+            autoComplete="off"
+            enterKeyHint="search"
+            maxLength={100}
+            className="w-full h-12 px-5 rounded-full border border-line bg-white text-base text-ink placeholder:text-ink-soft focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-200"
+          />
+        </form>
         <div className="max-w-2xl mx-auto sm:grid sm:grid-cols-2 sm:gap-x-10">
           {groups.map((group) => (
             <section key={group.id} aria-labelledby={`menu-${group.id}`} className="mb-6">
