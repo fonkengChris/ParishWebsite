@@ -148,16 +148,7 @@ export default function ManageLiturgicalColors() {
     }
 
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`/api/liturgical-color-overrides/${date}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) throw new Error('Failed to delete override');
-      
+      await liturgicalColorOverridesAPI.delete(date);
       await fetchOverrides();
       await fetchCurrentColor();
       // Refresh the theme to apply changes immediately
