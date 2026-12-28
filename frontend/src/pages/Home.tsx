@@ -192,14 +192,19 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right — arched image + floating saint card */}
+          {/* Right — arched image + floating saint card. No photo set: the frame stays empty. */}
           <div className="relative">
-            <div className="arch-frame aspect-[4/5] max-w-[420px] mx-auto lg:mr-0">
-              <img
-                src={parish.assets.heroUrl || "/images/church.jpeg"}
-                alt={`${parish.name} church`}
-                className="w-full h-full object-cover"
-              />
+            <div className={`arch-frame aspect-[4/5] max-w-[420px] mx-auto lg:mr-0 ${dark ? "bg-white/5" : "bg-ivory-2"}`}>
+              {parish.assets.heroUrl && (
+                <img
+                  src={parish.assets.heroUrl}
+                  alt={`${parish.name} church`}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              )}
             </div>
             <div className="absolute left-2 sm:-left-4 bottom-8 bg-white border border-line rounded-2xl p-4 pr-5 shadow-xl max-w-[270px]">
               {antiphon ? (
@@ -255,9 +260,7 @@ export default function Home() {
 
       {/* ============ SIGNATURE MOMENT — the Sanctuary arch-of-light band ============ */}
       <section className="sanctuary-band">
-        <div className="s-bg">
-          <img src="/images/inside-view.jpeg" alt="Interior of the parish at prayer" />
-        </div>
+        <div className="s-bg" aria-hidden="true"></div>
         <div className="s-arch" aria-hidden="true"></div>
         <div className="s-inner max-w-3xl mx-auto text-center px-4 sm:px-6 py-24 sm:py-28">
           <p className="s-eyebrow text-xs tracking-[0.28em] uppercase font-bold text-primary-100 mb-5">

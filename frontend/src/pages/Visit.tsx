@@ -76,12 +76,17 @@ export default function Visit() {
             </div>
           </div>
           <div className="hidden lg:block">
-            <div className="arch-frame aspect-[4/5] max-w-[380px] ml-auto">
-              <img
-                src={parish.assets.heroUrl || '/images/church.jpeg'}
-                alt={`${parish.name} church`}
-                className="w-full h-full object-cover"
-              />
+            <div className="arch-frame aspect-[4/5] max-w-[380px] ml-auto bg-ivory-2">
+              {parish.assets.heroUrl && (
+                <img
+                  src={parish.assets.heroUrl}
+                  alt={`${parish.name} church`}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -186,11 +191,18 @@ export default function Visit() {
             <div className="rounded-2xl overflow-hidden border border-line bg-white">
               <Map height="340px" />
             </div>
-          ) : (
+          ) : parish.assets.heroUrl ? (
             <div className="hidden lg:block arch-frame aspect-[4/3] max-w-[460px] ml-auto">
-              <img src="/images/church.jpeg" alt="" className="w-full h-full object-cover" />
+              <img
+                src={parish.assets.heroUrl}
+                alt=""
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
             </div>
-          )}
+          ) : null}
         </div>
       </section>
 

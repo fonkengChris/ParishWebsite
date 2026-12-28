@@ -264,16 +264,11 @@ body {
     overflow: hidden;
     background: var(--stone);
   }
+  /* The band's light: the season glow over plain stone (no photo, so it suits any parish). */
   .sanctuary-band .s-bg {
     position: absolute;
     inset: 0;
     z-index: 0;
-  }
-  .sanctuary-band .s-bg img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: brightness(0.4) saturate(0.85) contrast(1.05);
   }
   .sanctuary-band .s-bg::after {
     content: "";

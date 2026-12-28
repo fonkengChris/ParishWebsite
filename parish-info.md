@@ -69,7 +69,7 @@ CDN URL. Set the URLs in **Admin → Parish Settings**.
 |---|---|---|
 | Logo URL | Site logo | _(uses ✝ mark)_ |
 | Favicon URL | Browser tab icon (swapped at runtime) | _(default favicon)_ |
-| Hero image URL | Home hero photo | /images/church.jpeg |
+| Hero image URL | Home hero photo (blank: an empty arched frame) | _(none)_ |
 
 ---
 

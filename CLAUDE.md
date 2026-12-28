@@ -149,6 +149,8 @@ app shell only. `/api` is never cached, so parish data stays live.
   colour dots + "Pray & learn": readings, Bible, Catechism, Prayers), the Sanctuary band
   (times from the schedule), then a thin patron-quote band. The Pope & Bishop are named in
   the footer, not on Home.
+  No parish photos ship with the app: the hero shows `ParishConfig.assets.heroUrl`, else an
+  empty arched frame, and the Sanctuary band is plain stone with the season glow.
 - **`/visit`** ("I'm new", `pages/Visit.tsx`): when to come (schedule), finding us (address,
   directions, map only when coordinates are set, optional parking note), what to expect at
   Mass, joining the parish. Its words are `SiteContent.visit` (Admin → Site Content → I'm new
