@@ -62,6 +62,14 @@ signature feature — treat it as first-class.
   `bg-primary-600`, `text-primary-700`, etc. follows the season automatically.
 - Colours: green (Ordinary), violet/purple (Advent/Lent), white & gold (feasts/solemnities),
   red (martyrs/Passion/Pentecost), rose (Gaudete/Laetare).
+- **White & gold days** ("dark chrome, white light", chosen 2026-12-28): white can't be an
+  accent on ivory, so `useTheme().festive` ('white' | 'gold' | null) darkens the header
+  (Navbar, both today strips), the Home hero and every `PageHeader` into `.festive-band`
+  (stone + `--season-glow`), and turns the Home `SeasonBand` light. Their scales
+  (`backend/utils/liturgicalCalendar.js`) are ink/dark-gold on the page, with 300/400 as the
+  light used on dark grounds (white's 400 is near-white, gold's is gold). Dark bands glow with
+  `--season-glow` (season colour, or warm white / gold), not `primary-600`. The cached day is
+  keyed `liturgicalColor.v2`: bump it when the scales change.
 - `LiturgicalColorResponse` has no `season` field. For the season, its week ("Third Week of
   Advent") and the countdown to Christmas/Easter use `GET /api/liturgical-day`
   (`utils/liturgicalDay.js`, `liturgicalDayAPI`); `?date=YYYY-MM-DD` for any other day.

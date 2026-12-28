@@ -1,12 +1,33 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef, ReactNode } from 'react';
 import { liturgicalColorAPI, type LiturgicalColorResponse } from '../services/api';
 
+/**
+ * White and gold days can't use their colour as an accent on the ivory page, so they
+ * switch to "dark chrome, white light": the header and page tops go dark (stone) and
+ * the season shows as light on them. `festive` names which of the two it is.
+ */
+export type FestiveColor = 'white' | 'gold';
+
+function festiveOf(color: string | undefined | null): FestiveColor | null {
+  const c = color?.toLowerCase();
+  return c === 'white' || c === 'gold' ? c : null;
+}
+
+// The light the dark bands glow with. Other seasons glow with their own colour.
+const FESTIVE_GLOW: Record<FestiveColor, string> = { white: '#fff6e0', gold: '#e8c77a' };
+
 interface ThemeContextType {
   liturgicalColor: LiturgicalColorResponse | null;
+  /** 'white' or 'gold' on days drawn with dark chrome, else null. */
+  festive: FestiveColor | null;
   isLoading: boolean;
   error: string | null;
   refreshColor: () => Promise<void>;
 }
+
+// Bump the version when the colour scales change, so a cached day isn't drawn in the old ones.
+const CACHE_KEY = 'liturgicalColor.v2';
+const CACHE_DATE_KEY = 'liturgicalColorDate.v2';
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
@@ -34,6 +55,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--color-primary-700', tailwind[700]);
     root.style.setProperty('--color-primary-800', tailwind[800]);
     root.style.setProperty('--color-primary-900', tailwind[900]);
+
+    const festive = festiveOf(colorName);
+    root.style.setProperty('--season-glow', festive ? FESTIVE_GLOW[festive] : tailwind[600]);
     
     // Update text contrast colors based on theme
     root.style.setProperty('--text-on-light', tailwind[900]);
@@ -94,8 +118,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       
       // If forcing refresh, clear cache first
       if (forceRefresh) {
-        localStorage.removeItem('liturgicalColor');
-        localStorage.removeItem('liturgicalColorDate');
+        localStorage.removeItem(CACHE_KEY);
+        localStorage.removeItem(CACHE_DATE_KEY);
       }
       
       const colorData = await liturgicalColorAPI.getCurrent();
@@ -103,16 +127,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       updateCSSVariables(colorData);
       
       // Store in localStorage for persistence
-      localStorage.setItem('liturgicalColor', JSON.stringify(colorData));
-      localStorage.setItem('liturgicalColorDate', colorData.date);
+      localStorage.setItem(CACHE_KEY, JSON.stringify(colorData));
+      localStorage.setItem(CACHE_DATE_KEY, colorData.date);
     } catch (err) {
       console.error('Error fetching liturgical color:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch liturgical color');
       
       // Try to use cached color if available (only if not forcing refresh)
       if (!forceRefresh) {
-        const cached = localStorage.getItem('liturgicalColor');
-        const cachedDate = localStorage.getItem('liturgicalColorDate');
+        const cached = localStorage.getItem(CACHE_KEY);
+        const cachedDate = localStorage.getItem(CACHE_DATE_KEY);
         const today = new Date().toISOString().split('T')[0];
         
         if (cached && cachedDate === today) {
@@ -133,8 +157,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Check if we have a cached color for today
-    const cached = localStorage.getItem('liturgicalColor');
-    const cachedDate = localStorage.getItem('liturgicalColorDate');
+    const cached = localStorage.getItem(CACHE_KEY);
+    const cachedDate = localStorage.getItem(CACHE_DATE_KEY);
     const today = new Date().toISOString().split('T')[0];
     
     if (cached && cachedDate === today) {
@@ -155,7 +179,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const interval = setInterval(() => {
       const now = new Date();
       const currentDate = now.toISOString().split('T')[0];
-      const cachedDate = localStorage.getItem('liturgicalColorDate');
+      const cachedDate = localStorage.getItem(CACHE_DATE_KEY);
       
       // If date changed, fetch new color
       if (cachedDate !== currentDate) {
@@ -186,6 +210,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     <ThemeContext.Provider
       value={{
         liturgicalColor,
+        festive: festiveOf(liturgicalColor?.color),
         isLoading,
         error,
         refreshColor: () => fetchLiturgicalColor(true),

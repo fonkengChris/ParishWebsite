@@ -15,6 +15,7 @@ import {
 import { formatTimeList, nextScheduledDay, ofType } from "../utils/schedule";
 import { telHref } from "../utils/directions";
 import { LogoMark } from "./Logo";
+import { useTheme } from "../contexts/ThemeContext";
 import MenuLink, { focusRing } from "./MenuLink";
 import SiteMenu from "./SiteMenu";
 import TabBar from "./TabBar";
@@ -234,11 +235,21 @@ export default function Navbar() {
 
   const current = groups.find((g) => g.id === openGroup);
 
+  // White and gold days: a dark header with the season as light on it (primary-400).
+  const { festive } = useTheme();
+  const dark = festive !== null;
+
   // Shared classes
   const navItem = `relative whitespace-nowrap px-3 xl:px-4 py-2.5 rounded-lg text-[0.9rem] font-semibold motion-safe:transition-colors motion-safe:duration-200 ${focusRing}`;
-  const navIdle = "text-ink-soft hover:text-ink hover:bg-ivory-2";
-  const iconBtn = `inline-flex items-center justify-center w-11 h-11 rounded-lg border border-line bg-white text-ink shadow-sm hover:border-primary-600 hover:text-primary-800 motion-safe:transition-colors ${focusRing}`;
-  const giveBtn = `group inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-primary-600 text-white text-sm font-semibold shadow-md shadow-primary-600/25 ring-1 ring-inset ring-white/15 hover:bg-primary-700 hover:shadow-lg motion-safe:transition motion-safe:hover:-translate-y-px ${focusRing}`;
+  const navIdle = dark ? "text-stone-ivory hover:text-white hover:bg-white/10" : "text-ink-soft hover:text-ink hover:bg-ivory-2";
+  const navCurrent = dark ? "bg-white/10 text-white" : "bg-ivory-2 text-ink";
+  const iconBtn = dark
+    ? `inline-flex items-center justify-center w-11 h-11 rounded-lg border border-white/20 bg-white/5 text-ivory hover:border-white/50 hover:text-white motion-safe:transition-colors ${focusRing}`
+    : `inline-flex items-center justify-center w-11 h-11 rounded-lg border border-line bg-white text-ink shadow-sm hover:border-primary-600 hover:text-primary-800 motion-safe:transition-colors ${focusRing}`;
+  const giveTone = dark
+    ? "bg-primary-400 text-stone shadow-[0_0_28px_-6px_var(--season-glow)] hover:brightness-110"
+    : "bg-primary-600 text-white shadow-md shadow-primary-600/25 ring-1 ring-inset ring-white/15 hover:bg-primary-700 hover:shadow-lg";
+  const giveBtn = `group inline-flex items-center gap-2 whitespace-nowrap rounded-lg ${giveTone} text-sm font-semibold motion-safe:transition motion-safe:hover:-translate-y-px ${focusRing}`;
   const heart = (
     <svg className="w-4 h-4 motion-safe:transition-transform motion-safe:group-hover:scale-110" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3z" />
@@ -249,7 +260,7 @@ export default function Navbar() {
   return (
     <>
       {/* ============ TODAY STRIP — the day's services and quick contacts ============ */}
-      <div className="hidden md:block bg-primary-900 text-white/80 text-[0.8rem]">
+      <div className={`hidden md:block bg-primary-900 text-white/80 text-[0.8rem] ${dark ? "border-b border-white/10" : ""}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-6">
           <p className="truncate min-w-0">
             {today ? (
@@ -295,7 +306,7 @@ export default function Navbar() {
       <nav
         ref={navRef}
         aria-label="Main"
-        className="sticky top-0 z-50 bg-ivory/90 backdrop-blur-md border-b border-line"
+        className={`sticky top-0 z-50 backdrop-blur-md border-b ${dark ? "bg-stone/95 border-white/10" : "bg-ivory/90 border-line"}`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-[72px] gap-4">
@@ -304,13 +315,13 @@ export default function Navbar() {
               to="/"
               className={`flex items-center gap-3 min-w-0 flex-1 rounded-lg ${focusRing}`}
             >
-              <LogoMark size={44} className="flex-shrink-0" />
+              <LogoMark size={44} tone={dark ? "dark" : "light"} className="flex-shrink-0" />
               <span className="min-w-0">
-                <span className="block font-serif text-lg md:text-xl font-semibold text-ink leading-none truncate">
+                <span className={`block font-serif text-lg md:text-xl font-semibold leading-none truncate ${dark ? "text-ivory" : "text-ink"}`}>
                   {parish.name}
                 </span>
                 {brandLine && (
-                  <span className="block text-[0.58rem] tracking-[0.22em] uppercase font-bold text-ink-soft mt-1.5 truncate">
+                  <span className={`block text-[0.58rem] tracking-[0.22em] uppercase font-bold mt-1.5 truncate ${dark ? "text-stone-soft" : "text-ink-soft"}`}>
                     {brandLine}
                   </span>
                 )}
@@ -333,17 +344,13 @@ export default function Navbar() {
                     aria-controls={`nav-panel-${group.id}`}
                     onClick={() => setOpenGroup(open ? null : group.id)}
                     className={`${navItem} flex items-center gap-1.5 ${
-                      open
-                        ? "bg-ivory-2 text-ink"
-                        : active
-                          ? "bg-ivory-2 text-ink"
-                          : navIdle
+                      open || active ? navCurrent : navIdle
                     }`}
                   >
                     {group.label}
                     <Chevron open={open} />
                     {(open || active) && (
-                      <span className="absolute left-2.5 right-2.5 bottom-0 h-[3px] rounded-t-full bg-primary-600" aria-hidden="true" />
+                      <span className={`absolute left-2.5 right-2.5 bottom-0 h-[3px] rounded-t-full ${dark ? "bg-primary-400" : "bg-primary-600"}`} aria-hidden="true" />
                     )}
                     {active && <span className="sr-only">(current section)</span>}
                   </button>
@@ -376,7 +383,7 @@ export default function Navbar() {
                     type="button"
                     onClick={() => setShowUserMenu(!showUserMenu)}
                     aria-expanded={showUserMenu}
-                    className={`flex items-center justify-center w-10 h-10 rounded-full bg-ink hover:bg-stone text-ivory font-semibold text-sm motion-safe:transition-colors ${focusRing}`}
+                    className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold text-sm motion-safe:transition-colors ${dark ? "bg-white/15 hover:bg-white/25 text-white" : "bg-ink hover:bg-stone text-ivory"} ${focusRing}`}
                     aria-label="Your account"
                   >
                     {getUserInitials(user)}
@@ -447,7 +454,7 @@ export default function Navbar() {
                 onClick={() => setIsOpen(true)}
                 aria-haspopup="dialog"
                 aria-expanded={isOpen}
-                className={`hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-ink text-ivory text-sm font-semibold shadow-md hover:bg-stone motion-safe:transition motion-safe:hover:-translate-y-px ${focusRing}`}
+                className={`hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold motion-safe:transition motion-safe:hover:-translate-y-px ${dark ? "bg-white/10 text-white border border-white/20 hover:bg-white/20" : "bg-ink text-ivory shadow-md hover:bg-stone"} ${focusRing}`}
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
                   <path d="M4 7h16M4 12h16M4 17h16" />
@@ -532,7 +539,7 @@ export default function Navbar() {
 
       {/* ============ PHONE TODAY STRIP — under the header ============ */}
       {(todayCompact || liturgicalDay) && (
-        <div className="md:hidden bg-primary-50 border-b border-primary-100 text-primary-900 text-[0.8rem]">
+        <div className={`md:hidden border-b text-[0.8rem] ${dark ? "bg-stone-2 border-white/10 text-stone-ivory" : "bg-primary-50 border-primary-100 text-primary-900"}`}>
           <p className="px-4 h-9 flex items-center justify-between gap-3">
             <strong className="font-semibold flex-shrink-0">{todayCompact?.when ?? "Today"}</strong>
             <span className="truncate">

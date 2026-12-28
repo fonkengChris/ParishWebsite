@@ -19,17 +19,21 @@ export const LITURGICAL_COLORS = {
   WHITE: {
     name: 'white',
     hex: '#ffffff',
+    // White can't be an accent on the ivory page, so white days are drawn as
+    // "dark chrome, white light" (the frontend darkens the header and page tops):
+    // fills are ink, labels and emphasis a darkened gold, 400 is the light used on
+    // dark grounds. Checked against ivory #fbf7f0 / ivory-2 #f4ecdf / white.
     tailwind: {
-      50: '#ffffff',  // White background - use dark text (700-900)
-      100: '#f8f9fa', // Very light gray - use dark text (700-900)
-      200: '#e9ecef', // Light gray - use dark text (700-900)
-      300: '#dee2e6', // Medium-light gray - use dark text (800-900)
-      400: '#ced4da', // Medium gray - use dark text (800-900)
-      500: '#868e96', // Medium-dark gray - use white text
-      600: '#495057', // Dark gray - use white text
-      700: '#343a40', // Very dark gray - use white text
-      800: '#212529', // Almost black - use white text
-      900: '#1a1d21', // Black - use white text
+      50: '#fffdf8',  // Warm white tint
+      100: '#f7efdf', // Light parchment - use 800 text (6.2:1)
+      200: '#ecdcb8', // Pale gold - focus halos, soft borders
+      300: '#d9bd84', // Gold - accents on dark grounds (10:1 on stone)
+      400: '#fffaf0', // White light - buttons/bars on dark grounds
+      500: '#a07a32', // Deep gold - focus rings (3.7:1 on ivory)
+      600: '#2a241c', // Ink - fills with white text, borders
+      700: '#806226', // Dark gold - labels/links (4.85:1 on ivory-2), hover fill
+      800: '#6e5422', // Darker gold - text on 100
+      900: '#141210', // Stone
     }
   },
   RED: {
@@ -99,17 +103,19 @@ export const LITURGICAL_COLORS = {
   GOLD: {
     name: 'gold',
     hex: '#b8860b', // Darker gold for better contrast
+    // Gold-led version of the white-day look: the same dark chrome, with gold
+    // fills on the page and gold light (400) on dark grounds.
     tailwind: {
-      50: '#fffbeb',  // Very light gold - use dark text (700-900)
-      100: '#fef3c7', // Light gold - use dark text (700-900)
-      200: '#fde68a', // Light-medium gold - use dark text (800-900)
-      300: '#fcd34d', // Medium gold - use dark text (800-900)
-      400: '#fbbf24', // Medium-dark gold - use dark text (900)
-      500: '#f59e0b', // Bright gold - use dark text (900)
-      600: '#b8860b', // Dark gold - use white text
-      700: '#9a7209', // Very dark gold - use white text
-      800: '#7c5d07', // Darker gold - use white text
-      900: '#5e4705', // Darkest gold - use white text
+      50: '#fdf8ec',  // Very light gold
+      100: '#f6ead0', // Light gold - use 700+ text
+      200: '#ecd7a8', // Pale gold - focus halos, soft borders
+      300: '#dfc07f', // Gold - accents on dark grounds
+      400: '#d4ae62', // Bright gold - buttons/bars on dark grounds (stone text 8.9:1)
+      500: '#a87f2e', // Deep gold - focus rings (3.4:1 on ivory)
+      600: '#806226', // Dark gold - fills with white text (5.7:1)
+      700: '#6e5422', // Darker gold - labels/links, hover fill
+      800: '#5a4419', // Deep brown-gold - text
+      900: '#2e2411', // Darkest gold
     }
   }
 };

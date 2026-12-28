@@ -184,7 +184,7 @@ export default function PrivacyPolicy() {
         intro={
           <>
             {intro.subhead}
-            {updated && <span className="block mt-2 text-sm text-ink-soft">Last updated: {updated}</span>}
+            {updated && <span className="block mt-2 text-sm">Last updated: {updated}</span>}
           </>
         }
       />

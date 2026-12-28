@@ -56,7 +56,9 @@ function saintTypeLabel(type: string): string {
 }
 
 export default function Home() {
-  const { liturgicalColor } = useTheme();
+  const { liturgicalColor, festive } = useTheme();
+  // White and gold days: the hero becomes a dark band with the season as light on it.
+  const dark = festive !== null;
   const { parish } = useParish();
   const { content } = useSiteContent();
   const home = content.home;
@@ -148,33 +150,42 @@ export default function Home() {
   return (
     <Layout>
       {/* ============ HERO — welcome + today in the liturgical year ============ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 lg:pt-20 lg:pb-12">
+      <div className={dark ? "festive-band" : undefined}>
+      <section className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 lg:pt-20 ${dark ? "pb-14 lg:pb-16" : "pb-10 lg:pb-12"}`}>
         <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
           {/* Left */}
           <div>
-            <div className="lit-soft-panel inline-flex items-center gap-2.5 rounded-full pl-3 pr-4 py-1.5 mb-6">
-              <span className="w-2.5 h-2.5 rounded-full bg-primary-600" aria-hidden="true"></span>
-              <span className="text-sm font-semibold text-primary-800">
+            <div className={`inline-flex items-center gap-2.5 rounded-full pl-3 pr-4 py-1.5 mb-6 ${dark ? "bg-white/10 border border-white/25" : "lit-soft-panel"}`}>
+              <span className={`w-2.5 h-2.5 rounded-full ${dark ? "bg-primary-400 shadow-[0_0_10px_var(--season-glow)]" : "bg-primary-600"}`} aria-hidden="true"></span>
+              <span className={`text-sm font-semibold ${dark ? "text-white" : "text-primary-800"}`}>
                 {dayPill}
               </span>
             </div>
-            <h1 className="font-serif font-medium text-ink leading-[1.02] tracking-tight text-[2.75rem] sm:text-6xl lg:text-[4.5rem]">
+            <h1 className={`font-serif font-medium leading-[1.02] tracking-tight text-[2.75rem] sm:text-6xl lg:text-[4.5rem] ${dark ? "text-white" : "text-ink"}`}>
               {t(home.heroHeadingLead)}{" "}
-              <em className="italic text-primary-700">{heroEmph}</em>.
+              <em className={`italic ${dark ? "text-primary-300" : "text-primary-700"}`}>{heroEmph}</em>.
             </h1>
-            <p className="mt-6 text-lg text-ink-soft max-w-[48ch]">
+            <p className={`mt-6 text-lg max-w-[48ch] ${dark ? "text-stone-ivory" : "text-ink-soft"}`}>
               {t(home.heroSubhead)}
             </p>
             <div className="mt-8 flex flex-wrap gap-3.5">
               <Link
                 to="/mass-schedule"
-                className="inline-flex items-center px-6 py-3.5 rounded-lg font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-600/20 hover:-translate-y-0.5 transition-all duration-200"
+                className={`inline-flex items-center px-6 py-3.5 rounded-lg font-semibold hover:-translate-y-0.5 transition-all duration-200 ${
+                  dark
+                    ? "text-stone bg-primary-400 shadow-[0_0_40px_-6px_var(--season-glow)] hover:brightness-110"
+                    : "text-white bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-600/20"
+                }`}
               >
                 View Mass Times
               </Link>
               <Link
                 to="/visit"
-                className="inline-flex items-center px-6 py-3.5 rounded-lg font-semibold text-ink bg-white border border-line hover:border-primary-600 transition-all duration-200"
+                className={`inline-flex items-center px-6 py-3.5 rounded-lg font-semibold border transition-all duration-200 ${
+                  dark
+                    ? "text-white bg-transparent border-white/35 hover:border-white hover:bg-white/5"
+                    : "text-ink bg-white border-line hover:border-primary-600"
+                }`}
               >
                 New here? Start here
               </Link>
@@ -218,6 +229,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      </div>
 
       {/* ============ SEASON BAND — where we are in the Church's year ============ */}
       <SeasonBand day={liturgicalDay} events={upcomingEvents} schedule={schedule} />
